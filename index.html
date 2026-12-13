@@ -235,6 +235,7 @@
       .mobile-menu[open] .menu-icon span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
       .mobile-panel { position: fixed; inset: var(--nav-height) 0 0; display: none; flex-direction: column; gap: 0; padding: 7vh 10vw; border-top: 1px solid var(--border); background: var(--bg-overlay); }
       .mobile-menu[open] .mobile-panel { display: flex; }
+    body.menu-open { overflow: hidden; }
       .mobile-panel a:not(.button) { padding: 12px 0; color: var(--text); font-size: clamp(42px,12vw,70px); font-weight: 750; letter-spacing: -.065em; }
       .mobile-panel .button { align-self: flex-start; margin-top: 28px; }
       .hero-title { font-size: clamp(48px,13vw,72px); }
@@ -454,6 +455,8 @@
 
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const mobile = window.matchMedia("(max-width: 767px)");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const hero = document.getElementById("top");
       const header = document.getElementById("site-header");
       const menu = document.getElementById("mobile-menu");
       const viewer = document.getElementById("aircraft-viewer");
@@ -469,6 +472,8 @@
       let journeyStart = 0;
       let journeyDistance = 0;
       let journeyTravel = 0;
+      let pointerX = 0;
+      let pointerY = 0;
 
       const setModelError = function () {
         if (status) {
@@ -590,8 +595,8 @@
           const box = card.getBoundingClientRect();
           const x = event.clientX - box.left;
           const y = event.clientY - box.top;
-          const rx = ((y / box.height) - 0.5) * -8;
-          const ry = ((x / box.width) - 0.5) * 8;
+          const rx = ((y / box.height) - 0.5) * -12;
+          const ry = ((x / box.width) - 0.5) * 12;
           card.style.setProperty("--mx", x + "px");
           card.style.setProperty("--my", y + "px");
           card.style.setProperty("--rx", rx + "deg");
@@ -627,15 +632,19 @@
         if (!mobile.matches && !reducedMotion.matches) {
           orbs.forEach(function (orb) {
             const depth = Number(orb.getAttribute("data-depth")) || 0;
-            const offset = Math.min(120, scrollY * depth * 0.12);
+            const offset = Math.min(160, scrollY * depth);
+            const mouseX = pointerX * depth * 10;
+            const mouseY = pointerY * depth * 10;
             orb.style.setProperty("--parallax-y", offset + "px");
-            orb.style.translate = "0 " + offset + "px";
+            orb.style.translate = mouseX + "px " + (offset + mouseY) + "px";
           });
           if (journeyDistance > 0 && journey) {
             const progress = Math.max(0, Math.min(1, (scrollY - journeyStart) / Math.max(1, journeyTravel)));
             journeyTrack.style.transform = "translate3d(" + (-progress * journeyDistance) + "px,0,0)";
           }
         } else {
+          pointerX = 0;
+          pointerY = 0;
           orbs.forEach(function (orb) { orb.style.removeProperty("translate"); });
           if (journeyTrack) journeyTrack.style.removeProperty("transform");
         }
@@ -644,6 +653,20 @@
       const requestFrame = function () {
         if (!frame) frame = window.requestAnimationFrame(updateFrame);
       };
+      if (hero && finePointer.matches) {
+        hero.addEventListener("pointermove", function (event) {
+          if (mobile.matches || reducedMotion.matches || event.pointerType === "touch") return;
+          const box = hero.getBoundingClientRect();
+          pointerX = (event.clientX - box.left) / box.width - 0.5;
+          pointerY = (event.clientY - box.top) / box.height - 0.5;
+          requestFrame();
+        }, { passive: true });
+        hero.addEventListener("pointerleave", function () {
+          pointerX = 0;
+          pointerY = 0;
+          requestFrame();
+        });
+      }
       window.addEventListener("scroll", requestFrame, { passive: true });
       window.addEventListener("resize", function () {
         measureJourney();
