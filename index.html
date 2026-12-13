@@ -3,183 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0c10">
-  <meta name="description" content="EK — designer and developer making thoughtful digital experiences.">
-  <title>EK — Portfolio</title>
+  <meta name="theme-color" content="#100e0c">
+  <meta name="description" content="EK — independent designer and developer shaping thoughtful digital experiences.">
+  <title>ekfolio — EK</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: dark; --bg:#0b0c10; --panel:#12141a; --text:#f3f3f0; --muted:#989ba6; --line:#252832; --accent:#b7f36b; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:86px; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:Manrope, sans-serif; line-height:1.6; }
-    a { color:inherit; text-decoration:none; }
-    a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
-    .wrap { width:min(1080px, calc(100% - 48px)); margin-inline:auto; }
-    .nav { position:sticky; top:0; z-index:5; background:rgba(11,12,16,.86); backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.07); }
-    .nav-inner { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
-    .brand { font-weight:800; letter-spacing:-.08em; font-size:1.3rem; }
-    .brand span { color:var(--accent); }
-    .nav-links { display:flex; gap:30px; color:#c6c7cc; font-size:.85rem; }
-    .nav-links a:hover, .text-link:hover { color:var(--accent); }
-    .hero { min-height:610px; display:grid; align-items:center; position:relative; overflow:hidden; border-bottom:1px solid var(--line); }
-    .hero::before { content:""; position:absolute; width:520px; height:520px; right:-90px; top:48px; border-radius:50%; background:radial-gradient(circle at 38% 38%, rgba(183,243,107,.24), rgba(78,121,78,.08) 35%, transparent 68%); filter:blur(8px); pointer-events:none; }
-    .hero-content { position:relative; padding:90px 0 100px; }
-    .eyebrow, .mono { font-family:"DM Mono", monospace; text-transform:uppercase; letter-spacing:.12em; font-size:.73rem; color:var(--accent); }
-    h1 { font-size:clamp(5rem, 17vw, 11.5rem); line-height:.88; letter-spacing:-.095em; margin:24px 0 22px; }
-    .tagline { max-width:550px; color:#c1c3c9; font-size:clamp(1.1rem, 2.4vw, 1.5rem); margin:0; }
-    .hero-bottom { display:flex; align-items:center; gap:10px; margin-top:56px; color:var(--muted); font-size:.82rem; }
-    .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 14px var(--accent); }
-    section { padding:100px 0; border-bottom:1px solid var(--line); }
-    .section-head { display:flex; align-items:baseline; gap:18px; margin-bottom:42px; }
-    .section-head .mono { color:var(--muted); }
-    h2 { font-size:clamp(2rem, 5vw, 3.5rem); letter-spacing:-.07em; line-height:1; margin:0; }
-    .about-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:start; }
-    .about-copy { font-size:1.1rem; color:#c6c7cc; max-width:650px; margin:0; }
-    .about-copy strong { color:var(--text); font-weight:600; }
-    .about-note { border-left:1px solid var(--accent); padding:4px 0 4px 22px; color:var(--muted); font-size:.92rem; }
-    .about-note b { color:var(--text); display:block; font-size:1rem; margin-bottom:7px; }
-    .projects { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:transform .2s, border-color .2s; }
-    .card:hover { transform:translateY(-4px); border-color:#515747; }
-    .art { height:190px; display:grid; place-items:center; position:relative; overflow:hidden; }
-    .art::after { content:""; position:absolute; inset:0; background:linear-gradient(140deg,transparent 45%,rgba(0,0,0,.3)); }
-    .art-one { background:radial-gradient(ellipse at 50% 120%,#d0f48a 0, #719845 25%,transparent 65%),linear-gradient(135deg,#25321c,#101810); }
-    .art-two { background:radial-gradient(circle at 55% 48%,#e89e85 0 8%,transparent 9%),radial-gradient(circle at 50% 50%,#edc1ac 0 22%,transparent 23%),linear-gradient(135deg,#402c38,#17121b); }
-    .art-three { background:linear-gradient(135deg,#123b49,#13242e 55%,#bc9d5e); }
-    .shape { position:relative; z-index:1; font-size:4.3rem; filter:drop-shadow(0 12px 22px #0008); }
-    .card-body { padding:22px; }
-    .card-meta { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font: .68rem "DM Mono", monospace; text-transform:uppercase; letter-spacing:.08em; }
-    h3 { font-size:1.22rem; letter-spacing:-.04em; margin:12px 0 7px; }
-    .card p { color:var(--muted); font-size:.88rem; margin:0; }
-    .contact-box { display:flex; justify-content:space-between; align-items:center; gap:32px; padding:38px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(120deg,#15191a,#111319); }
-    .contact-box p { color:var(--muted); margin:12px 0 0; }
-    .contact-links { display:flex; flex-wrap:wrap; gap:10px; }
-    .pill { padding:11px 16px; border:1px solid #343741; border-radius:999px; font-size:.82rem; transition:background .2s,color .2s; }
-    .pill:hover { background:var(--accent); color:#111; border-color:var(--accent); }
-    footer { padding:26px 0; color:var(--muted); font-size:.76rem; }
-    .footer-inner { display:flex; justify-content:space-between; gap:16px; }
-    .desktop-site { display:block; }
-    .phone-site { display:none; }
-    .phone-wrap { width:min(100% - 36px, 480px); margin-inline:auto; }
-    .phone-nav { position:sticky; top:0; z-index:5; background:rgba(11,12,16,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
-    .phone-nav-inner { min-height:62px; display:flex; align-items:center; justify-content:space-between; }
-    .phone-logo { font-weight:800; font-size:1.25rem; letter-spacing:-.08em; }
-    .phone-logo span { color:var(--accent); }
-    .phone-nav-links { display:flex; gap:16px; color:#c6c7cc; font-size:.76rem; }
-    .phone-hero { position:relative; overflow:hidden; padding:74px 0 58px; border-bottom:1px solid var(--line); }
-    .phone-hero::before { content:""; position:absolute; width:310px; height:310px; right:-150px; top:30px; border-radius:50%; background:radial-gradient(circle,rgba(183,243,107,.25),transparent 68%); pointer-events:none; }
-    .phone-hero-content { position:relative; }
-    .phone-overline { color:var(--accent); font: .7rem "DM Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .phone-mark { margin:24px 0 14px; font-size:clamp(7rem,30vw,10rem); line-height:.78; letter-spacing:-.1em; }
-    .phone-mark span { color:var(--accent); }
-    .phone-tagline { max-width:350px; color:#c1c3c9; font-size:1.05rem; line-height:1.55; }
-    .phone-status { display:inline-flex; align-items:center; gap:9px; margin-top:26px; padding:9px 12px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.72rem; }
-    .phone-status .dot { width:6px; height:6px; }
-    .phone-section { padding:56px 0; border-bottom:1px solid var(--line); }
-    .phone-section-head { display:flex; align-items:baseline; gap:12px; margin-bottom:24px; }
-    .phone-section-head .mono { color:var(--muted); }
-    .phone-section h2 { font-size:2.15rem; }
-    .phone-about-card { padding:22px; border:1px solid var(--line); border-radius:15px; background:var(--panel); }
-    .phone-about-card p { margin:0; color:#c6c7cc; font-size:1rem; }
-    .phone-about-card strong { color:var(--text); }
-    .phone-about-note { margin-top:18px; padding-top:17px; border-top:1px solid var(--line); color:var(--muted); font-size:.86rem; }
-    .phone-projects { display:grid; gap:13px; }
-    .phone-card { display:grid; grid-template-columns:104px 1fr; min-height:130px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
-    .phone-art { display:grid; place-items:center; font-size:2.4rem; }
-    .phone-art.art-one { background:radial-gradient(ellipse at 50% 120%,#d0f48a,#719845 30%,transparent 75%),linear-gradient(135deg,#25321c,#101810); }
-    .phone-art.art-two { background:radial-gradient(circle at 55% 48%,#e89e85 0 10%,transparent 11%),radial-gradient(circle at 50% 50%,#edc1ac 0 25%,transparent 26%),linear-gradient(135deg,#402c38,#17121b); }
-    .phone-art.art-three { background:linear-gradient(135deg,#123b49,#13242e 55%,#bc9d5e); }
-    .phone-card-body { display:flex; flex-direction:column; justify-content:center; padding:14px; }
-    .phone-card-meta { color:var(--accent); font: .59rem "DM Mono",monospace; letter-spacing:.07em; text-transform:uppercase; }
-    .phone-card h3 { font-size:1rem; margin:6px 0 3px; }
-    .phone-card p { color:var(--muted); font-size:.73rem; line-height:1.45; margin:0; }
-    .phone-contact { padding:24px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,#15191a,#111319); }
-    .phone-contact p { color:var(--muted); font-size:.9rem; margin:8px 0 18px; }
-    .phone-contact-links { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .phone-contact-links .pill { text-align:center; padding:10px 12px; font-size:.75rem; }
-    .phone-footer { padding:23px 0; color:var(--muted); font-size:.72rem; }
-    @media (min-width:701px) { .phone-site { display:none; } }
-    @media (max-width:700px) {
-      .desktop-site { display:none; }
-      .phone-site { display:block; }
-      .wrap { width:min(100% - 36px, 520px); }
-      .nav-inner { min-height:64px; }
-      .nav-links { gap:15px; font-size:.76rem; }
-      .hero { min-height:540px; }
-      .hero::before { right:-230px; top:65px; }
-      section { padding:76px 0; }
-      .about-grid { grid-template-columns:1fr; gap:28px; }
-      .projects { grid-template-columns:1fr; }
-      .art { height:210px; }
-      .contact-box { align-items:flex-start; flex-direction:column; padding:26px; }
-    }
-    @media (max-width:390px) { .nav-links { gap:10px; font-size:.7rem; } .brand { font-size:1.15rem; } }
-    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition:none !important; } }
+    :root{color-scheme:dark;--bg:#100e0c;--panel:#191613;--paper:#f1ece4;--muted:#a69c8e;--line:rgba(241,236,228,.15);--gold:#d4a76a;--gold2:#f0d4a9;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--mono:"DM Mono",monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--paper);font-family:var(--sans);line-height:1.65}a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}::selection{background:var(--gold);color:var(--bg)}
+    .progress{position:fixed;z-index:20;inset:0 auto auto 0;height:2px;width:100%;transform:scaleX(0);transform-origin:left;background:var(--gold2);box-shadow:0 0 12px #d4a76a88}
+    .desktop-version{display:block}.phone-version{display:none}.container{width:min(1160px,calc(100% - 64px));margin:0 auto}.eyebrow{font: .68rem var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}.muted{color:var(--muted)}
+    .desktop-nav{position:sticky;top:0;z-index:10;background:#100e0ce8;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff0d}.nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between}.wordmark{font:600 1.06rem var(--serif);letter-spacing:.02em}.wordmark i{font-style:normal;color:var(--gold)}.nav-links{display:flex;align-items:center;gap:34px;color:#c6bdb1;font-size:.8rem}.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--gold2)}.nav-availability{font: .63rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid #d4a76a55;padding:9px 13px;border-radius:99px}
+    .hero{position:relative;min-height:calc(100svh - 76px);display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;overflow:hidden;border-bottom:1px solid var(--line);isolation:isolate}.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#100e0c 0%,#100e0c 40%,#15110d 100%)}.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(#dfc59b14 1px,transparent 1px),linear-gradient(90deg,#dfc59b14 1px,transparent 1px);background-size:70px 70px;mask-image:linear-gradient(90deg,transparent 10%,#000 75%)}.hero-copy{padding:88px 0 100px;position:relative;z-index:2}.hero-overline{display:flex;align-items:center;gap:12px}.hero-overline::before{content:"";height:1px;width:34px;background:var(--gold)}.hero h1{font:500 clamp(7rem,14vw,13rem)/.78 var(--serif);letter-spacing:-.09em;margin:34px 0 26px}.hero h1 span{color:var(--gold);font-style:italic}.hero-tagline{max-width:460px;margin:0;color:#d5cec3;font:500 clamp(1.25rem,2vw,1.72rem)/1.42 var(--serif)}.hero-note{margin-top:30px;color:var(--muted);font-size:.82rem;max-width:380px}.hero-cta{display:inline-flex;align-items:center;gap:13px;margin-top:34px;padding:13px 18px;border:1px solid #d4a76a66;border-radius:2px;color:var(--gold2);font-size:.78rem;letter-spacing:.04em;transition:background .25s,color .25s}.hero-cta:hover{background:var(--gold);color:var(--bg)}.hero-cta b{font-size:1rem;font-weight:400}
+    .hero-stage{height:min(650px,75vh);min-height:470px;position:relative;display:grid;place-items:center;perspective:1100px;transform-style:preserve-3d}.stage-halo{position:absolute;width:min(43vw,550px);aspect-ratio:1;border-radius:50%;border:1px solid #d4a76a36;box-shadow:inset 0 0 100px #d4a76a0a,0 0 90px #d4a76a0b;transform:rotateX(68deg) rotateZ(-16deg)}.stage-halo::before,.stage-halo::after{content:"";position:absolute;inset:9%;border:1px solid #f0d4a922;border-radius:50%;transform:rotateX(0deg) translateZ(35px)}.stage-halo::after{inset:19%;transform:translateZ(70px)}.stage-grid{position:absolute;width:120%;height:70%;bottom:0;background:linear-gradient(#d4a76a14 1px,transparent 1px),linear-gradient(90deg,#d4a76a13 1px,transparent 1px);background-size:56px 40px;transform:rotateX(68deg) translateY(24%);transform-origin:center bottom;mask-image:linear-gradient(transparent,#000 36%,transparent)}.cup-scene{position:relative;width:300px;height:360px;display:grid;place-items:center;transform:rotateX(7deg) rotateY(-14deg) translateZ(70px);transform-style:preserve-3d;filter:drop-shadow(0 35px 48px #0009)}.cup-saucer{position:absolute;bottom:20px;width:310px;height:68px;border-radius:50%;background:linear-gradient(180deg,#d2b58e,#56412e 55%,#231b14);transform:rotateX(64deg) translateZ(-28px);box-shadow:0 28px 25px #0008}.cup-body{position:absolute;bottom:53px;width:205px;height:195px;clip-path:polygon(5% 0,95% 0,80% 100%,20% 100%);border-radius:12px 12px 50px 50px;background:linear-gradient(90deg,#3f3327 0%,#bb9667 13%,#f0dfc2 34%,#c8aa82 58%,#4e3b28 100%);transform:translateZ(22px);box-shadow:inset 16px 0 23px #fff2,inset -23px 0 27px #180f0988}.cup-rim{position:absolute;bottom:228px;width:214px;height:50px;border-radius:50%;background:radial-gradient(ellipse,#29190f 0 56%,#e2c69d 58% 67%,#806044 69% 100%);transform:translateZ(25px)}.cup-handle{position:absolute;bottom:112px;right:17px;width:92px;height:98px;border:19px solid #a07c54;border-left-color:#dbbd91;border-radius:50%;transform:translateZ(-5px) rotateY(-10deg);box-shadow:inset -7px 0 10px #1c130b66}.steam{position:absolute;bottom:257px;left:calc(50% - 2px);width:100px;height:110px;transform:translateZ(80px);opacity:.55}.steam i{position:absolute;bottom:0;left:var(--x);width:2px;height:var(--h);background:linear-gradient(transparent,#f0d4a9cc,transparent);border-radius:50%;filter:blur(1px);transform:rotate(var(--r));animation:steam 4s ease-in-out infinite;animation-delay:var(--delay)}@keyframes steam{0%,100%{opacity:.2;transform:translateY(12px) rotate(var(--r)) scaleY(.75)}50%{opacity:.75;transform:translateY(-10px) rotate(calc(var(--r) + 8deg)) scaleY(1.05)}}.stage-label{position:absolute;font: .62rem var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#dfc59b}.stage-label.one{top:15%;right:7%}.stage-label.two{bottom:24%;left:3%}.stage-label.three{bottom:15%;right:7%;color:var(--muted)}.float-chip{position:absolute;top:22%;left:9%;padding:11px 14px;border:1px solid #f0d4a92e;background:#17130fc9;backdrop-filter:blur(6px);font: .65rem var(--mono);letter-spacing:.1em;color:#e6d9c5;transform:rotateY(18deg) rotateX(-6deg) translateZ(80px);box-shadow:12px 15px 35px #0005}.scroll-cue{position:absolute;bottom:30px;left:50%;display:flex;align-items:center;gap:12px;color:var(--muted);font: .62rem var(--mono);letter-spacing:.16em;text-transform:uppercase;transform:translateX(-50%)}.scroll-cue::before{content:"";width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:cuedrop 1.8s ease-in-out infinite}@keyframes cuedrop{0%,100%{transform:scaleY(.65);transform-origin:top;opacity:.45}50%{transform:scaleY(1);opacity:1}}
+    .section{padding:140px 0;border-bottom:1px solid var(--line)}.section-title{font:500 clamp(2.8rem,6.4vw,6.6rem)/.95 var(--serif);letter-spacing:-.055em;margin:18px 0 0}.section-intro{color:var(--muted);max-width:470px;font-size:.9rem;margin:21px 0 0}.journey-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:72px}.journey-head .section-intro{margin-bottom:6px}.phase-list{position:relative}.phase-list::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--line) 8%,var(--line) 92%,transparent)}.phase{min-height:410px;display:grid;grid-template-columns:105px 1fr .78fr;gap:40px;align-items:center;padding:50px 0;border-top:1px solid var(--line)}.phase:last-child{border-bottom:1px solid var(--line)}.phase-number{position:relative;z-index:1;width:105px;height:105px;display:grid;place-items:center;border:1px solid #d4a76a66;border-radius:50%;background:var(--bg);color:var(--gold2);font: .9rem var(--mono);box-shadow:0 0 0 9px var(--bg)}.phase-copy{max-width:460px}.phase-copy h3{font:500 clamp(2.3rem,4.4vw,4.6rem)/1 var(--serif);letter-spacing:-.045em;margin:13px 0 18px}.phase-copy p{max-width:420px;color:#bcb3a7;font-size:.92rem;margin:0}.phase-visual{height:255px;position:relative;display:grid;place-items:center;perspective:800px;transform-style:preserve-3d}.phase-object{width:190px;height:190px;position:relative;display:grid;place-items:center;border:1px solid #d4a76a5c;color:var(--gold2);font:italic 4.5rem var(--serif);transform:rotateX(58deg) rotateZ(-27deg);box-shadow:22px 24px 0 -10px #d4a76a16,44px 48px 0 -20px #d4a76a0c;transition:transform .7s}.phase.in-view .phase-object{transform:rotateX(48deg) rotateZ(-20deg) translateZ(18px)}.phase-object::before,.phase-object::after{content:"";position:absolute;inset:15px;border:1px solid #d4a76a55;transform:translateZ(20px)}.phase-object::after{inset:30px;transform:translateZ(42px)}.phase:nth-child(even) .phase-object{border-radius:50%}.phase:nth-child(3) .phase-object{border-radius:4px;transform:rotateX(60deg) rotateY(20deg) rotateZ(32deg)}.phase:nth-child(4) .phase-object{border-radius:50% 50% 8px 8px}.phase:nth-child(5) .phase-object{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+    .about{background:radial-gradient(ellipse at 88% 44%,#c18b4b0d,transparent 38%)}.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:9vw;align-items:start}.about-stamp{margin-top:24px;aspect-ratio:1;max-width:300px;border-radius:50%;display:grid;place-items:center;border:1px solid #d4a76a55;position:relative;transform:rotateX(65deg) rotateZ(-25deg);box-shadow:inset 0 0 65px #d4a76a12,18px 22px 0 -11px #d4a76a18}.about-stamp::before,.about-stamp::after{content:"";position:absolute;inset:13%;border:1px solid #d4a76a44;border-radius:50%;transform:translateZ(24px)}.about-stamp::after{inset:29%;transform:translateZ(52px);background:radial-gradient(circle,#d4a76a2a,transparent 70%)}.about-stamp span{position:relative;z-index:1;transform:rotateX(-65deg) rotateZ(25deg);font:italic 4.2rem var(--serif);color:var(--gold2)}.about-copy{padding-top:8px}.about-copy p{font:500 clamp(1.45rem,2.6vw,2.25rem)/1.45 var(--serif);color:#d9d1c5;margin:0 0 26px}.about-copy .small-copy{font:400 .9rem/1.8 var(--sans);color:var(--muted);max-width:560px}.skill-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}.skill-row span{border:1px solid var(--line);padding:8px 12px;color:#c2b7a8;font: .62rem var(--mono);letter-spacing:.07em;text-transform:uppercase}
+    .projects-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:54px;gap:30px}.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1200px}.project-card{--rx:0deg;--ry:0deg;position:relative;min-height:430px;border:1px solid var(--line);background:var(--panel);transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .2s ease,border-color .3s;overflow:hidden}.project-card:hover{border-color:#d4a76a77}.project-art{height:245px;position:relative;display:grid;place-items:center;overflow:hidden;transform-style:preserve-3d}.project-art::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#d6ad7622,transparent 48%,#0006)}.art-amber{background:radial-gradient(circle at 50% 58%,#bc8955 0 9%,transparent 10%),radial-gradient(ellipse at 50% 75%,#68452b 0 27%,transparent 28%),linear-gradient(145deg,#332417,#17120e)}.art-rose{background:radial-gradient(circle at 50% 50%,#e1b89d 0 12%,transparent 13%),radial-gradient(circle at 50% 50%,transparent 0 26%,#9a6653 27% 28%,transparent 29%),linear-gradient(135deg,#382323,#171211)}.art-olive{background:radial-gradient(ellipse at 50% 66%,#a9a079 0 18%,transparent 19%),linear-gradient(135deg,#283025,#121613 62%,#775d3b)}.art-shape{position:relative;z-index:1;width:140px;height:140px;border:1px solid #f0d4a988;border-radius:50%;display:grid;place-items:center;color:var(--gold2);font:italic 3.1rem var(--serif);transform:rotateX(60deg) rotateZ(-30deg) translateZ(28px);box-shadow:0 24px 0 -11px #d4a76a20,0 50px 0 -22px #d4a76a12,inset 0 0 50px #d4a76a16}.art-shape::after{content:"";position:absolute;inset:18px;border:1px solid #f0d4a966;border-radius:50%;transform:translateZ(30px)}.project-info{padding:22px 23px 25px;transform:translateZ(28px)}.project-meta{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font: .61rem var(--mono);letter-spacing:.1em;text-transform:uppercase}.project-info h3{font:500 1.65rem var(--serif);margin:13px 0 8px}.project-info p{font-size:.8rem;color:var(--muted);margin:0;max-width:285px}.project-link{display:inline-block;margin-top:20px;color:var(--gold2);font: .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+    .contact{padding:150px 0 120px;background:radial-gradient(ellipse at 50% 100%,#bd8a4c12,transparent 58%)}.contact-inner{display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px}.contact-title{font:500 clamp(4rem,10vw,10rem)/.9 var(--serif);letter-spacing:-.075em;margin:18px 0 25px}.contact-title em{color:var(--gold);font-weight:500}.contact-copy{color:var(--muted);max-width:420px;font-size:.9rem}.contact-links{display:grid;gap:11px;min-width:230px}.contact-link{display:flex;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font: .77rem var(--mono);color:#e0d5c5;transition:color .2s}.contact-link:hover{color:var(--gold2)}.site-footer{padding:24px 0;border-top:1px solid var(--line);color:var(--muted);font: .62rem var(--mono);letter-spacing:.06em}.footer-inner{display:flex;justify-content:space-between;gap:20px}
+    .reveal{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1)}.reveal.in-view{opacity:1;transform:translateY(0) scale(1)}[data-depth]{will-change:translate;translate:0 var(--scroll-offset,0px)}
+    /* Dedicated phone composition */
+    .phone-nav{position:sticky;top:0;z-index:10;background:#100e0cf0;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff10}.phone-nav-inner{height:62px;display:flex;align-items:center;justify-content:space-between}.phone-links{display:flex;gap:15px;color:#c7bcae;font-size:.69rem}.phone-hero{min-height:calc(100svh - 62px);display:flex;align-items:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 80% 39%,#c9955a19,transparent 46%),linear-gradient(180deg,#100e0c,#15110d)}.phone-hero::after{content:"";position:absolute;width:75vw;aspect-ratio:1;right:-30vw;top:7vh;border:1px solid #d4a76a3b;border-radius:50%;box-shadow:0 0 0 23px #d4a76a08,0 0 0 47px #d4a76a06}.phone-hero-copy{position:relative;z-index:1;padding:60px 0 88px}.phone-hero h1{font:500 clamp(7rem,34vw,10rem)/.82 var(--serif);letter-spacing:-.1em;margin:28px 0 25px}.phone-hero h1 i{color:var(--gold);font-weight:500}.phone-hero .hero-tagline{font-size:1.32rem;max-width:340px}.phone-hero .hero-note{font-size:.77rem;max-width:310px}.phone-scroll{position:absolute;bottom:23px;left:18px;color:var(--muted);font: .58rem var(--mono);letter-spacing:.15em;text-transform:uppercase;display:flex;align-items:center;gap:10px}.phone-scroll::before{content:"";height:30px;width:1px;background:var(--gold)}.phone-journey{padding:78px 0}.phone-journey-head{margin-bottom:42px}.phone-phase{display:grid;grid-template-columns:58px 1fr;gap:14px;padding:25px 0;border-top:1px solid var(--line)}.phone-phase-num{color:var(--gold);font: .69rem var(--mono);padding-top:4px}.phone-phase h3{font:500 1.9rem/1 var(--serif);margin:0 0 9px}.phone-phase p{font-size:.8rem;color:var(--muted);line-height:1.65;margin:0}.phone-about{padding:78px 0;background:radial-gradient(ellipse at 75% 15%,#c18b4b0d,transparent 50%)}.phone-about .section-title{font-size:3.2rem}.phone-about-copy{font:500 1.42rem/1.45 var(--serif);color:#d9d1c5;margin:28px 0 18px}.phone-about .small-copy{font-size:.82rem;color:var(--muted);line-height:1.8}.phone-about-stamp{width:128px;height:128px;margin:35px auto 0;border:1px solid #d4a76a66;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 36px #d4a76a12,11px 14px 0 -7px #d4a76a18;transform:rotateX(58deg) rotateZ(-23deg);font:italic 2.2rem var(--serif);color:var(--gold2)}.phone-projects{padding:78px 0}.phone-project-list{display:grid;gap:13px;margin-top:30px}.phone-project{display:grid;grid-template-columns:100px 1fr;min-height:124px;background:var(--panel);border:1px solid var(--line);overflow:hidden}.phone-project .project-art{height:auto;min-height:124px}.phone-project .art-shape{width:66px;height:66px;font-size:1.8rem}.phone-project .project-info{padding:13px;transform:none;align-self:center}.phone-project .project-meta{display:block;font-size:.53rem;line-height:1.7}.phone-project .project-info h3{font-size:1.1rem;margin:4px 0}.phone-project .project-info p{font-size:.68rem;line-height:1.4}.phone-contact{padding:80px 0 54px}.phone-contact .contact-title{font-size:4.4rem}.phone-contact .contact-inner{display:block}.phone-contact .contact-links{margin-top:28px}.phone-contact .contact-copy{font-size:.82rem}.phone-footer{padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font: .58rem var(--mono);letter-spacing:.04em}.phone-footer .footer-inner{display:block;line-height:1.9}
+    @media(max-width:900px) and (min-width:701px){.container{width:calc(100% - 44px)}.hero{grid-template-columns:.85fr 1.15fr}.hero-stage{transform:scale(.84);margin:0 -35px}.phase{grid-template-columns:82px 1fr .66fr;gap:25px}.phase-number{width:82px;height:82px}.phase-list::before{left:41px}.project-grid{gap:12px}.project-card{min-height:405px}}
+    @media(max-width:700px){.desktop-version{display:none}.phone-version{display:block}.container{width:calc(100% - 38px)}html{scroll-padding-top:72px}.progress{height:2px}.reveal{transform:translateY(18px) scale(.99)}[data-depth]{translate:none!important;will-change:auto}.phone-hero::after{right:-36vw;top:8vh}.phone-journey,.phone-about,.phone-projects,.phone-contact{padding-top:64px;padding-bottom:64px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}[data-depth]{translate:none!important;will-change:auto}}
   </style>
 </head>
 <body>
-  <div class="desktop-site">
-  <nav class="nav" aria-label="Main navigation">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top" aria-label="EK home">ek<span>.</span></a>
-      <div class="nav-links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
-    </div>
-  </nav>
-  <main>
-    <header class="hero" id="top">
-      <div class="wrap hero-content">
-        <div class="eyebrow">Independent creative · 2026</div>
-        <h1>EK<span style="color:var(--accent)">.</span></h1>
-        <p class="tagline">I make thoughtful digital experiences with clarity, character, and a little curiosity.</p>
-        <div class="hero-bottom"><span class="dot"></span> Available for select projects</div>
-      </div>
-    </header>
-    <section id="about">
-      <div class="wrap">
-        <div class="section-head"><span class="mono">01 /</span><h2>About</h2></div>
-        <div class="about-grid">
-          <p class="about-copy">I’m EK, a <strong>designer and developer</strong> who enjoys turning interesting ideas into useful, polished things. I work across digital design and the web, bringing a hands-on approach from the first sketch to the final details.</p>
-          <div class="about-note"><b>Good work starts with curiosity.</b>This is a little corner of the internet for the things I make, the ideas I explore, and the people I’d love to work with.</div>
-        </div>
-      </div>
-    </section>
-    <section id="projects">
-      <div class="wrap">
-        <div class="section-head"><span class="mono">02 /</span><h2>Selected projects</h2></div>
-        <div class="projects">
-          <article class="card"><div class="art art-one"><span class="shape" aria-hidden="true">✳</span></div><div class="card-body"><div class="card-meta"><span>Brand / Digital</span><span>2025</span></div><h3>Field Notes</h3><p>A fresh identity and calm online home for a community garden.</p></div></article>
-          <article class="card"><div class="art art-two"><span class="shape" aria-hidden="true">◉</span></div><div class="card-body"><div class="card-meta"><span>Product / UI</span><span>2024</span></div><h3>Soft Form</h3><p>A simple tool that makes building daily rituals feel a little easier.</p></div></article>
-          <article class="card"><div class="art art-three"><span class="shape" aria-hidden="true">⌁</span></div><div class="card-body"><div class="card-meta"><span>Web / Creative</span><span>2024</span></div><h3>Open Current</h3><p>An editorial site exploring the people and places shaping tomorrow.</p></div></article>
-        </div>
-      </div>
-    </section>
-    <section id="contact">
-      <div class="wrap">
-        <div class="section-head"><span class="mono">03 /</span><h2>Let’s talk</h2></div>
-        <div class="contact-box"><div><div class="eyebrow">Have a good one in mind?</div><p>I’d love to hear what you’re working on.</p></div><div class="contact-links"><a class="pill" href="mailto:hello@example.com">Email ↗</a><a class="pill" href="https://www.linkedin.com/in/your-name/">LinkedIn ↗</a><a class="pill" href="https://github.com/your-username">GitHub ↗</a></div></div>
-      </div>
-    </section>
-  </main>
-  <footer><div class="wrap footer-inner"><span>© <span id="year">2026</span> EK</span><span>Made with care, on the internet.</span><span>BETA · ver.091</span></div></footer>
-  </div>
-  <div class="phone-site">
-    <nav class="phone-nav" aria-label="Phone navigation">
-      <div class="phone-wrap phone-nav-inner"><a class="phone-logo" href="#phone-top" aria-label="EK home">ek<span>.</span></a><div class="phone-nav-links"><a href="#phone-about">About</a><a href="#phone-projects">Work</a><a href="#phone-contact">Contact</a></div></div>
-    </nav>
-    <header class="phone-hero" id="phone-top"><div class="phone-wrap phone-hero-content"><div class="phone-overline">Independent creative · 2026</div><h1 class="phone-mark">EK<span>.</span></h1><div class="phone-tagline">Thoughtful digital experiences with clarity, character, and a little curiosity.</div><div class="phone-status"><span class="dot"></span> Available for select projects</div></div></header>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="desktop-version">
+    <nav class="desktop-nav" aria-label="Main navigation"><div class="container nav-inner"><a class="wordmark" href="#dTop">ekfolio<i>.</i></a><div class="nav-links"><a href="#dJourney">Journey</a><a href="#dAbout">About</a><a href="#dProjects">Projects</a><a href="#dContact">Contact</a></div><a class="nav-availability" href="#dContact">Available for work</a></div></nav>
+    <header class="hero" id="dTop"><div class="container" style="display:contents"><div class="hero-copy container"><div class="hero-overline eyebrow">Independent creative · Dubai</div><h1>EK<span>.</span></h1><p class="hero-tagline">I shape ideas into thoughtful digital experiences.</p><p class="hero-note">A designer and developer exploring the space between clarity, craft, and a little bit of wonder.</p><a class="hero-cta" href="#dJourney">Explore the process <b>↘</b></a></div><div class="hero-stage" aria-label="Abstract dimensional coffee cup illustration"><div class="stage-grid" data-depth=".09"></div><div class="stage-halo" data-depth="-.04"></div><div class="float-chip" data-depth="-.13">DESIGN · DIGITAL · DETAIL</div><div class="cup-scene" data-depth="-.08"><div class="cup-saucer"></div><div class="cup-handle"></div><div class="cup-body"></div><div class="cup-rim"></div><div class="steam"><i style="--x:-30px;--h:82px;--r:8deg;--delay:0s"></i><i style="--x:0px;--h:108px;--r:-6deg;--delay:.8s"></i><i style="--x:29px;--h:73px;--r:8deg;--delay:1.4s"></i></div></div><div class="stage-label one">An idea, made tangible</div><div class="stage-label two">EK / 001</div><div class="stage-label three">scroll to explore</div></div></div><a class="scroll-cue" href="#dJourney">Scroll to begin</a></header>
     <main>
-      <section class="phone-section" id="phone-about"><div class="phone-wrap"><div class="phone-section-head"><span class="mono">01 /</span><h2>About</h2></div><div class="phone-about-card"><p>I’m EK, a <strong>designer and developer</strong> who turns interesting ideas into useful, polished things. I work across digital design and the web, from the first sketch to the final details.</p><div class="phone-about-note">Good work starts with curiosity. This is a little corner of the internet for the things I make and the ideas I explore.</div></div></div></section>
-      <section class="phone-section" id="phone-projects"><div class="phone-wrap"><div class="phone-section-head"><span class="mono">02 /</span><h2>Selected work</h2></div><div class="phone-projects">
-        <article class="phone-card"><div class="phone-art art-one" aria-hidden="true">✳</div><div class="phone-card-body"><div class="phone-card-meta">Brand / Digital · 2025</div><h3>Field Notes</h3><p>A fresh identity for a community garden.</p></div></article>
-        <article class="phone-card"><div class="phone-art art-two" aria-hidden="true">◉</div><div class="phone-card-body"><div class="phone-card-meta">Product / UI · 2024</div><h3>Soft Form</h3><p>A simple tool for building daily rituals.</p></div></article>
-        <article class="phone-card"><div class="phone-art art-three" aria-hidden="true">⌁</div><div class="phone-card-body"><div class="phone-card-meta">Web / Creative · 2024</div><h3>Open Current</h3><p>An editorial site on the people shaping tomorrow.</p></div></article>
+      <section class="section" id="dJourney"><div class="container"><div class="journey-head reveal"><div><div class="eyebrow">01 / The process</div><h2 class="section-title">From first spark<br>to <em style="color:var(--gold);font-weight:500">what’s next.</em></h2></div><p class="section-intro">Good work is a journey. Each phase finds its own shape, then connects to the next.</p></div><div class="phase-list">
+        <article class="phase reveal"><div class="phase-number">01</div><div class="phase-copy"><div class="eyebrow">Listen closely</div><h3>Discover</h3><p>Start with the why. I look for the useful questions, the hidden constraints, and the human detail that gives an idea its direction.</p></div><div class="phase-visual" data-depth=".04"><div class="phase-object">✳</div></div></article>
+        <article class="phase reveal"><div class="phase-number">02</div><div class="phase-copy"><div class="eyebrow">Give it a voice</div><h3>Design</h3><p>Find a clear point of view, then build a visual language with enough character to be remembered and enough restraint to last.</p></div><div class="phase-visual" data-depth="-.04"><div class="phase-object">◌</div></div></article>
+        <article class="phase reveal"><div class="phase-number">03</div><div class="phase-copy"><div class="eyebrow">Make it real</div><h3>Build</h3><p>Turn the designed idea into a responsive, considered experience. Details matter: rhythm, accessibility, speed, and the feeling of every interaction.</p></div><div class="phase-visual" data-depth=".06"><div class="phase-object">⌘</div></div></article>
+        <article class="phase reveal"><div class="phase-number">04</div><div class="phase-copy"><div class="eyebrow">Into the world</div><h3>Launch</h3><p>Bring the pieces together, refine the edges, and make the handoff feel as thoughtful as the work itself.</p></div><div class="phase-visual" data-depth="-.06"><div class="phase-object">↗</div></div></article>
+        <article class="phase reveal"><div class="phase-number">05</div><div class="phase-copy"><div class="eyebrow">Stay curious</div><h3>Beyond</h3><p>Notice what happens after launch. The best projects keep teaching us, and leave room for the next good question.</p></div><div class="phase-visual" data-depth=".04"><div class="phase-object">∞</div></div></article>
       </div></div></section>
-      <section class="phone-section" id="phone-contact"><div class="phone-wrap"><div class="phone-section-head"><span class="mono">03 /</span><h2>Let’s talk</h2></div><div class="phone-contact"><div class="phone-overline">Have a good one in mind?</div><p>I’d love to hear what you’re working on.</p><div class="phone-contact-links"><a class="pill" href="mailto:hello@example.com">Email ↗</a><a class="pill" href="https://www.linkedin.com/in/your-name/">LinkedIn ↗</a><a class="pill" href="https://github.com/your-username">GitHub ↗</a></div></div></div></section>
+      <section class="section about" id="dAbout"><div class="container about-grid"><div class="reveal"><div class="eyebrow">02 / A little about me</div><h2 class="section-title">Warm ideas.<br>Precise craft.</h2><div class="about-stamp" data-depth="-.06"><span>EK</span></div></div><div class="about-copy reveal"><p>I’m EK, an independent designer and developer drawn to digital work that feels considered, useful, and quietly distinctive.</p><p class="small-copy">I bring an editorial eye, a builder’s curiosity, and a belief that a well-made experience can feel simple without feeling ordinary. ekfolio is my small home for the projects, experiments, and ideas I’m proud to share.</p><div class="skill-row"><span>Art direction</span><span>Digital design</span><span>Web development</span><span>Creative thinking</span></div></div></div></section>
+      <section class="section" id="dProjects"><div class="container"><div class="projects-head reveal"><div><div class="eyebrow">03 / Selected work</div><h2 class="section-title">A few things<br>made with care.</h2></div><p class="section-intro">Three placeholder stories. Soon, these spaces can hold your real work.</p></div><div class="project-grid">
+        <article class="project-card reveal" data-tilt><div class="project-art art-amber"><div class="art-shape">01</div></div><div class="project-info"><div class="project-meta"><span>Brand / Digital</span><span>2025</span></div><h3>Field Notes</h3><p>A quiet, thoughtful identity for a community garden.</p><a class="project-link" href="#dContact">View case study ↗</a></div></article>
+        <article class="project-card reveal" data-tilt><div class="project-art art-rose"><div class="art-shape">02</div></div><div class="project-info"><div class="project-meta"><span>Product / UI</span><span>2024</span></div><h3>Soft Form</h3><p>A digital ritual tool made for a gentler daily rhythm.</p><a class="project-link" href="#dContact">View case study ↗</a></div></article>
+        <article class="project-card reveal" data-tilt><div class="project-art art-olive"><div class="art-shape">03</div></div><div class="project-info"><div class="project-meta"><span>Web / Editorial</span><span>2024</span></div><h3>Open Current</h3><p>An editorial home for ideas shaping what comes next.</p><a class="project-link" href="#dContact">View case study ↗</a></div></article>
+      </div></div></section>
+      <section class="contact" id="dContact"><div class="container contact-inner"><div class="reveal"><div class="eyebrow">04 / Your turn</div><h2 class="contact-title">Let’s make<br><em>something.</em></h2><p class="contact-copy">Have a thoughtful project, an interesting question, or just want to say hello? I’d love to hear from you.</p></div><div class="contact-links reveal"><a class="contact-link" href="mailto:hello@example.com"><span>Email</span><span>↗</span></a><a class="contact-link" href="https://www.linkedin.com/in/your-name/" target="_blank" rel="noreferrer"><span>LinkedIn</span><span>↗</span></a><a class="contact-link" href="https://github.com/your-username" target="_blank" rel="noreferrer"><span>GitHub</span><span>↗</span></a></div></div></section>
     </main>
-    <footer class="phone-footer"><div class="phone-wrap">© <span id="phone-year">2026</span> EK · Made with care. <span>BETA · ver.091</span></div></footer>
+    <footer class="site-footer"><div class="container footer-inner"><span>© <span class="year">2026</span> EK · Made with care.</span><span>ekfolio · BETA · ver.091</span></div></footer>
   </div>
-  <script>const year = new Date().getFullYear(); document.getElementById('year').textContent = year; document.getElementById('phone-year').textContent = year;</script>
+  <div class="phone-version">
+    <nav class="phone-nav" aria-label="Phone navigation"><div class="container phone-nav-inner"><a class="wordmark" href="#mTop">ekfolio<i>.</i></a><div class="phone-links"><a href="#mJourney">Journey</a><a href="#mAbout">About</a><a href="#mProjects">Work</a><a href="#mContact">Contact</a></div></div></nav>
+    <header class="phone-hero" id="mTop"><div class="container phone-hero-copy"><div class="eyebrow">Independent creative · Dubai</div><h1>EK<i>.</i></h1><p class="hero-tagline">I shape ideas into thoughtful digital experiences.</p><p class="hero-note">Design, development, and the details that make it feel right.</p><a class="hero-cta" href="#mJourney">Explore the process <b>↘</b></a></div><a class="phone-scroll" href="#mJourney">Scroll to begin</a></header>
+    <main>
+      <section class="phone-journey" id="mJourney"><div class="container"><div class="phone-journey-head reveal"><div class="eyebrow">01 / The process</div><h2 class="section-title" style="font-size:3rem">From spark<br>to <em style="color:var(--gold);font-weight:500">what’s next.</em></h2><p class="section-intro">Five thoughtful steps, one connected journey.</p></div>
+        <article class="phone-phase reveal"><div class="phone-phase-num">01</div><div><h3>Discover</h3><p>Ask the right questions and find the idea’s direction.</p></div></article><article class="phone-phase reveal"><div class="phone-phase-num">02</div><div><h3>Design</h3><p>Give the idea a clear voice and visual language.</p></div></article><article class="phone-phase reveal"><div class="phone-phase-num">03</div><div><h3>Build</h3><p>Make it responsive, useful, and a pleasure to use.</p></div></article><article class="phone-phase reveal"><div class="phone-phase-num">04</div><div><h3>Launch</h3><p>Refine the edges and bring the experience into the world.</p></div></article><article class="phone-phase reveal"><div class="phone-phase-num">05</div><div><h3>Beyond</h3><p>Keep learning from what happens next.</p></div></article>
+      </div></section>
+      <section class="phone-about" id="mAbout"><div class="container reveal"><div class="eyebrow">02 / A little about me</div><h2 class="section-title">Warm ideas.<br>Precise craft.</h2><p class="phone-about-copy">I’m EK, an independent designer and developer drawn to digital work that feels considered, useful, and quietly distinctive.</p><p class="small-copy">With an editorial eye and a builder’s curiosity, I make clear, carefully crafted experiences. ekfolio is home to the projects and ideas I’m proud to share.</p><div class="skill-row"><span>Art direction</span><span>Digital design</span><span>Web development</span></div><div class="phone-about-stamp">EK</div></div></section>
+      <section class="phone-projects" id="mProjects"><div class="container"><div class="reveal"><div class="eyebrow">03 / Selected work</div><h2 class="section-title" style="font-size:3rem">Made with<br>care.</h2><p class="section-intro">Three placeholder stories for now.</p></div><div class="phone-project-list">
+        <article class="phone-project reveal"><div class="project-art art-amber"><div class="art-shape">01</div></div><div class="project-info"><div class="project-meta">Brand / Digital · 2025</div><h3>Field Notes</h3><p>A quiet identity for a community garden.</p></div></article><article class="phone-project reveal"><div class="project-art art-rose"><div class="art-shape">02</div></div><div class="project-info"><div class="project-meta">Product / UI · 2024</div><h3>Soft Form</h3><p>A gentler rhythm for daily rituals.</p></div></article><article class="phone-project reveal"><div class="project-art art-olive"><div class="art-shape">03</div></div><div class="project-info"><div class="project-meta">Web / Editorial · 2024</div><h3>Open Current</h3><p>Ideas shaping what comes next.</p></div></article>
+      </div></div></section>
+      <section class="phone-contact" id="mContact"><div class="container contact-inner"><div class="reveal"><div class="eyebrow">04 / Your turn</div><h2 class="contact-title">Let’s make<br><em>something.</em></h2><p class="contact-copy">Have a thoughtful project or just want to say hello?</p></div><div class="contact-links reveal"><a class="contact-link" href="mailto:hello@example.com"><span>Email</span><span>↗</span></a><a class="contact-link" href="https://www.linkedin.com/in/your-name/" target="_blank" rel="noreferrer"><span>LinkedIn</span><span>↗</span></a><a class="contact-link" href="https://github.com/your-username" target="_blank" rel="noreferrer"><span>GitHub</span><span>↗</span></a></div></div></section>
+    </main>
+    <footer class="phone-footer"><div class="container footer-inner">© <span class="year">2026</span> EK · ekfolio · BETA · ver.091</div></footer>
+  </div>
+  <script>
+    (()=>{
+      const progress=document.getElementById('progress');
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const desktop=window.matchMedia('(min-width: 701px)');
+      const revealItems=document.querySelectorAll('.reveal');
+      document.querySelectorAll('.year').forEach(el=>el.textContent=new Date().getFullYear());
+      if(!reduced&&'IntersectionObserver'in window){
+        const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}}),{threshold:.14});
+        revealItems.forEach(el=>observer.observe(el));
+      }else revealItems.forEach(el=>el.classList.add('in-view'));
+      let ticking=false;
+      const updateScroll=()=>{
+        const max=document.documentElement.scrollHeight-window.innerHeight;
+        progress.style.transform=`scaleX(${max>0?window.scrollY/max:0})`;
+        if(!reduced&&desktop.matches){
+          document.querySelectorAll('[data-depth]').forEach(el=>{
+            const rect=el.getBoundingClientRect();
+            const depth=parseFloat(el.dataset.depth)||0;
+            const previous=parseFloat(el.style.getPropertyValue('--scroll-offset'))||0;
+            el.style.setProperty('--scroll-offset',`${Math.round((rect.top+rect.height/2-window.innerHeight/2-previous)*depth)}px`);
+          });
+        }
+        ticking=false;
+      };
+      window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateScroll);ticking=true}},{passive:true});
+      window.addEventListener('resize',updateScroll,{passive:true});updateScroll();
+      if(!reduced&&desktop.matches&&window.matchMedia('(pointer:fine)').matches){
+        document.querySelectorAll('[data-tilt]').forEach(card=>{
+          card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect();const x=(event.clientX-r.left)/r.width-.5;const y=(event.clientY-r.top)/r.height-.5;card.style.setProperty('--rx',`${-y*5}deg`);card.style.setProperty('--ry',`${x*6}deg`)});
+          card.addEventListener('pointerleave',()=>{card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg')});
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
