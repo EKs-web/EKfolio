@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="EK — designer and developer making thoughtful digital experiences.">
+  <title>EK — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg:#0b0c10; --panel:#12141a; --text:#f3f3f0; --muted:#989ba6; --line:#252832; --accent:#b7f36b; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:86px; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:Manrope, sans-serif; line-height:1.6; }
+    a { color:inherit; text-decoration:none; }
+    a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    .wrap { width:min(1080px, calc(100% - 48px)); margin-inline:auto; }
+    .nav { position:sticky; top:0; z-index:5; background:rgba(11,12,16,.86); backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.07); }
+    .nav-inner { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { font-weight:800; letter-spacing:-.08em; font-size:1.3rem; }
+    .brand span { color:var(--accent); }
+    .nav-links { display:flex; gap:30px; color:#c6c7cc; font-size:.85rem; }
+    .nav-links a:hover, .text-link:hover { color:var(--accent); }
+    .hero { min-height:610px; display:grid; align-items:center; position:relative; overflow:hidden; border-bottom:1px solid var(--line); }
+    .hero::before { content:""; position:absolute; width:520px; height:520px; right:-90px; top:48px; border-radius:50%; background:radial-gradient(circle at 38% 38%, rgba(183,243,107,.24), rgba(78,121,78,.08) 35%, transparent 68%); filter:blur(8px); pointer-events:none; }
+    .hero-content { position:relative; padding:90px 0 100px; }
+    .eyebrow, .mono { font-family:"DM Mono", monospace; text-transform:uppercase; letter-spacing:.12em; font-size:.73rem; color:var(--accent); }
+    h1 { font-size:clamp(5rem, 17vw, 11.5rem); line-height:.88; letter-spacing:-.095em; margin:24px 0 22px; }
+    .tagline { max-width:550px; color:#c1c3c9; font-size:clamp(1.1rem, 2.4vw, 1.5rem); margin:0; }
+    .hero-bottom { display:flex; align-items:center; gap:10px; margin-top:56px; color:var(--muted); font-size:.82rem; }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 14px var(--accent); }
+    section { padding:100px 0; border-bottom:1px solid var(--line); }
+    .section-head { display:flex; align-items:baseline; gap:18px; margin-bottom:42px; }
+    .section-head .mono { color:var(--muted); }
+    h2 { font-size:clamp(2rem, 5vw, 3.5rem); letter-spacing:-.07em; line-height:1; margin:0; }
+    .about-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:start; }
+    .about-copy { font-size:1.1rem; color:#c6c7cc; max-width:650px; margin:0; }
+    .about-copy strong { color:var(--text); font-weight:600; }
+    .about-note { border-left:1px solid var(--accent); padding:4px 0 4px 22px; color:var(--muted); font-size:.92rem; }
+    .about-note b { color:var(--text); display:block; font-size:1rem; margin-bottom:7px; }
+    .projects { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:transform .2s, border-color .2s; }
+    .card:hover { transform:translateY(-4px); border-color:#515747; }
+    .art { height:190px; display:grid; place-items:center; position:relative; overflow:hidden; }
+    .art::after { content:""; position:absolute; inset:0; background:linear-gradient(140deg,transparent 45%,rgba(0,0,0,.3)); }
+    .art-one { background:radial-gradient(ellipse at 50% 120%,#d0f48a 0, #719845 25%,transparent 65%),linear-gradient(135deg,#25321c,#101810); }
+    .art-two { background:radial-gradient(circle at 55% 48%,#e89e85 0 8%,transparent 9%),radial-gradient(circle at 50% 50%,#edc1ac 0 22%,transparent 23%),linear-gradient(135deg,#402c38,#17121b); }
+    .art-three { background:linear-gradient(135deg,#123b49,#13242e 55%,#bc9d5e); }
+    .shape { position:relative; z-index:1; font-size:4.3rem; filter:drop-shadow(0 12px 22px #0008); }
+    .card-body { padding:22px; }
+    .card-meta { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font: .68rem "DM Mono", monospace; text-transform:uppercase; letter-spacing:.08em; }
+    h3 { font-size:1.22rem; letter-spacing:-.04em; margin:12px 0 7px; }
+    .card p { color:var(--muted); font-size:.88rem; margin:0; }
+    .contact-box { display:flex; justify-content:space-between; align-items:center; gap:32px; padding:38px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(120deg,#15191a,#111319); }
+    .contact-box p { color:var(--muted); margin:12px 0 0; }
+    .contact-links { display:flex; flex-wrap:wrap; gap:10px; }
+    .pill { padding:11px 16px; border:1px solid #343741; border-radius:999px; font-size:.82rem; transition:background .2s,color .2s; }
+    .pill:hover { background:var(--accent); color:#111; border-color:var(--accent); }
+    footer { padding:26px 0; color:var(--muted); font-size:.76rem; }
+    .footer-inner { display:flex; justify-content:space-between; gap:16px; }
+    @media (max-width:700px) {
+      .wrap { width:min(100% - 36px, 520px); }
+      .nav-inner { min-height:64px; }
+      .nav-links { gap:15px; font-size:.76rem; }
+      .hero { min-height:540px; }
+      .hero::before { right:-230px; top:65px; }
+      section { padding:76px 0; }
+      .about-grid { grid-template-columns:1fr; gap:28px; }
+      .projects { grid-template-columns:1fr; }
+      .art { height:210px; }
+      .contact-box { align-items:flex-start; flex-direction:column; padding:26px; }
+    }
+    @media (max-width:390px) { .nav-links { gap:10px; font-size:.7rem; } .brand { font-size:1.15rem; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="EK home">ek<span>.</span></a>
+      <div class="nav-links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
+    </div>
+  </nav>
+  <main>
+    <header class="hero" id="top">
+      <div class="wrap hero-content">
+        <div class="eyebrow">Independent creative · 2026</div>
+        <h1>EK<span style="color:var(--accent)">.</span></h1>
+        <p class="tagline">I make thoughtful digital experiences with clarity, character, and a little curiosity.</p>
+        <div class="hero-bottom"><span class="dot"></span> Available for select projects</div>
+      </div>
+    </header>
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head"><span class="mono">01 /</span><h2>About</h2></div>
+        <div class="about-grid">
+          <p class="about-copy">I’m EK, a <strong>designer and developer</strong> who enjoys turning interesting ideas into useful, polished things. I work across digital design and the web, bringing a hands-on approach from the first sketch to the final details.</p>
+          <div class="about-note"><b>Good work starts with curiosity.</b>This is a little corner of the internet for the things I make, the ideas I explore, and the people I’d love to work with.</div>
+        </div>
+      </div>
+    </section>
+    <section id="projects">
+      <div class="wrap">
+        <div class="section-head"><span class="mono">02 /</span><h2>Selected projects</h2></div>
+        <div class="projects">
+          <article class="card"><div class="art art-one"><span class="shape" aria-hidden="true">✳</span></div><div class="card-body"><div class="card-meta"><span>Brand / Digital</span><span>2025</span></div><h3>Field Notes</h3><p>A fresh identity and calm online home for a community garden.</p></div></article>
+          <article class="card"><div class="art art-two"><span class="shape" aria-hidden="true">◉</span></div><div class="card-body"><div class="card-meta"><span>Product / UI</span><span>2024</span></div><h3>Soft Form</h3><p>A simple tool that makes building daily rituals feel a little easier.</p></div></article>
+          <article class="card"><div class="art art-three"><span class="shape" aria-hidden="true">⌁</span></div><div class="card-body"><div class="card-meta"><span>Web / Creative</span><span>2024</span></div><h3>Open Current</h3><p>An editorial site exploring the people and places shaping tomorrow.</p></div></article>
+        </div>
+      </div>
+    </section>
+    <section id="contact">
+      <div class="wrap">
+        <div class="section-head"><span class="mono">03 /</span><h2>Let’s talk</h2></div>
+        <div class="contact-box"><div><div class="eyebrow">Have a good one in mind?</div><p>I’d love to hear what you’re working on.</p></div><div class="contact-links"><a class="pill" href="mailto:hello@example.com">Email ↗</a><a class="pill" href="https://www.linkedin.com/in/your-name/">LinkedIn ↗</a><a class="pill" href="https://github.com/your-username">GitHub ↗</a></div></div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>© <span id="year">2026</span> EK</span><span>Made with care, on the internet.</span></div></footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
