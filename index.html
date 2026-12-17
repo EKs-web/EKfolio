@@ -201,35 +201,44 @@
     .journey-note span { color: var(--red); }
 
     /* Fixed, transparent F-16 overlay; it never captures pointer or scroll input. */
-    .jet-overlay { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; background: transparent; perspective: 1400px; }
+    /* --jet-k scales the attached VFX to the camera distance: the model is framed on the
+       container height, so 1 projected unit is 62.5vh, and portrait doubles the radius. */
+    .jet-overlay { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; background: transparent; perspective: 1400px; --jet-dur: 1050ms; --jet-hit: 546ms; --jet-k: 1; }
+    @media (orientation: portrait) { .jet-overlay { --jet-k: .53; } }
     .jet-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
     .jet-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 18px 42px rgba(0,0,0,.65)) drop-shadow(-26px 4px 28px rgba(255,90,20,.32)); }
     .jet-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); }
     .jet-fallback svg { width: 95%; height: 95%; overflow: visible; filter: drop-shadow(0 12px 35px rgba(255,45,45,.25)); }
 
     /* Afterburner exhaust plume & wingtip contrails attached to the jet */
-    .jet-afterburner { position: absolute; top: 51%; left: 16%; width: 32%; height: 9%; transform: translate(-50%,-50%) rotate(-3deg); pointer-events: none; filter: blur(6px); opacity: .95; }
-    .jet-afterburner::before { content: ""; position: absolute; inset: 14% 0 14% 12%; border-radius: 999px 20% 20% 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,45,45,.18) 22%, rgba(255,95,20,.72) 62%, rgba(255,210,120,.96) 88%, #ffffff 100%); animation: afterburner-flicker 90ms ease-in-out infinite alternate; }
-    .jet-afterburner::after { content: ""; position: absolute; inset: 32% 4% 32% 48%; border-radius: 999px; background: linear-gradient(90deg, rgba(255,150,40,0) 0%, rgba(255,235,180,.95) 65%, #ffffff 100%); filter: blur(3px); animation: afterburner-flicker 65ms ease-in-out infinite alternate-reverse; }
-    .jet-contrail { position: absolute; left: -32%; width: 62%; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.06) 30%, rgba(255,255,255,.42) 85%, rgba(255,255,255,.7) 100%); filter: blur(1.5px); pointer-events: none; }
-    .jet-contrail.top { top: 41%; transform: rotate(-2deg); }
-    .jet-contrail.bottom { top: 61%; transform: rotate(2deg); }
+    /* Plume anchored to the nozzle (screen x -51vh, centreline +2vh) so it stays welded
+       to the tail at any viewport aspect ratio. */
+    .jet-afterburner { position: absolute; top: calc(50% + (2vh * var(--jet-k))); left: 50%; width: calc(32vh * var(--jet-k)); height: calc(10vh * var(--jet-k)); transform: translate(calc(-100% - (51vh * var(--jet-k))), -50%); pointer-events: none; filter: blur(11px); opacity: .95; }
+    .jet-afterburner::before { content: ""; position: absolute; inset: 14% 0 14% 12%; border-radius: 999px 20% 20% 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,45,45,.18) 22%, rgba(255,95,20,.72) 62%, rgba(255,210,120,.96) 88%, #ffffff 100%); animation: afterburner-flicker 68ms ease-in-out infinite alternate; }
+    .jet-afterburner::after { content: ""; position: absolute; inset: 32% 4% 32% 48%; border-radius: 999px; background: linear-gradient(90deg, rgba(255,150,40,0) 0%, rgba(255,235,180,.95) 65%, #ffffff 100%); filter: blur(3px); animation: afterburner-flicker 48ms ease-in-out infinite alternate-reverse; }
+    .jet-contrail { position: absolute; left: calc(50% - (27vh * var(--jet-k))); width: calc(73vh * var(--jet-k)); height: 2px; transform: translateX(-100%); border-radius: 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.06) 30%, rgba(255,255,255,.42) 85%, rgba(255,255,255,.7) 100%); filter: blur(1.5px); pointer-events: none; }
+    /* Wingtip vortices, on the two wing lines of the overhead view. */
+    .jet-contrail.top { top: calc(50% - (29vh * var(--jet-k))); }
+    .jet-contrail.bottom { top: calc(50% + (29vh * var(--jet-k))); }
 
     /* Fullscreen slipstream speed lines, sonic shockwave & heat flash */
-    .jet-speedlines { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; animation: jet-speedlines-fade 1.85s ease-out both; }
+    .jet-speedlines { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; animation: jet-speedlines-fade var(--jet-dur, 1050ms) ease-out both; }
     .jet-speedline { position: absolute; right: -25vw; height: 1.5px; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), rgba(255,100,70,.35), transparent); animation: jet-streak var(--dur, 420ms) linear var(--delay, 0ms) infinite; }
-    .jet-shockwave { position: fixed; z-index: 91; left: 50%; top: 50%; width: 12vmin; height: 12vmin; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 0 40px 10px rgba(255,60,30,.45), inset 0 0 30px rgba(255,255,255,.35); transform: translate(-50%,-50%) scale(.1); opacity: 0; pointer-events: none; animation: jet-shockwave 720ms cubic-bezier(.12,.72,.22,1) 660ms both; }
-    .jet-vignette { position: fixed; z-index: 89; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(255,36,24,.28) 100%); opacity: 0; animation: jet-vignette-pulse 1.85s ease-out both; }
+    .jet-shockwave { position: fixed; z-index: 91; left: 50%; top: 50%; width: 12vmin; height: 12vmin; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 0 40px 10px rgba(255,60,30,.45), inset 0 0 30px rgba(255,255,255,.35); transform: translate(-50%,-50%) scale(.1); opacity: 0; pointer-events: none; animation: jet-shockwave 560ms cubic-bezier(.12,.72,.22,1) var(--jet-hit, 546ms) both; }
+    .jet-vignette { position: fixed; z-index: 89; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(255,36,24,.28) 100%); opacity: 0; animation: jet-vignette-pulse var(--jet-dur, 1050ms) ease-out both; }
     .jet-wipe { position: fixed; z-index: 95; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,45,45,.22), #07080a 72%); opacity: 0; transition: opacity 320ms ease; }
     .jet-wipe.is-active { opacity: 1; }
 
     @media (prefers-reduced-motion: no-preference) {
-      .jet-flyby { animation: jet-flight 1.85s cubic-bezier(.18,.68,.24,1) both; }
+      .jet-flyby { animation: jet-flight var(--jet-dur, 1050ms) linear both; }
+      /* Overhead pass: nose leading left to right, fastest through the middle, shrinking
+         away as it recedes. Closest approach sits at 52%, where the boom and shockwave land. */
       @keyframes jet-flight {
-        0% { transform: translate(calc(-50% - 135vw), calc(-50% + 14vh)) scale(.78) rotate(-11deg); filter: blur(1px); }
-        38% { transform: translate(calc(-50% - 8vw), calc(-50% + 1vh)) scale(1.16) rotate(-7deg); filter: blur(0); }
-        52% { transform: translate(calc(-50% + 12vw), calc(-50% - 3vh)) scale(1.22) rotate(-8deg); filter: blur(0); }
-        100% { transform: translate(calc(-50% + 145vw), calc(-50% - 20vh)) scale(.86) rotate(-14deg); filter: blur(2px); }
+        0% { transform: translate(calc(-50% - 78vw), calc(-50% + 8vh)) scale(.8) rotate(-2deg); filter: blur(1.4px); }
+        35% { transform: translate(calc(-50% - 34vw), calc(-50% + 4vh)) scale(.95) rotate(-.8deg); filter: blur(.5px); }
+        52% { transform: translate(-50%, -50%) scale(1.06) rotate(0deg); filter: blur(0); }
+        70% { transform: translate(calc(-50% + 36vw), calc(-50% - 4vh)) scale(.98) rotate(.8deg); filter: blur(.4px); }
+        100% { transform: translate(calc(-50% + 80vw), calc(-50% - 10vh)) scale(.86) rotate(1.8deg); filter: blur(1.8px); }
       }
       @keyframes afterburner-flicker {
         from { transform: scaleX(.92) scaleY(.88); opacity: .82; }
@@ -256,12 +265,12 @@
         42% { opacity: 1; }
         100% { opacity: 0; }
       }
-      .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,140,60,.45), rgba(255,45,45,.28) 45%, transparent 74%); animation: jet-flash 520ms ease-out 640ms both; }
-      @keyframes jet-flash { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
+      .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,140,60,.45), rgba(255,45,45,.28) 45%, transparent 74%); animation: jet-flash 440ms ease-out 470ms both; }
+      @keyframes jet-flash { 0% { opacity: 0; } 16% { opacity: .92; } 100% { opacity: 0; } }
 
       /* Synchronized camera / screen shake during jet flyby */
       body.jet-shaking #main,
-      body.jet-shaking .site-header { animation: jet-screen-shake 1.65s linear both; }
+      body.jet-shaking .site-header { animation: jet-screen-shake var(--jet-dur, 1050ms) linear both; }
       @keyframes jet-screen-shake {
         0%, 12% { transform: translate3d(0,0,0) rotate(0deg); }
         20% { transform: translate3d(-3px, 2px, 0) rotate(-.15deg); }
@@ -653,6 +662,634 @@
     </section>
   </main>
 
+    <section class="military-archive" id="dMilitary" aria-hidden="true" aria-labelledby="archive-title">
+      <div class="container">
+        <div class="archive-topbar">
+          <button class="archive-back" id="archive-back" type="button">← Back to site</button>
+          <p class="archive-meta"><span>85</span> frames · <span>3</span> categories</p>
+        </div>
+        <p class="eyebrow">Archive · service record</p>
+        <h2 class="section-heading" id="archive-title">Military <span class="accent">archive.</span></h2>
+        <p class="section-intro">The full frame set — airframes on the line, flight displays, and the ground crews and hardware around them. Tap any frame to open it.</p>
+        <div class="archive-filters" role="tablist" aria-label="Filter archive photos">
+          <button class="archive-filter is-active" type="button" data-filter="all" role="tab" aria-selected="true">All <span>85</span></button>
+          <button class="archive-filter" type="button" data-filter="airframes" role="tab" aria-selected="false">Airframes <span>65</span></button>
+          <button class="archive-filter" type="button" data-filter="airshow" role="tab" aria-selected="false">Airshow <span>11</span></button>
+          <button class="archive-filter" type="button" data-filter="ground" role="tab" aria-selected="false">Ground <span>9</span></button>
+        </div>
+        <div class="archive-grid">
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 01" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-01.jpg" alt="Military archive frame 01" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 01</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 02" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-02.jpg" alt="Military archive frame 02" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 02</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 03" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-03.jpg" alt="Military archive frame 03" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 03</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 04" data-meta="Airframes · 1600 × 1066">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-04.jpg" alt="Military archive frame 04" loading="lazy" decoding="async" width="1600" height="1066">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 04</h3><p>Airframes · 1600 × 1066</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 05" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-05.jpg" alt="Military archive frame 05" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 05</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 06" data-meta="Airshow · 1600 × 1066">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-06.jpg" alt="Military archive frame 06" loading="lazy" decoding="async" width="1600" height="1066">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 06</h3><p>Airshow · 1600 × 1066</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 07" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-07.jpg" alt="Military archive frame 07" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 07</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 08" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-08.jpg" alt="Military archive frame 08" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 08</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 09" data-meta="Ground · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-09.jpg" alt="Military archive frame 09" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 09</h3><p>Ground · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 10" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-10.jpg" alt="Military archive frame 10" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 10</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 11" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-11.jpg" alt="Military archive frame 11" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 11</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 12" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-12.jpg" alt="Military archive frame 12" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 12</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 13" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-13.jpg" alt="Military archive frame 13" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 13</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 14" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-14.jpg" alt="Military archive frame 14" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 14</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 15" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-15.jpg" alt="Military archive frame 15" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 15</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 16" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-16.jpg" alt="Military archive frame 16" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 16</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 17" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-17.jpg" alt="Military archive frame 17" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 17</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 18" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-18.jpg" alt="Military archive frame 18" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 18</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 19" data-meta="Airframes · 1600 × 899">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-19.jpg" alt="Military archive frame 19" loading="lazy" decoding="async" width="1600" height="899">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 19</h3><p>Airframes · 1600 × 899</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 20" data-meta="Ground · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-20.jpg" alt="Military archive frame 20" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 20</h3><p>Ground · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 21" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-21.jpg" alt="Military archive frame 21" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 21</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 22" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-22.jpg" alt="Military archive frame 22" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 22</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 23" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-23.jpg" alt="Military archive frame 23" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 23</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 24" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-24.jpg" alt="Military archive frame 24" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 24</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 25" data-meta="Airshow · 1600 × 1066">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-25.jpg" alt="Military archive frame 25" loading="lazy" decoding="async" width="1600" height="1066">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 25</h3><p>Airshow · 1600 × 1066</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 26" data-meta="Airshow · 1600 × 1066">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-26.jpg" alt="Military archive frame 26" loading="lazy" decoding="async" width="1600" height="1066">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 26</h3><p>Airshow · 1600 × 1066</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 27" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-27.jpg" alt="Military archive frame 27" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 27</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 28" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-28.jpg" alt="Military archive frame 28" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 28</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 29" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-29.jpg" alt="Military archive frame 29" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 29</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 30" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-30.jpg" alt="Military archive frame 30" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 30</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 31" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-31.jpg" alt="Military archive frame 31" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 31</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 32" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-32.jpg" alt="Military archive frame 32" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 32</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 33" data-meta="Airshow · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-33.jpg" alt="Military archive frame 33" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 33</h3><p>Airshow · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 34" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-34.jpg" alt="Military archive frame 34" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 34</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 35" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-35.jpg" alt="Military archive frame 35" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 35</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 36" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-36.jpg" alt="Military archive frame 36" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 36</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 37" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-37.jpg" alt="Military archive frame 37" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 37</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 38" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-38.jpg" alt="Military archive frame 38" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 38</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 39" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-39.jpg" alt="Military archive frame 39" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 39</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 40" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-40.jpg" alt="Military archive frame 40" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 40</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airshow" data-title="Frame 41" data-meta="Airshow · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-41.jpg" alt="Military archive frame 41" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airshow</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 41</h3><p>Airshow · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 42" data-meta="Airframes · 1600 × 940">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-42.jpg" alt="Military archive frame 42" loading="lazy" decoding="async" width="1600" height="940">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 42</h3><p>Airframes · 1600 × 940</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 43" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-43.jpg" alt="Military archive frame 43" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 43</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 44" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-44.jpg" alt="Military archive frame 44" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 44</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 45" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-45.jpg" alt="Military archive frame 45" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 45</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 46" data-meta="Ground · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-46.jpg" alt="Military archive frame 46" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 46</h3><p>Ground · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 47" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-47.jpg" alt="Military archive frame 47" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 47</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 48" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-48.jpg" alt="Military archive frame 48" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 48</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 49" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-49.jpg" alt="Military archive frame 49" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 49</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 50" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-50.jpg" alt="Military archive frame 50" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 50</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 51" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-51.jpg" alt="Military archive frame 51" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 51</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 52" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-52.jpg" alt="Military archive frame 52" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 52</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 53" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-53.jpg" alt="Military archive frame 53" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 53</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 54" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-54.jpg" alt="Military archive frame 54" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 54</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 55" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-55.jpg" alt="Military archive frame 55" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 55</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 56" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-56.jpg" alt="Military archive frame 56" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 56</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="ground" data-title="Frame 57" data-meta="Ground · 900 × 1600">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-57.jpg" alt="Military archive frame 57" loading="lazy" decoding="async" width="900" height="1600">
+            <span class="photo-badge">Ground</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 57</h3><p>Ground · 900 × 1600</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 58" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-58.jpg" alt="Military archive frame 58" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 58</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 59" data-meta="Airframes · 1600 × 892">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-59.jpg" alt="Military archive frame 59" loading="lazy" decoding="async" width="1600" height="892">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 59</h3><p>Airframes · 1600 × 892</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 60" data-meta="Airframes · 1600 × 876">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-60.jpg" alt="Military archive frame 60" loading="lazy" decoding="async" width="1600" height="876">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 60</h3><p>Airframes · 1600 × 876</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 61" data-meta="Airframes · 1600 × 1009">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-61.jpg" alt="Military archive frame 61" loading="lazy" decoding="async" width="1600" height="1009">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 61</h3><p>Airframes · 1600 × 1009</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 62" data-meta="Airframes · 1600 × 923">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-62.jpg" alt="Military archive frame 62" loading="lazy" decoding="async" width="1600" height="923">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 62</h3><p>Airframes · 1600 × 923</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 63" data-meta="Airframes · 1600 × 1013">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-63.jpg" alt="Military archive frame 63" loading="lazy" decoding="async" width="1600" height="1013">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 63</h3><p>Airframes · 1600 × 1013</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 64" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-64.jpg" alt="Military archive frame 64" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 64</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 65" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-65.jpg" alt="Military archive frame 65" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 65</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 66" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-66.jpg" alt="Military archive frame 66" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 66</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 67" data-meta="Airframes · 1600 × 1013">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-67.jpg" alt="Military archive frame 67" loading="lazy" decoding="async" width="1600" height="1013">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 67</h3><p>Airframes · 1600 × 1013</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 68" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-68.jpg" alt="Military archive frame 68" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 68</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 69" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-69.jpg" alt="Military archive frame 69" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 69</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 70" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-70.jpg" alt="Military archive frame 70" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 70</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 71" data-meta="Airframes · 1600 × 899">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-71.jpg" alt="Military archive frame 71" loading="lazy" decoding="async" width="1600" height="899">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 71</h3><p>Airframes · 1600 × 899</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 72" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-72.jpg" alt="Military archive frame 72" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 72</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 73" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-73.jpg" alt="Military archive frame 73" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 73</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 74" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-74.jpg" alt="Military archive frame 74" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 74</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 75" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-75.jpg" alt="Military archive frame 75" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 75</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 76" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-76.jpg" alt="Military archive frame 76" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 76</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 77" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-77.jpg" alt="Military archive frame 77" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 77</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 78" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-78.jpg" alt="Military archive frame 78" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 78</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 79" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-79.jpg" alt="Military archive frame 79" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 79</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 80" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-80.jpg" alt="Military archive frame 80" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 80</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 81" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-81.jpg" alt="Military archive frame 81" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 81</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 82" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-82.jpg" alt="Military archive frame 82" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 82</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 83" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-83.jpg" alt="Military archive frame 83" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 83</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 84" data-meta="Airframes · 1600 × 900">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-84.jpg" alt="Military archive frame 84" loading="lazy" decoding="async" width="1600" height="900">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 84</h3><p>Airframes · 1600 × 900</p></div>
+        </article>
+        <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 85" data-meta="Airframes · 1600 × 1066">
+          <div class="photo-frame">
+            <img src="assets/photos/photo-85.jpg" alt="Military archive frame 85" loading="lazy" decoding="async" width="1600" height="1066">
+            <span class="photo-badge">Airframes</span>
+          </div>
+          <div class="photo-caption"><h3>Frame 85</h3><p>Airframes · 1600 × 1066</p></div>
+        </article>
+        </div>
+      </div>
+
+      <div class="archive-lightbox" id="archive-lightbox" hidden role="dialog" aria-modal="true" aria-label="Archive photo viewer">
+        <div class="lightbox-inner">
+          <div class="lightbox-media" id="lightbox-media"></div>
+          <div class="lightbox-bar">
+            <div>
+              <h3 id="lightbox-title">Frame</h3>
+              <p id="lightbox-meta"></p>
+            </div>
+            <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close photo">×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <script>
     (function () {
       "use strict";
@@ -902,6 +1539,10 @@
       let isFlying = false;
       let jetOverlay = null;
       let flightResizeHandler = null;
+      let wipeEl = null;
+      let wipeTimer = null;
+      const JET_FLIGHT_MS = 1050;
+      const JET_HIT_MS = 546;
       let audioContext = null;
       let activeAudio = [];
       let muted = false;
@@ -920,25 +1561,34 @@
       };
       if (document.documentElement.classList.contains("military-mode")) setMilitary(true);
 
-      const openMilitaryArchive = function (withWipe) {
-        const show = function () {
-          setMilitary(true);
-          document.body.classList.add("archive-open");
-          if (archiveSection) archiveSection.setAttribute("aria-hidden", "false");
-          window.scrollTo({ top: 0, behavior: "instant" });
-          if (history.replaceState) history.replaceState(null, "", "#dMilitary");
-        };
-        if (!withWipe || reducedMotion.matches) { show(); return; }
+      const showArchive = function () {
+        setMilitary(true);
+        document.body.classList.add("archive-open");
+        if (archiveSection) archiveSection.setAttribute("aria-hidden", "false");
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (history.replaceState) history.replaceState(null, "", "#dMilitary");
+      };
+      /* Dark field that closes over the page. The flight arms it before the jet has left
+         the frame, so the archive is never revealed out of an empty, unlit screen. */
+      const createWipe = function (fadeInMs) {
         const wipe = document.createElement("div");
         wipe.className = "jet-wipe";
         wipe.setAttribute("aria-hidden", "true");
+        if (fadeInMs) wipe.style.transitionDuration = fadeInMs + "ms";
         document.body.appendChild(wipe);
         requestAnimationFrame(function () { wipe.classList.add("is-active"); });
-        setTimeout(function () {
-          show();
-          wipe.classList.remove("is-active");
-          setTimeout(function () { wipe.remove(); }, 340);
-        }, 280);
+        return wipe;
+      };
+      const clearWipe = function (wipe, fadeOutMs) {
+        if (!wipe) return;
+        wipe.style.transitionDuration = fadeOutMs + "ms";
+        wipe.classList.remove("is-active");
+        setTimeout(function () { wipe.remove(); }, fadeOutMs + 80);
+      };
+      const openMilitaryArchive = function (withWipe) {
+        if (!withWipe || reducedMotion.matches) { showArchive(); return; }
+        const wipe = createWipe(300);
+        setTimeout(function () { showArchive(); clearWipe(wipe, 360); }, 260);
       };
 
       const closeMilitaryArchive = function (scrollToJets) {
@@ -1002,47 +1652,125 @@
         activeAudio.forEach(function (node) { try { node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
         activeAudio = [];
       };
-      const playWhoosh = function () {
+      const makeNoiseBuffer = function (ctx, seconds) {
+        const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        return buffer;
+      };
+      /* Three layers, all scheduled against the 1.05s pass: an ignition crack at launch,
+         an afterburner roar panned left to right, and an N-wave boom at closest approach.
+         Everything runs through one limiter so the layers stack without clipping. */
+      const playFlybyAudio = function () {
         if (muted) return;
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
           audioContext.resume().catch(function () {});
-          const now = audioContext.currentTime;
-          const duration = 1.85;
-          const buffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * duration), audioContext.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+          const ctx = audioContext;
+          const now = ctx.currentTime + 0.02;
+          const pass = JET_FLIGHT_MS / 1000;
+          const hit = now + JET_HIT_MS / 1000;
+          const noise = makeNoiseBuffer(ctx, pass + 0.8);
 
-          /* Afterburner roar with Doppler sweep */
-          const source = audioContext.createBufferSource(); source.buffer = buffer;
-          const filter = audioContext.createBiquadFilter(); filter.type = "bandpass"; filter.Q.value = 1.2;
-          filter.frequency.setValueAtTime(160, now);
-          filter.frequency.exponentialRampToValueAtTime(3400, now + 0.72);
-          filter.frequency.exponentialRampToValueAtTime(190, now + duration);
-          const gain = audioContext.createGain();
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.65);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          source.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
-          source.start(now); source.stop(now + duration);
+          const master = ctx.createDynamicsCompressor();
+          master.threshold.value = -14;
+          master.knee.value = 6;
+          master.ratio.value = 12;
+          master.attack.value = 0.002;
+          master.release.value = 0.18;
+          master.connect(ctx.destination);
 
-          /* Sub-bass sonic boom thump at closest approach */
-          const osc = audioContext.createOscillator(); osc.type = "sine";
-          osc.frequency.setValueAtTime(92, now + 0.62);
-          osc.frequency.exponentialRampToValueAtTime(28, now + 1.05);
-          const boomGain = audioContext.createGain();
-          boomGain.gain.setValueAtTime(0.0001, now + 0.62);
-          boomGain.gain.exponentialRampToValueAtTime(0.28, now + 0.68);
-          boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
-          osc.connect(boomGain); boomGain.connect(audioContext.destination);
-          osc.start(now + 0.62); osc.stop(now + 1.16);
+          const noiseVoice = function (when, length, type, freq, q) {
+            const src = ctx.createBufferSource();
+            src.buffer = noise;
+            const filter = ctx.createBiquadFilter();
+            filter.type = type;
+            filter.frequency.value = freq;
+            if (q) filter.Q.value = q;
+            src.connect(filter);
+            src.start(when);
+            src.stop(when + length);
+            return { src: src, filter: filter };
+          };
 
-          activeAudio = [source, filter, gain, osc, boomGain];
+          /* Ignition: dry crack as the burner lights, then a low light-up thump. */
+          const crack = noiseVoice(now, 0.22, "highpass", 1700, 0.7);
+          const crackGain = ctx.createGain();
+          crackGain.gain.setValueAtTime(0.0001, now);
+          crackGain.gain.exponentialRampToValueAtTime(0.5, now + 0.006);
+          crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+          crack.filter.connect(crackGain);
+          crackGain.connect(master);
+
+          const ignite = ctx.createOscillator(); ignite.type = "sine";
+          ignite.frequency.setValueAtTime(168, now);
+          ignite.frequency.exponentialRampToValueAtTime(44, now + 0.26);
+          const igniteGain = ctx.createGain();
+          igniteGain.gain.setValueAtTime(0.0001, now);
+          igniteGain.gain.exponentialRampToValueAtTime(0.38, now + 0.012);
+          igniteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+          ignite.connect(igniteGain);
+          igniteGain.connect(master);
+          ignite.start(now); ignite.stop(now + 0.36);
+
+          /* Pass-by: bandpass roar sweeping up into the pass, panned hard left to hard right. */
+          const roar = noiseVoice(now, pass + 0.45, "bandpass", 220, 0.9);
+          roar.filter.frequency.setValueAtTime(200, now);
+          roar.filter.frequency.exponentialRampToValueAtTime(2700, hit);
+          roar.filter.frequency.exponentialRampToValueAtTime(300, now + pass + 0.4);
+          const roarGain = ctx.createGain();
+          roarGain.gain.setValueAtTime(0.0001, now);
+          roarGain.gain.exponentialRampToValueAtTime(0.2, now + 0.1);
+          roarGain.gain.exponentialRampToValueAtTime(0.34, hit);
+          roarGain.gain.exponentialRampToValueAtTime(0.0001, now + pass + 0.45);
+          const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+          let roarOut = roar.filter;
+          if (panner) {
+            panner.pan.setValueAtTime(-0.95, now);
+            panner.pan.linearRampToValueAtTime(0, hit);
+            panner.pan.linearRampToValueAtTime(0.95, now + pass + 0.3);
+            roar.filter.connect(panner);
+            roarOut = panner;
+          }
+          roarOut.connect(roarGain);
+          roarGain.connect(master);
+
+          /* Sonic boom: sharp snap, low body, sub sweep down, short decaying tail. */
+          const snap = noiseVoice(hit, 0.12, "highpass", 2800, 0.8);
+          const snapGain = ctx.createGain();
+          snapGain.gain.setValueAtTime(0.0001, hit);
+          snapGain.gain.exponentialRampToValueAtTime(0.34, hit + 0.004);
+          snapGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.09);
+          snap.filter.connect(snapGain);
+          snapGain.connect(master);
+
+          const body = noiseVoice(hit, 0.5, "lowpass", 620, 1.1);
+          const bodyGain = ctx.createGain();
+          bodyGain.gain.setValueAtTime(0.0001, hit);
+          bodyGain.gain.exponentialRampToValueAtTime(0.62, hit + 0.007);
+          bodyGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.36);
+          body.filter.connect(bodyGain);
+          bodyGain.connect(master);
+
+          const sub = ctx.createOscillator(); sub.type = "sine";
+          sub.frequency.setValueAtTime(118, hit);
+          sub.frequency.exponentialRampToValueAtTime(26, hit + 0.46);
+          const subGain = ctx.createGain();
+          subGain.gain.setValueAtTime(0.0001, hit);
+          subGain.gain.exponentialRampToValueAtTime(0.46, hit + 0.012);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.6);
+          sub.connect(subGain);
+          subGain.connect(master);
+          sub.start(hit); sub.stop(hit + 0.62);
+
+          activeAudio = [master, crack.src, crack.filter, crackGain, ignite, igniteGain, roar.src, roar.filter, roarGain, panner, snap.src, snap.filter, snapGain, body.src, body.filter, bodyGain, sub, subGain].filter(Boolean);
         } catch (e) { clearAudio(); }
       };
       const cleanupFlight = function () {
+        if (wipeTimer) { clearTimeout(wipeTimer); wipeTimer = null; }
+        if (wipeEl) { wipeEl.remove(); wipeEl = null; }
         if (flightResizeHandler) { window.removeEventListener("resize", flightResizeHandler); flightResizeHandler = null; }
         document.body.classList.remove("jet-shaking");
         if (jetOverlay) { jetOverlay.remove(); jetOverlay = null; }
@@ -1051,12 +1779,17 @@
         clearAudio();
       };
       const finishFlight = function () {
+        const wipe = wipeEl;
+        wipeEl = null;
         cleanupFlight();
         if (jetStatus) jetStatus.textContent = "Sequence complete · entering military archive";
-        openMilitaryArchive(true);
+        if (!wipe) { openMilitaryArchive(true); return; }
+        /* Hand over under the wipe, then clear it while archive-enter plays underneath. */
+        showArchive();
+        clearWipe(wipe, 560);
       };
       const standDown = function () {
-        if (jetOverlay) cleanupFlight();
+        cleanupFlight();
         clearAudio();
         closeMilitaryArchive(true);
         setMilitary(false);
@@ -1098,14 +1831,14 @@
           line.className = "jet-speedline";
           line.style.top = (6 + (i * 5.8)) + "%";
           line.style.width = (14 + (i % 5) * 8) + "vw";
-          line.style.setProperty("--dur", (260 + (i % 4) * 75) + "ms");
-          line.style.setProperty("--delay", ((i * 55) % 360) + "ms");
+          line.style.setProperty("--dur", (150 + (i % 4) * 46) + "ms");
+          line.style.setProperty("--delay", ((i * 38) % 230) + "ms");
           speedlines.appendChild(line);
         }
         const shockwave = document.createElement("div"); shockwave.className = "jet-shockwave";
         const flash = document.createElement("div"); flash.className = "jet-flash";
 
-        /* F-16 flyby container with realistic nose-right banked orientation + afterburner plume + contrails */
+        /* F-16 flyby container: overhead view, nose leading, afterburner plume + contrails */
         const flyby = document.createElement("div"); flyby.className = "jet-flyby";
         const contrailTop = document.createElement("div"); contrailTop.className = "jet-contrail top";
         const contrailBottom = document.createElement("div"); contrailBottom.className = "jet-contrail bottom";
@@ -1113,8 +1846,12 @@
         const model = document.createElement("model-viewer");
         model.setAttribute("src", jetSection ? jetSection.dataset.jetAsset : "assets/f16.glb");
         model.setAttribute("alt", "");
-        model.setAttribute("camera-orbit", "16deg 72deg 88%");
-        model.setAttribute("orientation", "0deg 0deg -14deg");
+        /* Overhead: phi 8deg puts the camera almost straight above the canopy (0deg is
+           degenerate for lookAt), and theta 180 maps the mesh's -X nose end to screen
+           right, so the nose leads the left-to-right pass. Portrait screens widen the
+           radius so the 2.5-unit fuselage is not clipped by the 125vw container. */
+        const portraitView = window.innerHeight > window.innerWidth;
+        model.setAttribute("camera-orbit", "180deg 8deg " + (portraitView ? "190%" : "100%"));
         model.setAttribute("interaction-prompt", "none");
         model.setAttribute("disable-zoom", "");
         model.setAttribute("shadow-intensity", "0.7");
@@ -1136,8 +1873,13 @@
 
         flightResizeHandler = function () { sizeOverlay(); };
         window.addEventListener("resize", flightResizeHandler, { passive: true });
-        const startSound = function () { playWhoosh(); };
-        flyby.addEventListener("animationstart", startSound, { once: true });
+        flyby.addEventListener("animationstart", function () { playFlybyAudio(); }, { once: true });
+        /* Arm the archive wipe at 62% of the pass: the dark field starts closing while the
+           jet is still on screen, and is fully over the page as the tail leaves. */
+        wipeTimer = setTimeout(function () {
+          wipeTimer = null;
+          wipeEl = createWipe(400);
+        }, Math.round(JET_FLIGHT_MS * 0.62));
         flyby.addEventListener("animationend", function (event) { if (event.target === flyby) finishFlight(); }, { once: true });
         model.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { model.remove(); flyby.insertAdjacentHTML("beforeend", fallbackMarkup); } }, { once: true });
       });
@@ -1157,6 +1899,21 @@
 
       measureJourney();
       requestFrame();
+    }());
+  </script>
+
+  <script>
+    /* Keyboard access for the archive photo cards. */
+    (function () {
+      "use strict";
+      document.querySelectorAll(".photo-card").forEach(function (card) {
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
     }());
   </script>
 </body>
