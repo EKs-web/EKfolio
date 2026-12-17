@@ -201,20 +201,81 @@
     .journey-note span { color: var(--red); }
 
     /* Fixed, transparent F-16 overlay; it never captures pointer or scroll input. */
-    .jet-overlay { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; background: transparent; perspective: 1200px; }
-    .jet-flyby { position: absolute; left: 50%; top: 50%; width: 130vw; height: 130vh; min-width: 130vw; min-height: 130vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; }
-    .jet-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; }
+    .jet-overlay { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; background: transparent; perspective: 1400px; }
+    .jet-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
+    .jet-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 18px 42px rgba(0,0,0,.65)) drop-shadow(-26px 4px 28px rgba(255,90,20,.32)); }
     .jet-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); }
     .jet-fallback svg { width: 95%; height: 95%; overflow: visible; filter: drop-shadow(0 12px 35px rgba(255,45,45,.25)); }
+
+    /* Afterburner exhaust plume & wingtip contrails attached to the jet */
+    .jet-afterburner { position: absolute; top: 51%; left: 16%; width: 32%; height: 9%; transform: translate(-50%,-50%) rotate(-3deg); pointer-events: none; filter: blur(6px); opacity: .95; }
+    .jet-afterburner::before { content: ""; position: absolute; inset: 14% 0 14% 12%; border-radius: 999px 20% 20% 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,45,45,.18) 22%, rgba(255,95,20,.72) 62%, rgba(255,210,120,.96) 88%, #ffffff 100%); animation: afterburner-flicker 90ms ease-in-out infinite alternate; }
+    .jet-afterburner::after { content: ""; position: absolute; inset: 32% 4% 32% 48%; border-radius: 999px; background: linear-gradient(90deg, rgba(255,150,40,0) 0%, rgba(255,235,180,.95) 65%, #ffffff 100%); filter: blur(3px); animation: afterburner-flicker 65ms ease-in-out infinite alternate-reverse; }
+    .jet-contrail { position: absolute; left: -32%; width: 62%; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.06) 30%, rgba(255,255,255,.42) 85%, rgba(255,255,255,.7) 100%); filter: blur(1.5px); pointer-events: none; }
+    .jet-contrail.top { top: 41%; transform: rotate(-2deg); }
+    .jet-contrail.bottom { top: 61%; transform: rotate(2deg); }
+
+    /* Fullscreen slipstream speed lines, sonic shockwave & heat flash */
+    .jet-speedlines { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; animation: jet-speedlines-fade 1.85s ease-out both; }
+    .jet-speedline { position: absolute; right: -25vw; height: 1.5px; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), rgba(255,100,70,.35), transparent); animation: jet-streak var(--dur, 420ms) linear var(--delay, 0ms) infinite; }
+    .jet-shockwave { position: fixed; z-index: 91; left: 50%; top: 50%; width: 12vmin; height: 12vmin; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 0 40px 10px rgba(255,60,30,.45), inset 0 0 30px rgba(255,255,255,.35); transform: translate(-50%,-50%) scale(.1); opacity: 0; pointer-events: none; animation: jet-shockwave 720ms cubic-bezier(.12,.72,.22,1) 660ms both; }
+    .jet-vignette { position: fixed; z-index: 89; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(255,36,24,.28) 100%); opacity: 0; animation: jet-vignette-pulse 1.85s ease-out both; }
+    .jet-wipe { position: fixed; z-index: 95; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,45,45,.22), #07080a 72%); opacity: 0; transition: opacity 320ms ease; }
+    .jet-wipe.is-active { opacity: 1; }
+
     @media (prefers-reduced-motion: no-preference) {
-      .jet-flyby { animation: jet-flight 1.6s cubic-bezier(.2,.65,.3,1) both; }
+      .jet-flyby { animation: jet-flight 1.85s cubic-bezier(.18,.68,.24,1) both; }
       @keyframes jet-flight {
-        0% { transform: translate(calc(-50% - 145vw),calc(-50% + 2vh)) scale(.88) rotate(-3deg); }
-        45% { transform: translate(-50%,-50%) scale(1.08) rotate(0); }
-        100% { transform: translate(calc(-50% + 145vw),calc(-50% - 2vh)) scale(.94) rotate(2deg); }
+        0% { transform: translate(calc(-50% - 135vw), calc(-50% + 14vh)) scale(.78) rotate(-11deg); filter: blur(1px); }
+        38% { transform: translate(calc(-50% - 8vw), calc(-50% + 1vh)) scale(1.16) rotate(-7deg); filter: blur(0); }
+        52% { transform: translate(calc(-50% + 12vw), calc(-50% - 3vh)) scale(1.22) rotate(-8deg); filter: blur(0); }
+        100% { transform: translate(calc(-50% + 145vw), calc(-50% - 20vh)) scale(.86) rotate(-14deg); filter: blur(2px); }
       }
-      .jet-flash { position: fixed; z-index: 91; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); animation: jet-flash 420ms ease-out both; }
-      @keyframes jet-flash { from { opacity: .8; } to { opacity: 0; } }
+      @keyframes afterburner-flicker {
+        from { transform: scaleX(.92) scaleY(.88); opacity: .82; }
+        to { transform: scaleX(1.08) scaleY(1.12); opacity: 1; }
+      }
+      @keyframes jet-speedlines-fade {
+        0% { opacity: 0; }
+        25% { opacity: .85; }
+        70% { opacity: .9; }
+        100% { opacity: 0; }
+      }
+      @keyframes jet-streak {
+        from { transform: translateX(0); opacity: 0; }
+        20% { opacity: .9; }
+        to { transform: translateX(-145vw); opacity: 0; }
+      }
+      @keyframes jet-shockwave {
+        0% { transform: translate(-50%,-50%) scale(.15); opacity: 0; }
+        18% { opacity: .9; }
+        100% { transform: translate(-50%,-50%) scale(18); opacity: 0; }
+      }
+      @keyframes jet-vignette-pulse {
+        0% { opacity: 0; }
+        42% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,140,60,.45), rgba(255,45,45,.28) 45%, transparent 74%); animation: jet-flash 520ms ease-out 640ms both; }
+      @keyframes jet-flash { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
+
+      /* Synchronized camera / screen shake during jet flyby */
+      body.jet-shaking #main,
+      body.jet-shaking .site-header { animation: jet-screen-shake 1.65s linear both; }
+      @keyframes jet-screen-shake {
+        0%, 12% { transform: translate3d(0,0,0) rotate(0deg); }
+        20% { transform: translate3d(-3px, 2px, 0) rotate(-.15deg); }
+        28% { transform: translate3d(4px, -3px, 0) rotate(.2deg); }
+        36% { transform: translate3d(-8px, 6px, 0) rotate(-.4deg); }
+        42% { transform: translate3d(12px, -9px, 0) rotate(.65deg); }
+        47% { transform: translate3d(-14px, 8px, 0) rotate(-.7deg); }
+        52% { transform: translate3d(11px, 7px, 0) rotate(.55deg); }
+        58% { transform: translate3d(-9px, -6px, 0) rotate(-.4deg); }
+        65% { transform: translate3d(7px, 5px, 0) rotate(.3deg); }
+        74% { transform: translate3d(-4px, -3px, 0) rotate(-.15deg); }
+        84% { transform: translate3d(2px, 1px, 0) rotate(.08deg); }
+        100% { transform: translate3d(0,0,0) rotate(0deg); }
+      }
     }
     .camo-overlay { z-index: 2; }
     .stand-down { position: fixed; z-index: 60; top: calc(var(--nav-height) + 14px); right: 22px; padding: 11px 16px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); background: rgba(0,0,0,.78); font: 700 11px/1 var(--sans); letter-spacing: .15em; cursor: pointer; }
@@ -228,6 +289,9 @@
     .jet-card-mark span { color: var(--red); }
     .scramble-button { min-height: 56px; padding-inline: 24px; }
     .scramble-button svg { width: 23px; height: 23px; }
+    .jet-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+    .archive-shortcut { min-height: 44px; padding: 0 18px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); background: rgba(255,255,255,.04); font: 600 12px/1 var(--sans); letter-spacing: .04em; cursor: pointer; transition: border-color 180ms var(--ease-hover), background 180ms var(--ease-hover); }
+    .archive-shortcut:hover { border-color: var(--red); background: var(--red-deep); }
     .jet-controls { display: flex; align-items: center; gap: 12px; }
     .jet-sound-note,.jet-status { margin: 0; color: var(--text-dim); font-size: 12px; }
     .mute-toggle { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--text); background: transparent; cursor: pointer; }
@@ -237,8 +301,51 @@
     .mute-toggle[aria-pressed="true"] .speaker-off { display: block; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     @media (max-width: 767px) { .jet-flyby { width: 130vw; height: 130vh; min-width: 130vw; min-height: 130vh; } .stand-down { right: 12px; } }
-    .jet-flash { position: fixed; z-index: 91; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
-    @media (prefers-reduced-motion: reduce) { .jet-flyby { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
+    .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
+    @media (prefers-reduced-motion: reduce) { .jet-flyby, .jet-speedlines, .jet-shockwave, .jet-vignette, body.jet-shaking #main, body.jet-shaking .site-header { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
+
+    /* Military Photos Archive view (transitioned to after F-16 flyby) */
+    body.archive-open #main { display: none; }
+    .military-archive { display: none; min-height: 100svh; padding: calc(var(--nav-height) + 42px) 0 110px; position: relative; z-index: 5; }
+    body.archive-open .military-archive { display: block; animation: archive-enter 480ms cubic-bezier(.16,1,.3,1) both; }
+    @keyframes archive-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .archive-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 42px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .archive-back { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 18px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); background: rgba(255,255,255,.04); font: 600 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: border-color 180ms var(--ease-hover), background 180ms var(--ease-hover); }
+    .archive-back:hover { border-color: var(--red); background: var(--red-deep); }
+    .archive-meta { color: var(--text-dim); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+    .archive-meta span { color: var(--red); }
+    .archive-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 34px; }
+    .archive-filter { min-height: 36px; padding: 0 15px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); background: transparent; font: 600 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color 180ms, border-color 180ms, background 180ms; }
+    .archive-filter:hover { color: var(--text); border-color: var(--border-strong); }
+    .archive-filter.is-active { color: var(--text); border-color: var(--red); background: var(--red-deep); }
+    .archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .photo-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(160deg, var(--bg-glass), var(--bg-elevated)); cursor: pointer; transition: transform 240ms var(--ease-hover), border-color 240ms var(--ease-hover), box-shadow 240ms var(--ease-hover); text-align: left; padding: 0; color: inherit; }
+    .photo-card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 18px 46px rgba(0,0,0,.45), 0 0 0 1px rgba(255,45,45,.18); }
+    .photo-card[hidden] { display: none; }
+    .photo-frame { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.09), rgba(10,12,15,.95) 72%); display: grid; place-items: center; }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 420ms var(--ease-hover); }
+    .photo-card:hover .photo-frame img { transform: scale(1.04); }
+    .photo-placeholder { display: grid; place-items: center; gap: 10px; text-align: center; padding: 20px; color: var(--text-dim); }
+    .photo-placeholder svg { width: 34px; height: 34px; opacity: .55; color: var(--red); }
+    .photo-placeholder span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+    .photo-badge { position: absolute; top: 12px; left: 12px; padding: 5px 9px; border-radius: 6px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.12); font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--text); text-transform: uppercase; }
+    .photo-caption { padding: 16px 18px 18px; display: grid; gap: 4px; }
+    .photo-caption h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+    .photo-caption p { margin: 0; color: var(--text-dim); font-size: 12px; letter-spacing: .04em; }
+
+    /* Lightbox for Military Photos */
+    .archive-lightbox { position: fixed; z-index: 110; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(4,5,7,.92); backdrop-filter: blur(12px); }
+    .archive-lightbox[hidden] { display: none; }
+    .lightbox-inner { position: relative; width: min(920px, 100%); border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden; background: #0b0d10; box-shadow: 0 30px 90px rgba(0,0,0,.75); }
+    .lightbox-media { aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.12), #07090c 72%); display: grid; place-items: center; overflow: hidden; }
+    .lightbox-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--border); }
+    .lightbox-bar h3 { margin: 0; font-size: 16px; }
+    .lightbox-bar p { margin: 3px 0 0; color: var(--text-dim); font-size: 12px; }
+    .lightbox-close { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-strong); background: rgba(255,255,255,.05); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+    .lightbox-close:hover { border-color: var(--red); background: var(--red-deep); }
+    @media (max-width: 960px) { .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .archive-grid { grid-template-columns: 1fr; } }
 
     /* Contact and footer */
     .contact-section { padding: 160px 0 48px; }
@@ -491,10 +598,13 @@
         <p class="section-intro reveal">A small interactive easter egg. Hit the switch. See what happens.</p>
         <div class="jet-card reveal">
           <div class="jet-card-mark" aria-hidden="true">06 <span>·</span> F-16</div>
-          <button class="button button-primary scramble-button" id="launch-jet" type="button" aria-pressed="false">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27 27 21 35 7l4-2-2 16 7 3v4l-8 1-8 13-3-1 1-12-12 3-4 6-3-1 2-7-3-1Z" fill="currentColor"/></svg>
-            <span>Launch sequence</span>
-          </button>
+          <div class="jet-actions">
+            <button class="button button-primary scramble-button" id="launch-jet" type="button" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27 27 21 35 7l4-2-2 16 7 3v4l-8 1-8 13-3-1 1-12-12 3-4 6-3-1 2-7-3-1Z" fill="currentColor"/></svg>
+              <span>Launch sequence</span>
+            </button>
+            <button class="archive-shortcut" id="open-archive-btn" type="button">Military archive →</button>
+          </div>
           <div class="jet-controls">
             <p class="jet-sound-note" id="jet-sound-note">Sound on — best with headphones.</p>
             <button class="mute-toggle" id="mute-toggle" type="button" aria-label="Mute sound" aria-pressed="false">
@@ -772,8 +882,18 @@
         }
       }, { passive: true });
 
-      /* F-16 sequence: user initiated sound, no scroll lock, cleanup on animationend. */
+      /* F-16 sequence: realistic flyby, VFX, screen shake, and transition to Military Archive. */
       const launchButton = document.getElementById("launch-jet");
+      const openArchiveButton = document.getElementById("open-archive-btn");
+      const archiveSection = document.getElementById("dMilitary");
+      const archiveBackButton = document.getElementById("archive-back");
+      const archiveFilters = Array.from(document.querySelectorAll(".archive-filter"));
+      const photoCards = Array.from(document.querySelectorAll(".photo-card"));
+      const lightbox = document.getElementById("archive-lightbox");
+      const lightboxMedia = document.getElementById("lightbox-media");
+      const lightboxTitle = document.getElementById("lightbox-title");
+      const lightboxMeta = document.getElementById("lightbox-meta");
+      const lightboxClose = document.getElementById("lightbox-close");
       const muteButton = document.getElementById("mute-toggle");
       const standDownButton = document.getElementById("stand-down");
       const jetStatus = document.getElementById("jet-status");
@@ -799,6 +919,85 @@
         if (jetAnnouncer) jetAnnouncer.textContent = enabled ? "Military mode enabled." : "Military mode disabled.";
       };
       if (document.documentElement.classList.contains("military-mode")) setMilitary(true);
+
+      const openMilitaryArchive = function (withWipe) {
+        const show = function () {
+          setMilitary(true);
+          document.body.classList.add("archive-open");
+          if (archiveSection) archiveSection.setAttribute("aria-hidden", "false");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          if (history.replaceState) history.replaceState(null, "", "#dMilitary");
+        };
+        if (!withWipe || reducedMotion.matches) { show(); return; }
+        const wipe = document.createElement("div");
+        wipe.className = "jet-wipe";
+        wipe.setAttribute("aria-hidden", "true");
+        document.body.appendChild(wipe);
+        requestAnimationFrame(function () { wipe.classList.add("is-active"); });
+        setTimeout(function () {
+          show();
+          wipe.classList.remove("is-active");
+          setTimeout(function () { wipe.remove(); }, 340);
+        }, 280);
+      };
+
+      const closeMilitaryArchive = function (scrollToJets) {
+        if (!document.body.classList.contains("archive-open")) return;
+        document.body.classList.remove("archive-open");
+        if (archiveSection) archiveSection.setAttribute("aria-hidden", "true");
+        if (lightbox && !lightbox.hidden) lightbox.hidden = true;
+        if (scrollToJets && jetSection) {
+          jetSection.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+          if (history.replaceState) history.replaceState(null, "", "#dJets");
+        }
+      };
+
+      if (openArchiveButton) openArchiveButton.addEventListener("click", function () { openMilitaryArchive(true); });
+      if (archiveBackButton) archiveBackButton.addEventListener("click", function () { closeMilitaryArchive(true); });
+      document.querySelectorAll('.nav-link, .wordmark, .mobile-panel a, .nav-cta').forEach(function (link) {
+        link.addEventListener("click", function () { closeMilitaryArchive(false); });
+      });
+
+      archiveFilters.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const filter = btn.dataset.filter || "all";
+          archiveFilters.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          photoCards.forEach(function (card) {
+            card.hidden = filter !== "all" && card.dataset.category !== filter;
+          });
+        });
+      });
+
+      photoCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          if (!lightbox || !lightboxMedia) return;
+          const img = card.querySelector(".photo-frame img");
+          lightboxMedia.innerHTML = "";
+          if (img) {
+            const clone = document.createElement("img");
+            clone.src = img.src;
+            clone.alt = img.alt || card.dataset.title || "";
+            lightboxMedia.appendChild(clone);
+          } else {
+            const ph = card.querySelector(".photo-placeholder");
+            if (ph) lightboxMedia.appendChild(ph.cloneNode(true));
+          }
+          if (lightboxTitle) lightboxTitle.textContent = card.dataset.title || "Military Photo";
+          if (lightboxMeta) lightboxMeta.textContent = card.dataset.meta || "";
+          lightbox.hidden = false;
+        });
+      });
+      if (lightboxClose) lightboxClose.addEventListener("click", function () { if (lightbox) lightbox.hidden = true; });
+      if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) lightbox.hidden = true; });
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lightbox && !lightbox.hidden) lightbox.hidden = true;
+      });
+      if (window.location.hash === "#dMilitary") openMilitaryArchive(false);
+
       const clearAudio = function () {
         activeAudio.forEach(function (node) { try { node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
         activeAudio = [];
@@ -810,26 +1009,60 @@
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
           audioContext.resume().catch(function () {});
-          const duration = 1.35;
+          const now = audioContext.currentTime;
+          const duration = 1.85;
           const buffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * duration), audioContext.sampleRate);
           const data = buffer.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+
+          /* Afterburner roar with Doppler sweep */
           const source = audioContext.createBufferSource(); source.buffer = buffer;
-          const filter = audioContext.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.setValueAtTime(180, audioContext.currentTime); filter.frequency.exponentialRampToValueAtTime(4200, audioContext.currentTime + .6); filter.frequency.exponentialRampToValueAtTime(220, audioContext.currentTime + duration);
-          const gain = audioContext.createGain(); gain.gain.setValueAtTime(.0001, audioContext.currentTime); gain.gain.exponentialRampToValueAtTime(.16, audioContext.currentTime + .14); gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + duration);
-          source.connect(filter); filter.connect(gain); gain.connect(audioContext.destination); source.start(); source.stop(audioContext.currentTime + duration);
-          activeAudio = [source, filter, gain];
+          const filter = audioContext.createBiquadFilter(); filter.type = "bandpass"; filter.Q.value = 1.2;
+          filter.frequency.setValueAtTime(160, now);
+          filter.frequency.exponentialRampToValueAtTime(3400, now + 0.72);
+          filter.frequency.exponentialRampToValueAtTime(190, now + duration);
+          const gain = audioContext.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.65);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          source.connect(filter); filter.connect(gain); gain.connect(audioContext.destination);
+          source.start(now); source.stop(now + duration);
+
+          /* Sub-bass sonic boom thump at closest approach */
+          const osc = audioContext.createOscillator(); osc.type = "sine";
+          osc.frequency.setValueAtTime(92, now + 0.62);
+          osc.frequency.exponentialRampToValueAtTime(28, now + 1.05);
+          const boomGain = audioContext.createGain();
+          boomGain.gain.setValueAtTime(0.0001, now + 0.62);
+          boomGain.gain.exponentialRampToValueAtTime(0.28, now + 0.68);
+          boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+          osc.connect(boomGain); boomGain.connect(audioContext.destination);
+          osc.start(now + 0.62); osc.stop(now + 1.16);
+
+          activeAudio = [source, filter, gain, osc, boomGain];
         } catch (e) { clearAudio(); }
       };
       const cleanupFlight = function () {
         if (flightResizeHandler) { window.removeEventListener("resize", flightResizeHandler); flightResizeHandler = null; }
+        document.body.classList.remove("jet-shaking");
         if (jetOverlay) { jetOverlay.remove(); jetOverlay = null; }
         isFlying = false;
         if (launchButton) { launchButton.disabled = false; launchButton.setAttribute("aria-pressed", "false"); }
         clearAudio();
       };
-      const finishFlight = function () { cleanupFlight(); setMilitary(true); if (jetStatus) jetStatus.textContent = "Sequence complete · military mode active"; };
-      const standDown = function () { if (jetOverlay) cleanupFlight(); clearAudio(); setMilitary(false); if (jetStatus) jetStatus.textContent = "Stand down · system normal"; if (launchButton) launchButton.setAttribute("aria-pressed", "false"); };
+      const finishFlight = function () {
+        cleanupFlight();
+        if (jetStatus) jetStatus.textContent = "Sequence complete · entering military archive";
+        openMilitaryArchive(true);
+      };
+      const standDown = function () {
+        if (jetOverlay) cleanupFlight();
+        clearAudio();
+        closeMilitaryArchive(true);
+        setMilitary(false);
+        if (jetStatus) jetStatus.textContent = "Stand down · system normal";
+        if (launchButton) launchButton.setAttribute("aria-pressed", "false");
+      };
       if (muteButton) muteButton.addEventListener("click", function () {
         muted = !muted;
         try { sessionStorage.setItem("ek-jet-muted", muted ? "1" : "0"); } catch (e) {}
@@ -841,14 +1074,14 @@
       const sizeOverlay = function () {
         if (!jetOverlay) return;
         const flyingModel = jetOverlay.querySelector(".jet-flyby");
-        if (flyingModel) { flyingModel.style.width = (window.innerWidth * 1.3) + "px"; flyingModel.style.height = (window.innerHeight * 1.3) + "px"; }
+        if (flyingModel) { flyingModel.style.width = (window.innerWidth * 1.25) + "px"; flyingModel.style.height = (window.innerHeight * 1.25) + "px"; }
       };
       if (launchButton) launchButton.addEventListener("click", function () {
         if (isFlying) return;
         isFlying = true;
         setMilitary(false);
         launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
-        if (jetStatus) jetStatus.textContent = "F-16 sequence in progress…";
+        if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
         if (reducedMotion.matches) {
           const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
           flash.addEventListener("animationend", function () { flash.remove(); finishFlight(); }, { once: true });
@@ -856,9 +1089,51 @@
           return;
         }
         jetOverlay = document.createElement("div"); jetOverlay.className = "jet-overlay"; jetOverlay.setAttribute("aria-hidden", "true");
+
+        /* Atmospheric vignette, slipstream speed lines, sonic shockwave & heat flash */
+        const vignette = document.createElement("div"); vignette.className = "jet-vignette";
+        const speedlines = document.createElement("div"); speedlines.className = "jet-speedlines";
+        for (let i = 0; i < 16; i++) {
+          const line = document.createElement("span");
+          line.className = "jet-speedline";
+          line.style.top = (6 + (i * 5.8)) + "%";
+          line.style.width = (14 + (i % 5) * 8) + "vw";
+          line.style.setProperty("--dur", (260 + (i % 4) * 75) + "ms");
+          line.style.setProperty("--delay", ((i * 55) % 360) + "ms");
+          speedlines.appendChild(line);
+        }
+        const shockwave = document.createElement("div"); shockwave.className = "jet-shockwave";
+        const flash = document.createElement("div"); flash.className = "jet-flash";
+
+        /* F-16 flyby container with realistic nose-right banked orientation + afterburner plume + contrails */
         const flyby = document.createElement("div"); flyby.className = "jet-flyby";
-        const model = document.createElement("model-viewer"); model.setAttribute("src", jetSection ? jetSection.dataset.jetAsset : "assets/f16.glb"); model.setAttribute("alt", ""); model.setAttribute("camera-orbit", "90deg 72deg 95%"); model.setAttribute("interaction-prompt", "none"); model.setAttribute("disable-zoom", ""); model.setAttribute("shadow-intensity", "0.7"); model.setAttribute("environment-image", "neutral"); model.setAttribute("exposure", "0.9");
-        flyby.appendChild(model); jetOverlay.appendChild(flyby); document.body.appendChild(jetOverlay); sizeOverlay();
+        const contrailTop = document.createElement("div"); contrailTop.className = "jet-contrail top";
+        const contrailBottom = document.createElement("div"); contrailBottom.className = "jet-contrail bottom";
+        const afterburner = document.createElement("div"); afterburner.className = "jet-afterburner";
+        const model = document.createElement("model-viewer");
+        model.setAttribute("src", jetSection ? jetSection.dataset.jetAsset : "assets/f16.glb");
+        model.setAttribute("alt", "");
+        model.setAttribute("camera-orbit", "16deg 72deg 88%");
+        model.setAttribute("orientation", "0deg 0deg -14deg");
+        model.setAttribute("interaction-prompt", "none");
+        model.setAttribute("disable-zoom", "");
+        model.setAttribute("shadow-intensity", "0.7");
+        model.setAttribute("environment-image", "neutral");
+        model.setAttribute("exposure", "1.0");
+        flyby.appendChild(contrailTop);
+        flyby.appendChild(contrailBottom);
+        flyby.appendChild(afterburner);
+        flyby.appendChild(model);
+
+        jetOverlay.appendChild(vignette);
+        jetOverlay.appendChild(speedlines);
+        jetOverlay.appendChild(flyby);
+        jetOverlay.appendChild(shockwave);
+        jetOverlay.appendChild(flash);
+        document.body.appendChild(jetOverlay);
+        sizeOverlay();
+        document.body.classList.add("jet-shaking");
+
         flightResizeHandler = function () { sizeOverlay(); };
         window.addEventListener("resize", flightResizeHandler, { passive: true });
         const startSound = function () { playWhoosh(); };
