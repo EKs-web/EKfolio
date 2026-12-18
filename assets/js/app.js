@@ -347,6 +347,7 @@
       let flightResizeHandler = null;
       let wipeEl = null;
       let wipeTimer = null;
+      let flightWatchdog = null;
       const JET_FLIGHT_MS = 1050;
       const JET_HIT_MS = 546;
       let audioContext = null;
@@ -409,10 +410,19 @@
         if (!document.body.classList.contains("archive-open")) return;
         document.body.classList.remove("archive-open");
         if (archiveSection) archiveSection.setAttribute("aria-hidden", "true");
-        if (lightbox && !lightbox.hidden) lightbox.hidden = true;
+        if (lightbox && !lightbox.hidden) closeLightbox();
         if (scrollToJets && jetSection) {
-          jetSection.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
           if (history.replaceState) history.replaceState(null, "", "#dJets");
+          /* Reading the rect flushes the layout that archive-open was holding back, so the
+             target is measured on the real page and the scroll needs no animation frame. */
+          const top = Math.max(0, jetSection.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 12);
+          if (reducedMotion.matches) {
+            window.scrollTo({ top: top, behavior: "auto" });
+          } else {
+            /* The scroll starts on a task rather than in the click itself: the archive has
+               just left the layout and a scroll begun mid-reflow can be dropped. */
+            window.setTimeout(function () { window.scrollTo({ top: top, behavior: "smooth" }); }, 60);
+          }
         }
       };
 
@@ -489,6 +499,53 @@
         });
       });
 
+      /* The lightbox fades and settles instead of snapping on, and hands focus to its
+         close button so a keyboard visitor lands inside the dialog. */
+      let lightboxTrigger = null;
+      const openLightbox = function () {
+        if (!lightbox) return;
+        lightbox.hidden = false;
+        void lightbox.offsetWidth;
+        lightbox.classList.add("is-open");
+        if (lightboxClose) lightboxClose.focus({ preventScroll: true });
+      };
+      const closeLightbox = function () {
+        if (!lightbox || lightbox.hidden) return;
+        lightbox.classList.remove("is-open");
+        const settle = function () {
+          if (!lightbox.classList.contains("is-open")) lightbox.hidden = true;
+        };
+        if (reducedMotion.matches) settle();
+        else window.setTimeout(settle, 300);
+        if (lightboxTrigger && document.contains(lightboxTrigger)) lightboxTrigger.focus({ preventScroll: true });
+        lightboxTrigger = null;
+      };
+
+      /* Shimmer while a frame is still arriving, and only for the cards near the viewport:
+         twenty-two simultaneous animations would cost more than the empty boxes do. */
+      photoCards.forEach(function (card) {
+        const image = card.querySelector(".photo-frame img");
+        if (!image) return;
+        const settle = function () { card.classList.remove("is-loading"); };
+        image.addEventListener("load", settle, { once: true });
+        image.addEventListener("error", settle, { once: true });
+      });
+      if ("IntersectionObserver" in window) {
+        const loadObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            const card = entry.target;
+            const image = card.querySelector(".photo-frame img");
+            if (!image) return;
+            if (entry.isIntersecting) {
+              if (!image.complete || !image.naturalWidth) card.classList.add("is-loading");
+            } else {
+              card.classList.remove("is-loading");
+            }
+          });
+        }, { rootMargin: "240px 0px" });
+        photoCards.forEach(function (card) { loadObserver.observe(card); });
+      }
+
       photoCards.forEach(function (card) {
         card.addEventListener("click", function () {
           if (!lightbox || !lightboxMedia) return;
@@ -505,13 +562,14 @@
           }
           if (lightboxTitle) lightboxTitle.textContent = card.dataset.title || "Military Photo";
           if (lightboxMeta) lightboxMeta.textContent = card.dataset.meta || "";
-          lightbox.hidden = false;
+          lightboxTrigger = card;
+          openLightbox();
         });
       });
-      if (lightboxClose) lightboxClose.addEventListener("click", function () { if (lightbox) lightbox.hidden = true; });
-      if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) lightbox.hidden = true; });
+      if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+      if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
       window.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && lightbox && !lightbox.hidden) lightbox.hidden = true;
+        if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
       });
       if (window.location.hash === "#dMilitary") openMilitaryArchive(false);
 
@@ -636,6 +694,7 @@
         } catch (e) { clearAudio(); }
       };
       const cleanupFlight = function () {
+        if (flightWatchdog) { clearTimeout(flightWatchdog); flightWatchdog = null; }
         if (wipeTimer) { clearTimeout(wipeTimer); wipeTimer = null; }
         if (wipeEl) { wipeEl.remove(); wipeEl = null; }
         if (flightResizeHandler) { window.removeEventListener("resize", flightResizeHandler); flightResizeHandler = null; }
@@ -698,6 +757,13 @@
         setMilitary(false);
         launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
         if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
+        /* Safety net: on a slow device the flight animation can finish before its listener
+           is attached, which would leave the overlay up. The hand-over still happens. */
+        if (flightWatchdog) clearTimeout(flightWatchdog);
+        flightWatchdog = setTimeout(function () {
+          flightWatchdog = null;
+          if (isFlying) finishFlight();
+        }, JET_FLIGHT_MS + 1400);
         if (reducedMotion.matches) {
           const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
           flash.addEventListener("animationend", function () { flash.remove(); finishFlight(); }, { once: true });
@@ -763,7 +829,7 @@
           wipeTimer = null;
           wipeEl = createWipe(400);
         }, Math.round(JET_FLIGHT_MS * 0.62));
-        flyby.addEventListener("animationend", function (event) { if (event.target === flyby) finishFlight(); }, { once: true });
+        flyby.addEventListener("animationend", function (event) { if (event.target === flyby) finishFlight(); });
         model.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { model.remove(); flyby.appendChild(buildJetFallback()); } }, { once: true });
       });
 
