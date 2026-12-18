@@ -1,13 +1,14 @@
 <!doctype html>
 <!--
   EKfolio redesign.
-  All hash targets: #main, #top, #dAbout, #dWork, #dModel, #dJets, #dScramble, #dContact.
+  All hash targets: #main, #top, #dAbout, #dWork, #dJets, #dScramble, #dContact.
   Navigation links: #dAbout, #dWork, #dJets, #dContact. Section IDs: main, top, dAbout,
-  dWork, dModel, dJets, dScramble (alias), dJourney, dContact.
-  Changes: kept #dAbout; replaced the 777 placeholder with the supplied textured F-16 GLB;
-  added a fixed, non-blocking jet flyby, persistent military mode, camo, mute/stand-down,
-  reduced-motion flash, asset fallback, and #dJets/#dScramble navigation; disabled viewer
-  wheel zoom so page scrolling continues over the model; retained responsive, accessible UI.
+  dWork, dJets, dScramble (alias), dJourney, dContact.
+  Changes: kept #dAbout; the standalone F-16 model viewer section is gone and its project
+  cards point at #dJets; the supplied textured F-16 GLB now appears only in the fixed,
+  non-blocking jet flyby, with persistent military mode, camo, mute/stand-down,
+  reduced-motion flash, asset fallback, and #dJets/#dScramble navigation; retained
+  responsive, accessible UI.
 -->
 <html lang="en">
 <head>
@@ -176,18 +177,8 @@
       .project-card:hover { transform: translateY(-4px) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); }
     }
 
-    /* 3D model */
-    .model-section { padding-top: 95px; }
-    .model-card { position: relative; margin-top: 42px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 28px; background: linear-gradient(145deg,var(--bg-glass),var(--bg-elevated)); box-shadow: 0 0 70px var(--red-glow-medium),inset 0 1px 0 var(--border); }
-    .model-stage { position: relative; height: 60vh; min-height: 380px; max-height: 720px; }
+    /* 3D model-viewer: used by the Project Afterburner flyby */
     model-viewer { display: block; width: 100%; height: 100%; background: transparent; --poster-color: transparent; }
-    .model-poster { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 14px; color: var(--text-dim); text-align: center; }
-    .wireframe { width: min(68vw,310px); height: auto; color: var(--red); filter: drop-shadow(0 0 20px var(--red-glow)); }
-    .poster-copy { margin: 0; font-size: 13px; }
-    .model-caption { display: flex; justify-content: space-between; gap: 20px; padding: 16px 22px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
-    .model-caption strong { color: var(--text); font-weight: 550; }
-    .model-caption .status { color: var(--red); }
-    .model-caption .status.is-error { color: var(--text-dim); }
 
     /* Journey: pinned horizontal on desktop, stacked without JS and on mobile */
     .journey-scroll { position: relative; }
@@ -399,7 +390,6 @@
       .facts-card { max-width: 600px; }
       .project-grid { grid-template-columns: 1fr; }
       .project-card { min-height: 270px; }
-      .model-section { padding-top: 70px; }
     }
     @media (max-width: 767px) {
       :root { --nav-height: 66px; }
@@ -430,9 +420,6 @@
       .work-head .section-intro { margin-top: 14px; }
       .project-card { min-height: 250px; padding: 23px; }
       .project-card h3 { font-size: 30px; }
-      .model-section { padding-top: 56px; }
-      .model-stage { height: 40vh; min-height: 250px; max-height: 420px; }
-      .model-caption { flex-direction: column; gap: 5px; padding: 13px 16px; font-size: 11px; }
       .journey-track { grid-template-columns: 1fr; }
       .journey-beat { min-height: 220px; }
       .contact-section { padding: 90px 0 28px; }
@@ -552,19 +539,19 @@
           <p class="section-intro reveal">A few directions across visual identity, interaction, and the world of flight.</p>
         </div>
         <div class="project-grid">
-          <a class="project-card reveal" href="#dModel" aria-label="Project 01, Flight in focus. Explore the 3D aircraft showcase.">
+          <a class="project-card reveal" href="#dJets" aria-label="Project 01, Flight in focus.">
             <span class="project-top"><span class="project-number">01</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Flight in focus</h3>
             <p>A visual study of aircraft, atmosphere, and the details between.</p>
             <ul class="tag-list" aria-label="Project tags"><li>Photography</li><li>Aviation</li><li>Art direction</li></ul>
           </a>
-          <a class="project-card reveal" href="#dModel" aria-label="Project 02, Signal red. Explore the 3D aircraft showcase.">
+          <a class="project-card reveal" href="#dJets" aria-label="Project 02, Signal red.">
             <span class="project-top"><span class="project-number">02</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Signal red</h3>
             <p>A bold digital identity built around one unmistakable accent.</p>
             <ul class="tag-list" aria-label="Project tags"><li>Identity</li><li>Interface</li></ul>
           </a>
-          <a class="project-card reveal" href="#dModel" aria-label="Project 03, Airframe. Explore the 3D aircraft showcase.">
+          <a class="project-card reveal" href="#dJets" aria-label="Project 03, Airframe.">
             <span class="project-top"><span class="project-number">03</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Airframe</h3>
             <p>A closer look at the shape, scale, and engineering of flight.</p>
@@ -573,30 +560,6 @@
         </div>
       </div>
     </section>
-
-    <section class="section model-section" id="dModel" aria-labelledby="model-title">
-      <div class="container">
-        <p class="eyebrow reveal">Interactive study</p>
-        <h2 class="section-heading reveal" id="model-title">F-16 <span class="accent">Falcon.</span></h2>
-        <p class="section-intro reveal">Explore the F-16 from every angle. Drag to orbit; page scrolling stays in control.</p>
-        <div class="model-card reveal">
-          <div class="model-stage">
-            <!-- Textured F-16 GLB supplied by EK. Replace assets/f16.glb to swap the model; its PBR textures are embedded. -->
-            <model-viewer id="aircraft-viewer" src="assets/f16.glb" alt="Interactive 3D model of an F-16 Fighting Falcon" camera-controls disable-zoom touch-action="pan-y" auto-rotate auto-rotate-delay="3000" rotation-per-second="20deg" camera-orbit="90deg 72deg 110%" shadow-intensity="0.8" environment-image="neutral" exposure="0.9" loading="lazy">
-              <div class="model-poster" slot="poster">
-                <svg class="wireframe" viewBox="0 0 360 180" role="img" aria-label="Decorative wireframe aircraft illustration">
-                  <path d="M22 92 148 76 202 30Q210 22 219 25L205 73 317 64Q332 63 339 72L342 79 220 99 201 149 187 151 185 105 75 118 57 139 45 139 51 120 22 111Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="m54 87 3 10 132 3m-81-22 20 22m84-24 18 2m-29 26 16 2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".62"/>
-                </svg>
-                <p class="poster-copy" id="model-status">Loading the supplied textured F-16…</p>
-              </div>
-            </model-viewer>
-          </div>
-          <div class="model-caption"><strong id="model-title-caption">F-16 Fighting Falcon · supplied textured model</strong><span class="status" id="model-state">Loading F-16 model</span></div>
-        </div>
-      </div>
-    </section>
-
 
     <!-- To use the supplied model in the flyby, keep assets/f16.glb at this path. For a PNG/WebP/SVG jet, set JET_ASSET to assets/jet.png; for video use .webm; for another GLB, update the path below in the script. Optional audio: set JET_AUDIO to assets/jet-sound.mp3. -->
     <section class="section jet-section" id="dJets" data-jet-asset="assets/f16.glb" data-jet-audio="assets/jet-sound.mp3" aria-labelledby="jets-title">
@@ -860,10 +823,6 @@
       const hero = document.getElementById("top");
       const header = document.getElementById("site-header");
       const menu = document.getElementById("mobile-menu");
-      const viewer = document.getElementById("aircraft-viewer");
-      const status = document.getElementById("model-state");
-      const posterText = document.getElementById("model-status");
-      const modelScript = document.getElementById("model-viewer-script");
       const navLinks = Array.from(document.querySelectorAll(".nav-link"));
       const indicator = document.querySelector(".nav-indicator");
       const journey = document.getElementById("dJourney");
@@ -875,34 +834,6 @@
       let journeyTravel = 0;
       let pointerX = 0;
       let pointerY = 0;
-
-      const setModelError = function () {
-        if (status) {
-          status.textContent = "The supplied F-16 model could not be loaded";
-          status.classList.add("is-error");
-        }
-        if (posterText) posterText.textContent = "F-16 preview unavailable · check assets/f16.glb.";
-      };
-
-      const setModelReady = function () {
-        if (status) {
-          status.textContent = "Drag to explore";
-          status.classList.remove("is-error");
-        }
-      };
-
-      if (modelScript) modelScript.addEventListener("error", setModelError);
-      if (viewer) {
-        viewer.addEventListener("error", setModelError);
-        viewer.addEventListener("load", setModelReady);
-        const syncRotation = function () {
-          if (reducedMotion.matches) viewer.removeAttribute("auto-rotate");
-          else viewer.setAttribute("auto-rotate", "");
-        };
-        syncRotation();
-        if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", syncRotation);
-        else if (reducedMotion.addListener) reducedMotion.addListener(syncRotation);
-      }
 
       const setActiveLink = function (sectionId) {
         const map = { dAbout: "dAbout", dWork: "dWork", dModel: "dWork", dJets: "dJets", dScramble: "dJets", dJourney: "dWork", dContact: "dContact" };
