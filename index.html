@@ -100,6 +100,10 @@
     .button-ghost:hover { background: var(--bg-glass); border-color: var(--red); }
     .arrow { display: inline-block; transition: transform 200ms var(--ease-hover); }
     .button:hover .arrow { transform: translateX(4px); }
+    /* Magnetic pull: the control leans toward the pointer, then springs back on release. */
+    .magnetic { translate: var(--mag-x,0px) var(--mag-y,0px); transition: translate 520ms var(--ease-reveal); }
+    .magnetic.is-magnet { transition: translate 90ms linear; }
+    @media (prefers-reduced-motion: reduce) { .magnetic { translate: none !important; transition: none; } }
 
     /* Fixed glass navigation */
     .site-header { position: fixed; z-index: 50; inset: 0 0 auto; height: var(--nav-height); border-bottom: 1px solid transparent; transition: background 250ms var(--ease-hover), border-color 250ms var(--ease-hover), backdrop-filter 250ms var(--ease-hover); }
@@ -136,6 +140,27 @@
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
+    /* Hero frames: three archive plates cross-fading behind the type under a heavy scrim.
+       They are decoration only, so the whole layer is hidden from assistive tech. */
+    .hero-frames { position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(76vw,1120px); overflow: hidden; opacity: .52; pointer-events: none; -webkit-mask-image: radial-gradient(120% 96% at 78% 44%,#000 26%,rgba(0,0,0,0) 78%); mask-image: radial-gradient(120% 96% at 78% 44%,#000 26%,rgba(0,0,0,0) 78%); }
+    .hero-frames::after { position: absolute; inset: 0; background: linear-gradient(90deg,#000 0%,rgba(0,0,0,.88) 26%,rgba(0,0,0,.56) 62%,rgba(0,0,0,.78) 100%); content: ""; }
+    .hero-frame { position: absolute; inset: 0; margin: 0; opacity: 0; }
+    .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.12) brightness(.52); }
+    @media (prefers-reduced-motion: no-preference) {
+      /* One plate on screen at a time, eight seconds apart, with a slow drift so the
+         frame never looks like a static photograph. */
+      .js .hero-frame { animation: hero-plate 24s linear infinite; }
+      .js .hero-frame:first-child { animation-delay: -.6s; }
+      .js .hero-frame:nth-child(2) { animation-delay: 7.4s; }
+      .js .hero-frame:nth-child(3) { animation-delay: 15.4s; }
+      .js .hero-frame img { animation: hero-plate-drift 24s linear infinite; }
+      .js .hero-frame:first-child img { animation-delay: -.6s; }
+      .js .hero-frame:nth-child(2) img { animation-delay: 7.4s; }
+      .js .hero-frame:nth-child(3) img { animation-delay: 15.4s; }
+      @keyframes hero-plate { 0% { opacity: 0; } 2% { opacity: 1; } 31% { opacity: 1; } 34% { opacity: 0; } 100% { opacity: 0; } }
+      @keyframes hero-plate-drift { 0% { transform: scale(1.02); } 34% { transform: scale(1.09) translate3d(-1.2%,-1%,0); } 100% { transform: scale(1.02); } }
+    }
+    @media (prefers-reduced-motion: reduce) { .hero-frame:first-child { opacity: 1; } }
     @media (prefers-reduced-motion: no-preference) {
       .orb-one { animation: drift-one 28s ease-in-out infinite alternate; }
       .orb-two { animation: drift-two 24s ease-in-out infinite alternate; }
@@ -164,7 +189,7 @@
     .work-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
     .work-head .section-heading { margin-bottom: 0; }
     .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
-    .project-card { --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; position: relative; display: flex; min-height: 328px; flex-direction: column; overflow: hidden; padding: 27px; border: 1px solid var(--border); border-radius: 22px; background: radial-gradient(320px circle at var(--mx) var(--my),var(--red-glow-hover),transparent 68%),linear-gradient(145deg,var(--bg-card),var(--bg-elevated)); transform-style: preserve-3d; transition: transform 220ms var(--ease-hover),border-color 220ms var(--ease-hover),box-shadow 220ms var(--ease-hover); }
+    .project-card { --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; position: relative; display: flex; min-height: 328px; flex-direction: column; overflow: hidden; padding: 27px; border: 1px solid var(--border); border-radius: 22px; background: radial-gradient(320px circle at var(--mx) var(--my),var(--red-glow-hover),transparent 68%),linear-gradient(145deg,var(--bg-card),var(--bg-elevated)); transform-style: preserve-3d; transition: border-color 220ms var(--ease-hover),box-shadow 220ms var(--ease-hover); }
     .project-card:hover { border-color: var(--border-strong); box-shadow: 0 18px 55px var(--red-glow-strong); }
     .project-card:hover .project-arrow { transform: translateX(5px); }
     .project-top { display: flex; align-items: center; justify-content: space-between; }
@@ -174,8 +199,16 @@
     .project-card p { max-width: 32ch; margin: 0; color: var(--text-dim); font-size: 14px; line-height: 1.65; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 24px 0 0; padding: 0; list-style: none; }
     .tag-list li { padding: 5px 9px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-dim); font-size: 10px; line-height: 1.3; }
-    @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
-      .project-card:hover { transform: translateY(-4px) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); }
+    /* The photo plate that trails the pointer inside a card. Hidden by default, and only
+       switched on for fine pointers where the reveal can actually be followed. */
+    .project-reveal { position: absolute; z-index: 0; top: 0; left: 0; display: none; width: 208px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; opacity: 0; pointer-events: none; }
+    .project-reveal img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.92) contrast(1.04) brightness(.92); }
+    .project-card > :not(.project-reveal) { position: relative; z-index: 1; }
+    .project-card::after { position: absolute; z-index: 2; inset: 0; background: radial-gradient(300px circle at var(--mx) var(--my),rgba(255,255,255,.07),rgba(255,255,255,0) 62%); content: ""; opacity: 0; pointer-events: none; transition: opacity 320ms var(--ease-hover); }
+    .project-card.is-hovering::after { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) and (pointer: fine) {
+      .js .project-reveal { display: block; transition: opacity 280ms var(--ease-hover); }
+      .js .project-card.is-hovering .project-reveal { opacity: .94; }
     }
 
     /* 3D model-viewer: used by the Project Afterburner flyby */
@@ -372,6 +405,10 @@
          which would keep it permanently invisible to the reveal observer. */
       .js .reveal-heading { --headline-fill: 0%; -webkit-mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); transform: translateY(.06em); transition: opacity 380ms var(--ease-reveal),transform 980ms var(--ease-reveal),--headline-fill 980ms var(--ease-reveal); }
       .js .reveal-heading.is-visible { --headline-fill: 124%; transform: translateY(0); }
+      /* Index numerals are split into single digits by the script and pop in one by one. */
+      .digit { display: inline-block; }
+      .js .reveal .digit { opacity: 0; transform: translateY(.55em) scale(.82); transition: opacity 380ms var(--ease-reveal),transform 560ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms + var(--d,0) * 55ms + 140ms); }
+      .js .reveal.is-visible .digit { opacity: 1; transform: translateY(0) scale(1); }
       .email-link:hover::after { transform: scaleX(1); }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -435,6 +472,7 @@
       .footer { margin-top: 76px; align-items: flex-start; flex-direction: column; gap: 10px; }
       .orb { filter: blur(78px); opacity: .08; }
       .hero-grid { background-size: 68px 68px; }
+      .hero-frames { width: 100%; opacity: .4; -webkit-mask-image: linear-gradient(to bottom,#000 0%,rgba(0,0,0,.45) 46%,rgba(0,0,0,0) 84%); mask-image: linear-gradient(to bottom,#000 0%,rgba(0,0,0,.45) 46%,rgba(0,0,0,0) 84%); }
       .mobile-panel a { opacity: 1; }
     }
     @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
@@ -497,6 +535,11 @@
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-frames" aria-hidden="true">
+        <figure class="hero-frame"><img src="assets/photos/photo-23.jpg" alt="" width="1600" height="900" decoding="async"></figure>
+        <figure class="hero-frame"><img src="assets/photos/photo-25.jpg" alt="" width="1600" height="1066" loading="lazy" decoding="async"></figure>
+        <figure class="hero-frame"><img src="assets/photos/photo-07.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></figure>
+      </div>
       <div class="hero-glows" aria-hidden="true">
         <span class="orb orb-one" data-depth="0.2"></span>
         <span class="orb orb-two" data-depth="0.5"></span>
@@ -548,18 +591,21 @@
         </div>
         <div class="project-grid">
           <a class="project-card reveal" href="#dJets" aria-label="Project 01, Flight in focus.">
+            <span class="project-reveal" aria-hidden="true"><img src="assets/photos/photo-13.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></span>
             <span class="project-top"><span class="project-number">01</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Flight in focus</h3>
             <p>A visual study of aircraft, atmosphere, and the details between.</p>
             <ul class="tag-list" aria-label="Project tags"><li>Photography</li><li>Aviation</li><li>Art direction</li></ul>
           </a>
           <a class="project-card reveal" href="#dJets" aria-label="Project 02, Signal red.">
+            <span class="project-reveal" aria-hidden="true"><img src="assets/photos/photo-28.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></span>
             <span class="project-top"><span class="project-number">02</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Signal red</h3>
             <p>A bold digital identity built around one unmistakable accent.</p>
             <ul class="tag-list" aria-label="Project tags"><li>Identity</li><li>Interface</li></ul>
           </a>
           <a class="project-card reveal" href="#dJets" aria-label="Project 03, Airframe.">
+            <span class="project-reveal" aria-hidden="true"><img src="assets/photos/photo-21.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></span>
             <span class="project-top"><span class="project-number">03</span><span class="project-arrow" aria-hidden="true">↗</span></span>
             <h3>Airframe</h3>
             <p>A closer look at the shape, scale, and engineering of flight.</p>

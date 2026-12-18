@@ -106,26 +106,139 @@
         window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? "auto" : "smooth" });
       });
 
-      document.querySelectorAll(".project-card").forEach(function (card) {
-        card.addEventListener("pointermove", function (event) {
-          if (mobile.matches || reducedMotion.matches || event.pointerType === "touch") return;
-          const box = card.getBoundingClientRect();
-          const x = event.clientX - box.left;
-          const y = event.clientY - box.top;
-          const rx = ((y / box.height) - 0.5) * -12;
-          const ry = ((x / box.width) - 0.5) * 12;
-          card.style.setProperty("--mx", x + "px");
-          card.style.setProperty("--my", y + "px");
-          card.style.setProperty("--rx", rx + "deg");
-          card.style.setProperty("--ry", ry + "deg");
-        });
-        card.addEventListener("pointerleave", function () {
-          card.style.setProperty("--mx", "50%");
-          card.style.setProperty("--my", "50%");
-          card.style.setProperty("--rx", "0deg");
-          card.style.setProperty("--ry", "0deg");
-        });
+      /* Motion helpers: one small spring shared by the card tilt, the photo plate and the
+         magnetic controls. Every spring is stepped from the single rAF loop below. */
+      const makeSpring = function (stiffness, damping) {
+        return { value: 0, target: 0, velocity: 0, stiffness: stiffness, damping: damping };
+      };
+      const stepSpring = function (spring) {
+        spring.velocity = (spring.velocity + (spring.target - spring.value) * spring.stiffness) * spring.damping;
+        spring.value += spring.velocity;
+        if (Math.abs(spring.target - spring.value) < 0.004 && Math.abs(spring.velocity) < 0.004) {
+          spring.value = spring.target;
+          spring.velocity = 0;
+          return false;
+        }
+        return true;
+      };
+
+      /* Project cards: the tilt is sprung rather than eased, a soft glare follows the
+         pointer, and a clipped photo plate trails it. Fine pointers only, and never when
+         the visitor asked for reduced motion. */
+      const cardMotion = Array.from(document.querySelectorAll(".project-card")).map(function (card) {
+        return {
+          card: card,
+          plate: card.querySelector(".project-reveal"),
+          rx: makeSpring(0.11, 0.76),
+          ry: makeSpring(0.11, 0.76),
+          lift: makeSpring(0.12, 0.78),
+          px: makeSpring(0.16, 0.74),
+          py: makeSpring(0.16, 0.74),
+          hovering: false
+        };
       });
+
+      const stepCards = function () {
+        let busy = false;
+        cardMotion.forEach(function (item) {
+          const rxMoving = stepSpring(item.rx);
+          const ryMoving = stepSpring(item.ry);
+          const liftMoving = stepSpring(item.lift);
+          const pxMoving = stepSpring(item.px);
+          const pyMoving = stepSpring(item.py);
+          if (rxMoving || ryMoving || liftMoving || pxMoving || pyMoving) busy = true;
+          if (item.hovering || busy) {
+            item.card.style.transform = "translateY(" + (-4 * item.lift.value).toFixed(2) + "px) perspective(900px) rotateX(" + item.rx.value.toFixed(2) + "deg) rotateY(" + item.ry.value.toFixed(2) + "deg)";
+          } else {
+            item.card.style.removeProperty("transform");
+          }
+          if (item.plate) {
+            const scale = (0.94 + 0.06 * item.lift.value).toFixed(3);
+            item.plate.style.transform = "translate3d(" + item.px.value.toFixed(1) + "px," + item.py.value.toFixed(1) + "px,0) translate(-50%,-50%) scale(" + scale + ")";
+          }
+        });
+        return busy;
+      };
+
+      if (finePointer.matches && !reducedMotion.matches) {
+        cardMotion.forEach(function (item) {
+          const card = item.card;
+          const follow = function (event) {
+            if (event.pointerType === "touch" || mobile.matches) return;
+            const box = card.getBoundingClientRect();
+            const x = event.clientX - box.left;
+            const y = event.clientY - box.top;
+            card.style.setProperty("--mx", x + "px");
+            card.style.setProperty("--my", y + "px");
+            item.rx.target = ((y / box.height) - 0.5) * -9;
+            item.ry.target = ((x / box.width) - 0.5) * 9;
+            item.px.target = x;
+            item.py.target = y;
+            item.lift.target = 1;
+            if (!item.hovering) {
+              item.hovering = true;
+              card.classList.add("is-hovering");
+            }
+            requestFrame();
+          };
+          card.addEventListener("pointerenter", function (event) {
+            if (event.pointerType === "touch") return;
+            const box = card.getBoundingClientRect();
+            item.px.value = event.clientX - box.left;
+            item.py.value = event.clientY - box.top;
+          });
+          card.addEventListener("pointermove", follow, { passive: true });
+          card.addEventListener("pointerleave", function () {
+            item.rx.target = 0;
+            item.ry.target = 0;
+            item.lift.target = 0;
+            item.px.target = item.px.value;
+            item.py.target = item.py.value;
+            item.hovering = false;
+            card.classList.remove("is-hovering");
+            card.style.setProperty("--mx", "50%");
+            card.style.setProperty("--my", "50%");
+            requestFrame();
+          });
+        });
+      }
+
+      /* Magnetic controls: the button leans a few pixels toward the pointer, then springs
+         back when it leaves. Translation only, so nothing reflows. */
+      const magnets = [];
+      if (finePointer.matches && !reducedMotion.matches) {
+        document.querySelectorAll(".hero-actions .button, .nav-cta, #launch-jet, .social-pill").forEach(function (el) {
+          const state = { el: el, x: makeSpring(0.18, 0.72), y: makeSpring(0.18, 0.72) };
+          el.classList.add("magnetic");
+          el.addEventListener("pointermove", function (event) {
+            if (event.pointerType === "touch") return;
+            const box = el.getBoundingClientRect();
+            state.x.target = Math.max(-9, Math.min(9, (event.clientX - (box.left + box.width / 2)) * 0.32));
+            state.y.target = Math.max(-7, Math.min(7, (event.clientY - (box.top + box.height / 2)) * 0.32));
+            el.classList.add("is-magnet");
+            requestFrame();
+          }, { passive: true });
+          el.addEventListener("pointerleave", function () {
+            state.x.target = 0;
+            state.y.target = 0;
+            el.classList.remove("is-magnet");
+            requestFrame();
+          });
+          magnets.push(state);
+        });
+      }
+
+      const stepMagnets = function () {
+        let busy = false;
+        magnets.forEach(function (state) {
+          const movingX = stepSpring(state.x);
+          const movingY = stepSpring(state.y);
+          if (movingX || movingY) busy = true;
+          state.el.style.setProperty("--mag-x", state.x.value.toFixed(2) + "px");
+          state.el.style.setProperty("--mag-y", state.y.value.toFixed(2) + "px");
+        });
+        return busy;
+      };
 
       const measureJourney = function () {
         if (!journey || !journeyTrack || mobile.matches || reducedMotion.matches) {
@@ -165,6 +278,8 @@
           orbs.forEach(function (orb) { orb.style.removeProperty("translate"); });
           if (journeyTrack) journeyTrack.style.removeProperty("transform");
         }
+        if (stepCards()) requestFrame();
+        if (stepMagnets()) requestFrame();
       };
 
       const requestFrame = function () {
@@ -590,6 +705,26 @@
         }, Math.round(JET_FLIGHT_MS * 0.62));
         flyby.addEventListener("animationend", function (event) { if (event.target === flyby) finishFlight(); }, { once: true });
         model.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { model.remove(); flyby.appendChild(buildJetFallback()); } }, { once: true });
+      });
+
+      /* Index numerals: split into single digits so each one can arrive on its own beat.
+         The original text stays available to assistive tech as a visually hidden label. */
+      Array.from(document.querySelectorAll(".project-number, .journey-number")).forEach(function (el) {
+        const text = el.textContent.trim();
+        if (!text || el.querySelector(".digit")) return;
+        const label = document.createElement("span");
+        label.className = "sr-only";
+        label.textContent = text;
+        el.textContent = "";
+        el.appendChild(label);
+        Array.from(text).forEach(function (character, index) {
+          const digit = document.createElement("span");
+          digit.className = "digit";
+          digit.setAttribute("aria-hidden", "true");
+          digit.style.setProperty("--d", String(index));
+          digit.textContent = character;
+          el.appendChild(digit);
+        });
       });
 
       /* Stagger: every .reveal gets its index inside its group, so lists enter in sequence
