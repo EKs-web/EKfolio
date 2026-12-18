@@ -350,6 +350,91 @@
       let flightWatchdog = null;
       const JET_FLIGHT_MS = 1050;
       const JET_HIT_MS = 546;
+      /* The airframe is a 8.4 MB GLB. Building the model only on the click meant the mesh was
+         still downloading and decoding while the 1050 ms pass played out, so the sky could
+         stay empty. One model-viewer is now built and kept warm ahead of the click, and the
+         pass reparents that element instead of fetching the asset again. */
+      const JET_ASSET_URL = jetSection ? jetSection.dataset.jetAsset : "assets/f16.glb";
+      const JET_MODEL_WAIT_MS = 4000;
+      let jetModel = null;
+      let jetModelState = "idle";
+      let jetModelWaiters = [];
+      const settleJetModel = function (state) {
+        if (jetModelState === state) return;
+        jetModelState = state;
+        const waiters = jetModelWaiters;
+        jetModelWaiters = [];
+        waiters.forEach(function (waiter) { waiter(state); });
+      };
+      const buildJetModel = function () {
+        const model = document.createElement("model-viewer");
+        model.setAttribute("src", JET_ASSET_URL);
+        model.setAttribute("alt", "");
+        model.setAttribute("aria-hidden", "true");
+        /* Overhead: phi 8deg puts the camera almost straight above the canopy (0deg is
+           degenerate for lookAt), and theta 180 maps the mesh's -X nose end to screen
+           right, so the nose leads the left-to-right pass. Portrait screens widen the
+           radius so the 2.5-unit fuselage is not clipped by the 125vw container. */
+        model.setAttribute("camera-orbit", "180deg 8deg " + (window.innerHeight > window.innerWidth ? "190%" : "100%"));
+        model.setAttribute("interaction-prompt", "none");
+        model.setAttribute("disable-zoom", "");
+        model.setAttribute("shadow-intensity", "0.7");
+        model.setAttribute("environment-image", "neutral");
+        model.setAttribute("exposure", "1.0");
+        model.setAttribute("loading", "eager");
+        model.addEventListener("load", function () { settleJetModel("ready"); });
+        model.addEventListener("error", function () { settleJetModel("failed"); });
+        return model;
+      };
+      const warmJetModel = function () {
+        if (jetModel || reducedMotion.matches) return;
+        jetModel = buildJetModel();
+        jetModel.classList.add("jet-preload");
+        document.body.appendChild(jetModel);
+        if (jetModelState === "idle") jetModelState = "loading";
+      };
+      /* Start the download while the visitor is still reading, not after they press Launch. */
+      const warmJetModelSoon = function () {
+        if (jetModel) return;
+        if ("requestIdleCallback" in window) window.requestIdleCallback(warmJetModel, { timeout: 1800 });
+        else window.setTimeout(warmJetModel, 600);
+      };
+      if (document.readyState === "complete") warmJetModelSoon();
+      else window.addEventListener("load", warmJetModelSoon, { once: true });
+      if (jetSection && "IntersectionObserver" in window) {
+        const jetWarmObserver = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+          jetWarmObserver.disconnect();
+          warmJetModel();
+        }, { rootMargin: "200% 0px" });
+        jetWarmObserver.observe(jetSection);
+      }
+      ["pointerenter", "focusin", "touchstart"].forEach(function (type) {
+        if (launchButton) launchButton.addEventListener(type, warmJetModel, { once: true, passive: true });
+      });
+      /* Resolves as soon as the airframe is loaded or known to be broken, and never later
+         than JET_MODEL_WAIT_MS so a stalled download cannot hold the page hostage. */
+      const whenJetModelReady = function (callback) {
+        if (jetModelState === "ready" || jetModelState === "failed") { callback(jetModelState); return; }
+        let settled = false;
+        const finish = function (state) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          const index = jetModelWaiters.indexOf(finish);
+          if (index >= 0) jetModelWaiters.splice(index, 1);
+          callback(state);
+        };
+        const timer = setTimeout(function () { finish("timeout"); }, JET_MODEL_WAIT_MS);
+        jetModelWaiters.push(finish);
+      };
+      const armFlightWatchdog = function () {
+        if (flightWatchdog) clearTimeout(flightWatchdog);
+        flightWatchdog = setTimeout(function () {
+          flightWatchdog = null;
+          if (isFlying) finishFlight();
+        }, JET_FLIGHT_MS + 1400);
+      };
       let audioContext = null;
       let activeAudio = [];
       let muted = false;
@@ -761,6 +846,11 @@
         if (flightResizeHandler) { window.removeEventListener("resize", flightResizeHandler); flightResizeHandler = null; }
         document.body.classList.remove("jet-shaking");
         if (jetOverlay) { jetOverlay.remove(); jetOverlay = null; }
+        /* Hand the airframe back to its hidden holder so the next pass is instant too. */
+        if (jetModel && jetModelState !== "failed") {
+          jetModel.classList.add("jet-preload");
+          document.body.appendChild(jetModel);
+        }
         isFlying = false;
         if (launchButton) { launchButton.disabled = false; launchButton.setAttribute("aria-pressed", "false"); }
         clearAudio();
@@ -812,25 +902,13 @@
         const flyingModel = jetOverlay.querySelector(".jet-flyby");
         if (flyingModel) { flyingModel.style.width = (window.innerWidth * 1.25) + "px"; flyingModel.style.height = (window.innerHeight * 1.25) + "px"; }
       };
-      if (launchButton) launchButton.addEventListener("click", function () {
-        if (isFlying) return;
-        isFlying = true;
-        setMilitary(false);
-        launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
+      /* The pass itself, run once the airframe is loaded or known to be unavailable, so the
+         flight never plays over an empty frame. */
+      const beginFlight = function (airframeState) {
         if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
         /* Safety net: on a slow device the flight animation can finish before its listener
            is attached, which would leave the overlay up. The hand-over still happens. */
-        if (flightWatchdog) clearTimeout(flightWatchdog);
-        flightWatchdog = setTimeout(function () {
-          flightWatchdog = null;
-          if (isFlying) finishFlight();
-        }, JET_FLIGHT_MS + 1400);
-        if (reducedMotion.matches) {
-          const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
-          flash.addEventListener("animationend", function () { flash.remove(); finishFlight(); }, { once: true });
-          if (getComputedStyle(flash).animationName === "none") { flash.remove(); finishFlight(); }
-          return;
-        }
+        armFlightWatchdog();
         jetOverlay = document.createElement("div"); jetOverlay.className = "jet-overlay"; jetOverlay.setAttribute("aria-hidden", "true");
 
         /* Atmospheric vignette, slipstream speed lines, sonic shockwave & heat flash */
@@ -853,24 +931,22 @@
         const contrailTop = document.createElement("div"); contrailTop.className = "jet-contrail top";
         const contrailBottom = document.createElement("div"); contrailBottom.className = "jet-contrail bottom";
         const afterburner = document.createElement("div"); afterburner.className = "jet-afterburner";
-        const model = document.createElement("model-viewer");
-        model.setAttribute("src", jetSection ? jetSection.dataset.jetAsset : "assets/f16.glb");
-        model.setAttribute("alt", "");
-        /* Overhead: phi 8deg puts the camera almost straight above the canopy (0deg is
-           degenerate for lookAt), and theta 180 maps the mesh's -X nose end to screen
-           right, so the nose leads the left-to-right pass. Portrait screens widen the
-           radius so the 2.5-unit fuselage is not clipped by the 125vw container. */
-        const portraitView = window.innerHeight > window.innerWidth;
-        model.setAttribute("camera-orbit", "180deg 8deg " + (portraitView ? "190%" : "100%"));
-        model.setAttribute("interaction-prompt", "none");
-        model.setAttribute("disable-zoom", "");
-        model.setAttribute("shadow-intensity", "0.7");
-        model.setAttribute("environment-image", "neutral");
-        model.setAttribute("exposure", "1.0");
+        /* The warmed element already holds the decoded mesh and its uploaded textures, so the
+           pass only has to reparent it. A model that failed, or that has not arrived inside
+           JET_MODEL_WAIT_MS, is replaced by the vector jet so the pass is never empty; a mesh
+           that decoded just as the wait expired still flies, because its own loaded flag is
+           the last word. */
+        const airframe = jetModel && airframeState !== "failed" && (airframeState === "ready" || jetModel.loaded) ? jetModel : null;
         flyby.appendChild(contrailTop);
         flyby.appendChild(contrailBottom);
         flyby.appendChild(afterburner);
-        flyby.appendChild(model);
+        if (airframe) {
+          airframe.classList.remove("jet-preload");
+          airframe.setAttribute("camera-orbit", "180deg 8deg " + (window.innerHeight > window.innerWidth ? "190%" : "100%"));
+          flyby.appendChild(airframe);
+        } else {
+          flyby.appendChild(buildJetFallback());
+        }
 
         jetOverlay.appendChild(vignette);
         jetOverlay.appendChild(speedlines);
@@ -891,7 +967,28 @@
           wipeEl = createWipe(400);
         }, Math.round(JET_FLIGHT_MS * 0.62));
         flyby.addEventListener("animationend", function (event) { if (event.target === flyby) finishFlight(); });
-        model.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { model.remove(); flyby.appendChild(buildJetFallback()); } }, { once: true });
+        if (airframe) airframe.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { airframe.remove(); flyby.appendChild(buildJetFallback()); } }, { once: true });
+      };
+
+      if (launchButton) launchButton.addEventListener("click", function () {
+        if (isFlying) return;
+        isFlying = true;
+        setMilitary(false);
+        launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
+        if (reducedMotion.matches) {
+          if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
+          armFlightWatchdog();
+          const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
+          flash.addEventListener("animationend", function () { flash.remove(); finishFlight(); }, { once: true });
+          if (getComputedStyle(flash).animationName === "none") { flash.remove(); finishFlight(); }
+          return;
+        }
+        warmJetModel();
+        if (jetModelState === "ready" || jetModelState === "failed") { beginFlight(jetModelState); return; }
+        /* Cold cache or a slow link: the pass holds for the airframe rather than playing to
+           an empty frame, and starts on its own the moment the mesh is ready. */
+        if (jetStatus) jetStatus.textContent = "Spooling up · loading airframe…";
+        whenJetModelReady(function (state) { if (isFlying) beginFlight(state); });
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.

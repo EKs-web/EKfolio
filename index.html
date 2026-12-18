@@ -248,6 +248,9 @@
     @media (orientation: portrait) { .jet-overlay { --jet-k: .53; } }
     .jet-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
     .jet-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 18px 42px rgba(0,0,0,.65)) drop-shadow(-26px 4px 28px rgba(255,90,20,.32)); }
+    /* Warm copy of the airframe: laid out at the pass's own size, so the mesh, its textures
+       and the shadow map are decoded and uploaded before anyone presses Launch. */
+    .jet-preload { position: fixed; left: 0; top: 0; width: 125vw; height: 125vh; opacity: 0; pointer-events: none; z-index: 0; }
     .jet-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); }
     .jet-fallback svg { width: 95%; height: 95%; overflow: visible; filter: drop-shadow(0 12px 35px rgba(255,45,45,.25)); }
 
