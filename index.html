@@ -18,10 +18,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m5U5+31nFXLRs9zwhcgNzAYZ2p9Y4Xtyd+xD2L4sqdg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; manifest-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="EKfolio - thoughtful design, aviation, and digital craft in a red-and-black portfolio.">
-  <meta property="og:title" content="EKfolio - Design that speaks in red">
+  <meta property="og:title" content="EKfolio - Portfolio 2027">
   <meta property="og:description" content="A personal portfolio for design, aviation, and digital craft.">
   <meta property="og:type" content="website">
-  <title>EKfolio - Design that speaks in red</title>
+  <title>EKfolio - Portfolio 2027</title>
   <script>try{if(localStorage.getItem("ek-military")==="1")document.documentElement.classList.add("military-mode")}catch(e){}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='27' fill='%23ff2d2d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -136,18 +136,17 @@
     .orb-two { bottom: -48%; left: 4%; width: min(48vw,620px); opacity: .1; }
     .orb-three { top: 28%; left: 48%; width: min(32vw,430px); opacity: .06; }
     .hero-grid { position: absolute; z-index: -1; inset: 0; opacity: .16; background-image: linear-gradient(to right,var(--border) 1px,transparent 1px),linear-gradient(to bottom,var(--border) 1px,transparent 1px); background-size: 92px 92px; mask-image: linear-gradient(to bottom,transparent,black 28%,transparent 92%); pointer-events: none; }
-    .hero-content { position: relative; max-width: 1000px; }
-    .hero-content .eyebrow { margin-bottom: 26px; }
-    .hero-title { max-width: 1000px; margin: 0; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
-    .hero-title span { display: block; padding: .08em 0 .12em; color: transparent; background: linear-gradient(100deg,var(--red) 10%,var(--red-light) 56%,var(--red-deep) 100%); -webkit-background-clip: text; background-clip: text; }
-    .hero-subhead { max-width: 620px; margin: 26px 0 0; color: var(--text-dim); font-size: clamp(16px,1.6vw,19px); line-height: 1.65; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-content { position: relative; max-width: 1000px; margin: 0 auto; text-align: center; }
+    .hero-content .eyebrow { margin-top: 26px; }
+    .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
+    .hero-title span { display: inline; padding: .08em 0 .12em; color: transparent; background: linear-gradient(100deg,var(--red) 10%,var(--red-light) 56%,var(--red-deep) 100%); -webkit-background-clip: text; background-clip: text; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
     /* Hero frames: three archive plates cross-fading behind the type under a heavy scrim.
        They are decoration only, so the whole layer is hidden from assistive tech. */
-    .hero-frames { position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(76vw,1120px); overflow: hidden; opacity: .52; pointer-events: none; -webkit-mask-image: radial-gradient(120% 96% at 78% 44%,#000 26%,rgba(0,0,0,0) 78%); mask-image: radial-gradient(120% 96% at 78% 44%,#000 26%,rgba(0,0,0,0) 78%); }
-    .hero-frames::after { position: absolute; inset: 0; background: linear-gradient(90deg,#000 0%,rgba(0,0,0,.88) 26%,rgba(0,0,0,.56) 62%,rgba(0,0,0,.78) 100%); content: ""; }
+    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: .46; pointer-events: none; -webkit-mask-image: radial-gradient(72% 66% at 50% 46%,#000 8%,rgba(0,0,0,.62) 48%,rgba(0,0,0,0) 88%); mask-image: radial-gradient(72% 66% at 50% 46%,#000 8%,rgba(0,0,0,.62) 48%,rgba(0,0,0,0) 88%); }
+    .hero-frames::after { position: absolute; inset: 0; background: rgba(6,7,9,.8); content: ""; }
     .hero-frame { position: absolute; inset: 0; margin: 0; opacity: 0; }
     .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.12) brightness(.52); }
     @media (prefers-reduced-motion: no-preference) {
@@ -425,10 +424,12 @@
     .archive-lightbox { position: fixed; z-index: 110; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(4,5,7,.92); backdrop-filter: blur(12px); opacity: 0; transition: opacity 260ms var(--ease-hover); }
     .archive-lightbox.is-open { opacity: 1; }
     .archive-lightbox[hidden] { display: none; }
-    .lightbox-inner { position: relative; width: min(920px, 100%); border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden; background: #0b0d10; box-shadow: 0 30px 90px rgba(0,0,0,.75); opacity: 0; transform: scale(.965) translateY(10px); transition: opacity 240ms var(--ease-hover), transform 380ms var(--ease-reveal); }
+    .lightbox-inner { position: relative; width: auto; max-width: min(920px, 100%); border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden; background: #0b0d10; box-shadow: 0 30px 90px rgba(0,0,0,.75); opacity: 0; transform: scale(.965) translateY(10px); transition: opacity 240ms var(--ease-hover), transform 380ms var(--ease-reveal); }
     .archive-lightbox.is-open .lightbox-inner { opacity: 1; transform: none; }
-    .lightbox-media { aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.12), #07090c 72%); display: grid; place-items: center; overflow: hidden; }
-    .lightbox-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    /* The viewer takes the frame's own shape instead of a fixed 16:10 plate, so a
+       portrait frame fills the height rather than shrinking into a letterbox strip. */
+    .lightbox-media { min-height: 160px; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.12), #07090c 72%); display: grid; place-items: center; overflow: hidden; }
+    .lightbox-media img { width: auto; height: auto; max-width: min(920px, 92vw); max-height: 78vh; object-fit: contain; display: block; }
     .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--border); }
     .lightbox-bar h3 { margin: 0; font-size: 16px; }
     .lightbox-bar p { margin: 3px 0 0; color: var(--text-dim); font-size: 12px; }
@@ -510,8 +511,7 @@
       .mobile-panel a:not(.button) { padding: 12px 0; color: var(--text); font-size: clamp(42px,12vw,70px); font-weight: 750; letter-spacing: -.065em; }
       .mobile-panel .button { align-self: flex-start; margin-top: 28px; }
       .hero-title { font-size: clamp(48px,13vw,72px); }
-      .hero-content .eyebrow { margin-bottom: 20px; }
-      .hero-subhead { margin-top: 20px; font-size: 16px; }
+      .hero-content .eyebrow { margin-top: 20px; }
       .hero-actions { margin-top: 25px; }
       .scroll-cue { bottom: 24px; }
       .section { padding: 92px 0; }
@@ -605,9 +605,8 @@
         <div class="hero-grid" data-depth="0.2"></div>
       </div>
       <div class="container hero-content">
-        <p class="eyebrow reveal">Portfolio - 2027</p>
-        <h1 class="hero-title reveal reveal-heading" id="hero-title">Design that <span>speaks in red.</span></h1>
-        <p class="hero-subhead reveal">Aviation, design, and digital craft - shaped with clarity and made to move.</p>
+        <h1 class="hero-title reveal reveal-heading" id="hero-title">EK<span>folio</span></h1>
+        <p class="eyebrow reveal">Portfolio 2027 -</p>
         <div class="hero-actions reveal">
           <a class="button button-primary" href="#dWork">View work <span class="arrow" aria-hidden="true">→</span></a>
           <a class="button button-ghost" href="#dAbout">About me</a>
