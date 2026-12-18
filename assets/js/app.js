@@ -240,6 +240,20 @@
         return busy;
       };
 
+      const journeyBeats = Array.from(document.querySelectorAll(".journey-beat"));
+      const journeyProgress = document.getElementById("journey-progress");
+      let activeBeat = -1;
+
+      /* The beat in focus follows the travel of the track, so the emphasis and the rail
+         stay in step: one beat per quarter of the pinned distance. */
+      const focusJourneyBeat = function (progress) {
+        if (!journeyBeats.length) return;
+        const index = Math.min(journeyBeats.length - 1, Math.max(0, Math.floor(progress * journeyBeats.length)));
+        if (index === activeBeat) return;
+        activeBeat = index;
+        journeyBeats.forEach(function (beat, i) { beat.classList.toggle("is-active", i === index); });
+      };
+
       const measureJourney = function () {
         if (!journey || !journeyTrack || mobile.matches || reducedMotion.matches) {
           journeyDistance = 0;
@@ -271,6 +285,8 @@
           if (journeyDistance > 0 && journey) {
             const progress = Math.max(0, Math.min(1, (scrollY - journeyStart) / Math.max(1, journeyTravel)));
             journeyTrack.style.transform = "translate3d(" + (-progress * journeyDistance) + "px,0,0)";
+            if (journeyProgress) journeyProgress.style.setProperty("--journey-progress", progress.toFixed(4));
+            focusJourneyBeat(progress);
           }
         } else {
           pointerX = 0;
@@ -355,6 +371,7 @@
         setMilitary(true);
         document.body.classList.add("archive-open");
         if (archiveSection) archiveSection.setAttribute("aria-hidden", "false");
+        if (!reducedMotion.matches) revealArchiveCards();
         window.scrollTo({ top: 0, behavior: "instant" });
         if (history.replaceState) history.replaceState(null, "", "#dMilitary");
       };
@@ -364,16 +381,23 @@
         const wipe = document.createElement("div");
         wipe.className = "jet-wipe";
         wipe.setAttribute("aria-hidden", "true");
-        if (fadeInMs) wipe.style.transitionDuration = fadeInMs + "ms";
+        const rim = document.createElement("span");
+        rim.className = "jet-wipe-rim";
+        const field = document.createElement("span");
+        field.className = "jet-wipe-field";
+        wipe.appendChild(rim);
+        wipe.appendChild(field);
+        if (fadeInMs) wipe.style.setProperty("--wipe-dur", fadeInMs + "ms");
         document.body.appendChild(wipe);
+        void wipe.offsetWidth;
         requestAnimationFrame(function () { wipe.classList.add("is-active"); });
         return wipe;
       };
       const clearWipe = function (wipe, fadeOutMs) {
         if (!wipe) return;
-        wipe.style.transitionDuration = fadeOutMs + "ms";
+        if (fadeOutMs) wipe.style.setProperty("--wipe-dur", fadeOutMs + "ms");
         wipe.classList.remove("is-active");
-        setTimeout(function () { wipe.remove(); }, fadeOutMs + 80);
+        setTimeout(function () { wipe.remove(); }, (fadeOutMs || 540) + 160);
       };
       const openMilitaryArchive = function (withWipe) {
         if (!withWipe || reducedMotion.matches) { showArchive(); return; }
@@ -415,6 +439,44 @@
       };
       setArchiveCounts();
 
+      /* Cards arrive and leave in order instead of snapping between filters. */
+      let filterTimer = 0;
+      const staggerCards = function (cards, className) {
+        cards.forEach(function (card, index) {
+          card.style.setProperty("--fi", String(Math.min(index, 6)));
+          card.classList.add(className);
+        });
+      };
+      const applyArchiveFilter = function (filter, animate) {
+        window.clearTimeout(filterTimer);
+        const wasHidden = photoCards.map(function (card) { return card.hidden; });
+        const matches = function (card) { return filter === "all" || card.dataset.category === filter; };
+        photoCards.forEach(function (card) { card.classList.remove("is-entering", "is-leaving"); });
+        if (!animate) {
+          photoCards.forEach(function (card) { card.hidden = !matches(card); });
+          return;
+        }
+        const leaving = photoCards.filter(function (card) { return !card.hidden && !matches(card); });
+        staggerCards(leaving, "is-leaving");
+        filterTimer = window.setTimeout(function () {
+          photoCards.forEach(function (card) {
+            card.classList.remove("is-leaving");
+            card.hidden = !matches(card);
+          });
+          staggerCards(photoCards.filter(function (card, index) { return !card.hidden && wasHidden[index]; }), "is-entering");
+        }, leaving.length ? 320 : 0);
+      };
+      const archiveGrid = document.querySelector(".archive-grid");
+      if (archiveGrid) {
+        archiveGrid.addEventListener("animationend", function (event) {
+          const card = event.target.closest(".photo-card");
+          if (card) card.classList.remove("is-entering", "is-leaving");
+        });
+      }
+      const revealArchiveCards = function () {
+        staggerCards(photoCards.filter(function (card) { return !card.hidden; }), "is-entering");
+      };
+
       archiveFilters.forEach(function (btn) {
         btn.addEventListener("click", function () {
           const filter = btn.dataset.filter || "all";
@@ -423,9 +485,7 @@
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-selected", active ? "true" : "false");
           });
-          photoCards.forEach(function (card) {
-            card.hidden = filter !== "all" && card.dataset.category !== filter;
-          });
+          applyArchiveFilter(filter, !reducedMotion.matches);
         });
       });
 

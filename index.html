@@ -224,6 +224,19 @@
     .journey-beat p { max-width: 36ch; margin: 0; color: var(--text-dim); font-size: 14px; }
     .journey-note { margin: 24px 0 0; color: var(--text-dim); font-size: 12px; }
     .journey-note span { color: var(--red); }
+    /* Progress rail for the pinned section: one hairline that fills as the track travels,
+       with the beat nearest the middle of the screen pulled into focus. */
+    .journey-progress { position: relative; display: none; height: 1px; margin: 0 0 26px; background: var(--border); }
+    .journey-progress span { display: block; height: 100%; background: linear-gradient(90deg,var(--red-deep),var(--red) 62%,var(--red-light)); transform: scaleX(var(--journey-progress,0)); transform-origin: left; }
+    .journey-progress::after { position: absolute; top: -2px; left: calc(var(--journey-progress,0) * 100%); width: 5px; height: 5px; border-radius: 50%; background: var(--red); content: ""; translate: -50% 0; }
+    @media (min-width: 768px) {
+      .js .journey-progress { display: block; }
+      .js .journey-beat { transition: filter 620ms var(--ease-hover),border-color 620ms var(--ease-hover),transform 720ms var(--ease-reveal); }
+      .js .journey-beat.is-active { border-color: var(--border-strong); transform: scale(1); filter: none; }
+      .js .journey-beat:not(.is-active) { filter: saturate(.55) brightness(.72); transform: scale(.982); }
+      .js .journey-beat.is-active .journey-number { color: var(--red-light); }
+    }
+    @media (prefers-reduced-motion: reduce) { .journey-progress { display: none !important; } .js .journey-beat { filter: none !important; transform: none !important; } }
 
     /* Fixed, transparent F-16 overlay; it never captures pointer or scroll input. */
     /* --jet-k scales the attached VFX to the camera distance: the model is framed on the
@@ -251,8 +264,14 @@
     .jet-speedline { position: absolute; right: -25vw; height: 1.5px; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), rgba(255,100,70,.35), transparent); animation: jet-streak var(--dur, 420ms) linear var(--delay, 0ms) infinite; }
     .jet-shockwave { position: fixed; z-index: 91; left: 50%; top: 50%; width: 12vmin; height: 12vmin; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 0 40px 10px rgba(255,60,30,.45), inset 0 0 30px rgba(255,255,255,.35); transform: translate(-50%,-50%) scale(.1); opacity: 0; pointer-events: none; animation: jet-shockwave 560ms cubic-bezier(.12,.72,.22,1) var(--jet-hit, 546ms) both; }
     .jet-vignette { position: fixed; z-index: 89; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(255,36,24,.28) 100%); opacity: 0; animation: jet-vignette-pulse var(--jet-dur, 1050ms) ease-out both; }
-    .jet-wipe { position: fixed; z-index: 95; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,45,45,.22), #07080a 72%); opacity: 0; transition: opacity 320ms ease; }
-    .jet-wipe.is-active { opacity: 1; }
+    /* Curved transition: an ellipse opens out of the middle of the frame, with a red rim
+       riding just ahead of the dark field so the edge reads as light, not as a fade. */
+    .jet-wipe { position: fixed; z-index: 95; inset: 0; overflow: hidden; pointer-events: none; --wipe-dur: 540ms; }
+    .jet-wipe-rim,.jet-wipe-field { position: absolute; inset: -6%; clip-path: ellipse(0% 0% at 50% 50%); }
+    .jet-wipe-rim { background: radial-gradient(ellipse at 50% 50%,rgba(255,45,45,.5),rgba(255,45,45,.22) 58%,rgba(255,45,45,0) 76%); transition: clip-path var(--wipe-dur) cubic-bezier(.62,0,.28,1); }
+    .jet-wipe-field { background: #07080a; transition: clip-path calc(var(--wipe-dur) + 60ms) cubic-bezier(.62,0,.28,1); }
+    .jet-wipe.is-active .jet-wipe-rim { clip-path: ellipse(138% 138% at 50% 50%); }
+    .jet-wipe.is-active .jet-wipe-field { clip-path: ellipse(130% 130% at 50% 50%); }
 
     @media (prefers-reduced-motion: no-preference) {
       .jet-flyby { animation: jet-flight var(--jet-dur, 1050ms) linear both; }
@@ -356,6 +375,13 @@
     .photo-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(160deg, var(--bg-glass), var(--bg-elevated)); cursor: pointer; transition: transform 240ms var(--ease-hover), border-color 240ms var(--ease-hover), box-shadow 240ms var(--ease-hover); text-align: left; padding: 0; color: inherit; }
     .photo-card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 18px 46px rgba(0,0,0,.45), 0 0 0 1px rgba(255,45,45,.18); }
     .photo-card[hidden] { display: none; }
+    /* Filtering is staged rather than switched: outgoing frames fold away first, then the
+       incoming set arrives in reading order. */
+    .photo-card.is-leaving { animation: photo-out 240ms var(--ease-hover) both; animation-delay: calc(var(--fi,0) * 12ms); pointer-events: none; }
+    .photo-card.is-entering { animation: photo-in 520ms var(--ease-reveal) both; animation-delay: calc(var(--fi,0) * 45ms); }
+    @keyframes photo-out { to { opacity: 0; transform: scale(.965); } }
+    @keyframes photo-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .photo-card.is-leaving,.photo-card.is-entering { animation: none !important; } }
     .photo-frame { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.09), rgba(10,12,15,.95) 72%); display: grid; place-items: center; }
     .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 420ms var(--ease-hover); }
     .photo-card:hover .photo-frame img { transform: scale(1.04); }
@@ -650,6 +676,7 @@
             <p class="eyebrow reveal">The process</p>
             <h2 class="section-heading reveal reveal-heading" id="journey-title">From first thought <span class="accent">to takeoff.</span></h2>
           </div>
+          <div class="journey-progress" id="journey-progress" aria-hidden="true"><span></span></div>
           <div class="journey-track" id="journey-track">
             <article class="journey-beat reveal"><span class="journey-number">01</span><h3>Discover</h3><p>Find the signal. Ask better questions and uncover what matters.</p></article>
             <article class="journey-beat reveal"><span class="journey-number">02</span><h3>Design</h3><p>Shape the idea into a clear, thoughtful experience.</p></article>
