@@ -502,9 +502,40 @@
       /* The lightbox fades and settles instead of snapping on, and hands focus to its
          close button so a keyboard visitor lands inside the dialog. */
       let lightboxTrigger = null;
+
+      /* Frames come in two shapes: the archive is almost all 1600x900 landscape, with a
+         single 900x1600 portrait. A fixed 16:10 box strands that portrait as a sliver
+         between two bands of empty scrim, so the box takes the photo's own ratio and
+         shrinks to whatever the viewport can give it. */
+      const lightboxInner = lightbox ? lightbox.querySelector(".lightbox-inner") : null;
+      const lightboxBar = lightbox ? lightbox.querySelector(".lightbox-bar") : null;
+      let lightboxRatio = 0;
+
+      const fitLightboxFrame = function () {
+        if (!lightboxInner || !lightboxMedia) return;
+        if (!lightboxRatio) {
+          lightboxInner.style.width = "";
+          lightboxMedia.style.aspectRatio = "";
+          return;
+        }
+        const gutter = 48;                       /* the dialog's own 24px padding, both sides */
+        const barHeight = lightboxBar ? lightboxBar.offsetHeight : 84;
+        const maxW = Math.min(920, window.innerWidth - gutter);
+        const maxH = Math.max(220, window.innerHeight - gutter - barHeight);
+        let boxW = maxW;
+        let boxH = maxW / lightboxRatio;
+        if (boxH > maxH) {
+          boxH = maxH;
+          boxW = Math.max(160, maxH * lightboxRatio);
+        }
+        lightboxInner.style.width = Math.round(boxW) + "px";
+        lightboxMedia.style.aspectRatio = Math.round(boxW) + " / " + Math.round(boxH);
+      };
+
       const openLightbox = function () {
         if (!lightbox) return;
         lightbox.hidden = false;
+        fitLightboxFrame();
         void lightbox.offsetWidth;
         lightbox.classList.add("is-open");
         if (lightboxClose) lightboxClose.focus({ preventScroll: true });
@@ -513,13 +544,20 @@
         if (!lightbox || lightbox.hidden) return;
         lightbox.classList.remove("is-open");
         const settle = function () {
-          if (!lightbox.classList.contains("is-open")) lightbox.hidden = true;
+          if (!lightbox.classList.contains("is-open")) {
+            lightbox.hidden = true;
+            lightboxRatio = 0;
+            fitLightboxFrame();
+          }
         };
         if (reducedMotion.matches) settle();
         else window.setTimeout(settle, 300);
         if (lightboxTrigger && document.contains(lightboxTrigger)) lightboxTrigger.focus({ preventScroll: true });
         lightboxTrigger = null;
       };
+      window.addEventListener("resize", function () {
+        if (lightbox && !lightbox.hidden) fitLightboxFrame();
+      }, { passive: true });
 
       /* Shimmer while a frame is still arriving, and only for the cards near the viewport:
          twenty-two simultaneous animations would cost more than the empty boxes do. */
@@ -551,10 +589,33 @@
           if (!lightbox || !lightboxMedia) return;
           const img = card.querySelector(".photo-frame img");
           lightboxMedia.replaceChildren();
+          lightboxRatio = 0;
           if (img) {
             const clone = document.createElement("img");
             clone.src = img.src;
             clone.alt = img.alt || card.dataset.title || "";
+            const attrs = [Number(img.getAttribute("width")), Number(img.getAttribute("height"))];
+            if (attrs[0] > 0 && attrs[1] > 0) {
+              clone.setAttribute("width", String(attrs[0]));
+              clone.setAttribute("height", String(attrs[1]));
+              lightboxRatio = attrs[0] / attrs[1];
+            }
+            /* The frame fills the box the fit above just measured, so no scrim bands sit
+               between the photo and its own edges. */
+            clone.style.width = "100%";
+            clone.style.height = "100%";
+            clone.style.maxWidth = "none";
+            clone.style.maxHeight = "none";
+            clone.style.objectFit = "contain";
+            /* A frame whose card lost its dimensions still knows its own shape once decoded. */
+            clone.addEventListener("load", function () {
+              if (!clone.naturalWidth || !clone.naturalHeight || lightbox.hidden) return;
+              const ratio = clone.naturalWidth / clone.naturalHeight;
+              if (!lightboxRatio || Math.abs(ratio - lightboxRatio) > 0.001) {
+                lightboxRatio = ratio;
+                fitLightboxFrame();
+              }
+            });
             lightboxMedia.appendChild(clone);
           } else {
             const ph = card.querySelector(".photo-placeholder");
