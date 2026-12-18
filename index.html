@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <script id="model-viewer-script" type="module" src="assets/vendor/model-viewer-3.5.0.min.js"></script>
   <style>
+    @property --headline-fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
     :root {
       color-scheme: dark;
       --bg: #000000;
@@ -363,14 +364,21 @@
 
     /* Reveal motion stays opt-in so content is visible if JavaScript is off. */
     @media (prefers-reduced-motion: no-preference) {
-      .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-reveal),transform 700ms var(--ease-reveal); }
+      .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-reveal),transform 700ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms); }
       .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+      /* Headings come up through a moving mask instead of a plain fade: the type reads as
+         if it is being set from the baseline, which suits the editorial voice. A mask is
+         used rather than clip-path because a clipped element has no intersection area,
+         which would keep it permanently invisible to the reveal observer. */
+      .js .reveal-heading { --headline-fill: 0%; -webkit-mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); transform: translateY(.06em); transition: opacity 380ms var(--ease-reveal),transform 980ms var(--ease-reveal),--headline-fill 980ms var(--ease-reveal); }
+      .js .reveal-heading.is-visible { --headline-fill: 124%; transform: translateY(0); }
       .email-link:hover::after { transform: scaleX(1); }
     }
     @media (prefers-reduced-motion: reduce) {
       :root { scroll-behavior: auto; }
       *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .js .reveal { opacity: 1; transform: none; }
+      .js .reveal-heading { clip-path: none; -webkit-mask-image: none; mask-image: none; }
       .orb,.scroll-line,.project-card,.journey-track { translate: none !important; }
       .button-primary:hover,.arrow,.project-arrow,.project-card:hover,.mobile-menu[open] .menu-icon span,.email-link::after { transform: none !important; }
       .js .journey-scroll { height: auto !important; padding: 0 0 150px; }
@@ -495,11 +503,11 @@
         <span class="orb orb-three" data-depth="1"></span>
         <div class="hero-grid" data-depth="0.2"></div>
       </div>
-      <div class="container hero-content reveal">
-        <p class="eyebrow">Portfolio - 2027</p>
-        <h1 class="hero-title" id="hero-title">Design that <span>speaks in red.</span></h1>
-        <p class="hero-subhead">Aviation, design, and digital craft - shaped with clarity and made to move.</p>
-        <div class="hero-actions">
+      <div class="container hero-content">
+        <p class="eyebrow reveal">Portfolio - 2027</p>
+        <h1 class="hero-title reveal reveal-heading" id="hero-title">Design that <span>speaks in red.</span></h1>
+        <p class="hero-subhead reveal">Aviation, design, and digital craft - shaped with clarity and made to move.</p>
+        <div class="hero-actions reveal">
           <a class="button button-primary" href="#dWork">View work <span class="arrow" aria-hidden="true">→</span></a>
           <a class="button button-ghost" href="#dAbout">About me</a>
         </div>
@@ -513,7 +521,7 @@
       <div class="container about-grid">
         <div class="about-copy">
           <p class="eyebrow reveal">A little about me</p>
-          <h2 class="section-heading about-title reveal" id="about-title">Curious by nature. <span class="accent">Precise by design.</span></h2>
+          <h2 class="section-heading about-title reveal reveal-heading" id="about-title">Curious by nature. <span class="accent">Precise by design.</span></h2>
           <p class="reveal"><strong>I’m EK.</strong> I’m drawn to the details that make an experience feel effortless - a clear idea, a considered interface, a moment of motion.</p>
           <p class="reveal">This portfolio brings together experiments in aviation, visual design, and web craft. It’s a place to keep learning, making, and sharing what comes next.</p>
         </div>
@@ -534,7 +542,7 @@
         <div class="work-head">
           <div>
             <p class="eyebrow reveal">Selected experiments</p>
-            <h2 class="section-heading reveal" id="work-title">Made with <span class="accent">intent.</span></h2>
+            <h2 class="section-heading reveal reveal-heading" id="work-title">Made with <span class="accent">intent.</span></h2>
           </div>
           <p class="section-intro reveal">A few directions across visual identity, interaction, and the world of flight.</p>
         </div>
@@ -566,7 +574,7 @@
       <span id="dScramble" class="hash-alias" aria-hidden="true"></span>
       <div class="container">
         <p class="eyebrow reveal">Classified</p>
-        <h2 class="section-heading reveal" id="jets-title">Project: <span class="accent">Afterburner.</span></h2>
+        <h2 class="section-heading reveal reveal-heading" id="jets-title">Project: <span class="accent">Afterburner.</span></h2>
         <p class="section-intro reveal">A small interactive easter egg. Hit the switch. See what happens.</p>
         <div class="jet-card reveal">
           <div class="jet-card-mark" aria-hidden="true">06 <span>·</span> F-16</div>
@@ -594,7 +602,7 @@
         <div class="container journey-inner">
           <div class="journey-head">
             <p class="eyebrow reveal">The process</p>
-            <h2 class="section-heading reveal" id="journey-title">From first thought <span class="accent">to takeoff.</span></h2>
+            <h2 class="section-heading reveal reveal-heading" id="journey-title">From first thought <span class="accent">to takeoff.</span></h2>
           </div>
           <div class="journey-track" id="journey-track">
             <article class="journey-beat reveal"><span class="journey-number">01</span><h3>Discover</h3><p>Find the signal. Ask better questions and uncover what matters.</p></article>
@@ -610,7 +618,7 @@
     <section class="contact-section" id="dContact" aria-labelledby="contact-title">
       <div class="container contact-wrap">
         <p class="eyebrow reveal">Have an idea?</p>
-        <h2 class="section-heading reveal" id="contact-title">Let’s build <span class="serif-accent">something.</span></h2>
+        <h2 class="section-heading reveal reveal-heading" id="contact-title">Let’s build <span class="serif-accent">something.</span></h2>
         <a class="email-link reveal" href="mailto:hello@example.com">hello@example.com</a>
         <ul class="socials reveal" aria-label="Social links">
           <li><a class="social-pill" href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
@@ -629,16 +637,16 @@
       <div class="container">
         <div class="archive-topbar">
           <button class="archive-back" id="archive-back" type="button">← Back to site</button>
-          <p class="archive-meta"><span>25</span> frames · <span>3</span> categories</p>
+          <p class="archive-meta"><span data-count="frames">22</span> frames · <span data-count="categories">3</span> categories</p>
         </div>
         <p class="eyebrow">Archive · service record</p>
         <h2 class="section-heading" id="archive-title">Military <span class="accent">archive.</span></h2>
         <p class="section-intro">The full frame set - airframes on the line, flight displays, and the ground crews and hardware around them. Tap any frame to open it.</p>
         <div class="archive-filters" role="tablist" aria-label="Filter archive photos">
-          <button class="archive-filter is-active" type="button" data-filter="all" role="tab" aria-selected="true">All <span>22</span></button>
-          <button class="archive-filter" type="button" data-filter="airframes" role="tab" aria-selected="false">Airframes <span>11</span></button>
-          <button class="archive-filter" type="button" data-filter="airshow" role="tab" aria-selected="false">Airshow <span>9</span></button>
-          <button class="archive-filter" type="button" data-filter="ground" role="tab" aria-selected="false">Ground <span>2</span></button>
+          <button class="archive-filter is-active" type="button" data-filter="all" role="tab" aria-selected="true">All <span data-count="all">22</span></button>
+          <button class="archive-filter" type="button" data-filter="airframes" role="tab" aria-selected="false">Airframes <span data-count="airframes">11</span></button>
+          <button class="archive-filter" type="button" data-filter="airshow" role="tab" aria-selected="false">Airshow <span data-count="airshow">9</span></button>
+          <button class="archive-filter" type="button" data-filter="ground" role="tab" aria-selected="false">Ground <span data-count="ground">2</span></button>
         </div>
         <div class="archive-grid">
         <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 07" data-meta="Airframes · 1600 × 900">

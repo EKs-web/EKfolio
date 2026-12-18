@@ -283,6 +283,23 @@
         link.addEventListener("click", function () { closeMilitaryArchive(false); });
       });
 
+      /* Counts come from the grid itself so the header can never drift from the cards. */
+      const setArchiveCounts = function () {
+        const totals = { all: photoCards.length };
+        photoCards.forEach(function (card) {
+          const key = card.dataset.category || "other";
+          totals[key] = (totals[key] || 0) + 1;
+        });
+        const categories = Object.keys(totals).filter(function (key) { return key !== "all"; }).length;
+        document.querySelectorAll("[data-count]").forEach(function (node) {
+          const key = node.getAttribute("data-count");
+          if (key === "frames") node.textContent = String(totals.all);
+          else if (key === "categories") node.textContent = String(categories);
+          else if (key in totals) node.textContent = String(totals[key]);
+        });
+      };
+      setArchiveCounts();
+
       archiveFilters.forEach(function (btn) {
         btn.addEventListener("click", function () {
           const filter = btn.dataset.filter || "all";
@@ -575,7 +592,20 @@
         model.addEventListener("error", function () { if (flyby.isConnected && !flyby.querySelector(".jet-fallback")) { model.remove(); flyby.appendChild(buildJetFallback()); } }, { once: true });
       });
 
+      /* Stagger: every .reveal gets its index inside its group, so lists enter in sequence
+         and single elements still arrive on their own. */
       const revealNodes = Array.from(document.querySelectorAll(".reveal"));
+      const revealGroups = new Map();
+      revealNodes.forEach(function (node) {
+        const parent = node.parentElement;
+        if (!parent) return;
+        const list = revealGroups.get(parent) || [];
+        list.push(node);
+        revealGroups.set(parent, list);
+      });
+      revealGroups.forEach(function (list) {
+        list.forEach(function (node, index) { node.style.setProperty("--ri", String(Math.min(index, 6))); });
+      });
       if ("IntersectionObserver" in window && !reducedMotion.matches) {
         const revealObserver = new IntersectionObserver(function (entries, observer) {
           entries.forEach(function (entry) {
