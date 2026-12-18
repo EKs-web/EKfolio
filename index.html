@@ -139,16 +139,16 @@
     .hero-content { position: relative; max-width: 1000px; margin: 0 auto; text-align: center; }
     .hero-content .eyebrow { margin-top: 26px; }
     .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
-    .hero-title span { display: inline; padding: .08em 0 .12em; color: transparent; background: linear-gradient(100deg,var(--red) 10%,var(--red-light) 56%,var(--red-deep) 100%); -webkit-background-clip: text; background-clip: text; }
+    .hero-title span { display: inline-block; padding: .08em .1em .12em; margin-inline: -.1em; color: transparent; background: linear-gradient(100deg,var(--red) 10%,var(--red-light) 56%,var(--red-deep) 100%); -webkit-background-clip: text; background-clip: text; }
     .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
     /* Hero frames: three archive plates cross-fading behind the type under a heavy scrim.
        They are decoration only, so the whole layer is hidden from assistive tech. */
-    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: .46; pointer-events: none; -webkit-mask-image: radial-gradient(72% 66% at 50% 46%,#000 8%,rgba(0,0,0,.62) 48%,rgba(0,0,0,0) 88%); mask-image: radial-gradient(72% 66% at 50% 46%,#000 8%,rgba(0,0,0,.62) 48%,rgba(0,0,0,0) 88%); }
-    .hero-frames::after { position: absolute; inset: 0; background: rgba(6,7,9,.8); content: ""; }
+    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: .88; pointer-events: none; -webkit-mask-image: radial-gradient(92% 84% at 50% 46%,rgba(0,0,0,.42) 4%,rgba(0,0,0,.52) 28%,#000 54%,rgba(0,0,0,.72) 78%,rgba(0,0,0,0) 99%); mask-image: radial-gradient(92% 84% at 50% 46%,rgba(0,0,0,.42) 4%,rgba(0,0,0,.52) 28%,#000 54%,rgba(0,0,0,.72) 78%,rgba(0,0,0,0) 99%); }
+    .hero-frames::after { position: absolute; inset: 0; background: rgba(6,7,9,.5); content: ""; }
     .hero-frame { position: absolute; inset: 0; margin: 0; opacity: 0; }
-    .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.12) brightness(.52); }
+    .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.06) brightness(.66); }
     @media (prefers-reduced-motion: no-preference) {
       /* One plate on screen at a time, eight seconds apart, with a slow drift so the
          frame never looks like a static photograph. */
@@ -530,7 +530,7 @@
       .footer { margin-top: 76px; align-items: flex-start; flex-direction: column; gap: 10px; }
       .orb { filter: blur(78px); opacity: .08; }
       .hero-grid { background-size: 68px 68px; }
-      .hero-frames { width: 100%; opacity: .4; -webkit-mask-image: linear-gradient(to bottom,#000 0%,rgba(0,0,0,.45) 46%,rgba(0,0,0,0) 84%); mask-image: linear-gradient(to bottom,#000 0%,rgba(0,0,0,.45) 46%,rgba(0,0,0,0) 84%); }
+      .hero-frames { width: 100%; opacity: .82; -webkit-mask-image: linear-gradient(to bottom,rgba(0,0,0,.86) 0%,#000 20%,rgba(0,0,0,.6) 44%,rgba(0,0,0,.72) 62%,#000 82%,rgba(0,0,0,.3) 95%,rgba(0,0,0,0) 100%); mask-image: linear-gradient(to bottom,rgba(0,0,0,.86) 0%,#000 20%,rgba(0,0,0,.6) 44%,rgba(0,0,0,.72) 62%,#000 82%,rgba(0,0,0,.3) 95%,rgba(0,0,0,0) 100%); }
       .mobile-panel a { opacity: 1; }
     }
     @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
