@@ -375,7 +375,25 @@
     .archive-filter { min-height: 36px; padding: 0 15px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim); background: transparent; font: 600 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color 180ms, border-color 180ms, background 180ms; }
     .archive-filter:hover { color: var(--text); border-color: var(--border-strong); }
     .archive-filter.is-active { color: var(--text); border-color: var(--red); background: var(--red-deep); }
-    .archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    /* The archive reads as one long line of frames: a single snapping row the visitor travels
+       sideways. The scroll container is the gallery itself, so the page never scrolls across. */
+    .archive-gallery { position: relative; }
+    .archive-grid { display: flex; align-items: stretch; gap: 18px; padding: 10px 2px 34px; margin: 0 -2px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(255,45,45,.55) rgba(255,255,255,.07); }
+    .archive-grid:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 18px; }
+    .archive-grid::-webkit-scrollbar { height: 6px; }
+    .archive-grid::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 999px; }
+    .archive-grid::-webkit-scrollbar-thumb { background: rgba(255,45,45,.5); border-radius: 999px; }
+    /* Snapping steps aside while a wheel or drag gesture is in flight, so the row follows
+       the hand instead of jumping back to the nearest card on every tick. */
+    .archive-grid.is-free { scroll-snap-type: none; }
+    .archive-grid.is-dragging, .archive-grid.is-dragging .photo-card { cursor: grabbing; }
+    body.is-gallery-dragging { user-select: none; -webkit-user-select: none; }
+    .archive-gallery .photo-card { flex: 0 0 clamp(232px, 30vw, 380px); scroll-snap-align: start; }
+    .gallery-rail { position: relative; height: 2px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .gallery-rail span { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(255,45,45,.22), var(--red)); transform: scaleX(var(--progress,0)); transform-origin: left center; transition: transform 140ms linear; }
+    .gallery-hint { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--text-dim); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+    .gallery-hint span { color: var(--red); letter-spacing: .1em; }
+    @media (prefers-reduced-motion: reduce) { .gallery-rail span { transition: none; } }
     .photo-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(160deg, var(--bg-glass), var(--bg-elevated)); cursor: pointer; transition: transform 240ms var(--ease-hover), border-color 240ms var(--ease-hover), box-shadow 240ms var(--ease-hover); text-align: left; padding: 0; color: inherit; }
     .photo-card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 18px 46px rgba(0,0,0,.45), 0 0 0 1px rgba(255,45,45,.18); }
     .photo-card[hidden] { display: none; }
@@ -416,8 +434,8 @@
     .lightbox-bar p { margin: 3px 0 0; color: var(--text-dim); font-size: 12px; }
     .lightbox-close { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-strong); background: rgba(255,255,255,.05); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
     .lightbox-close:hover { border-color: var(--red); background: var(--red-deep); }
-    @media (max-width: 960px) { .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .archive-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .archive-gallery .photo-card { flex-basis: clamp(240px, 44vw, 330px); } }
+    @media (max-width: 640px) { .archive-gallery .photo-card { flex-basis: min(78vw, 320px); } .gallery-hint { font-size: 10px; letter-spacing: .12em; } }
 
     /* Contact and footer */
     .contact-section { padding: 160px 0 48px; }
@@ -735,7 +753,8 @@
           <button class="archive-filter" type="button" data-filter="airshow" role="tab" aria-selected="false">Airshow <span data-count="airshow">9</span></button>
           <button class="archive-filter" type="button" data-filter="ground" role="tab" aria-selected="false">Ground <span data-count="ground">2</span></button>
         </div>
-        <div class="archive-grid">
+        <div class="archive-gallery">
+          <div class="archive-grid" id="archive-grid" role="region" aria-label="Military archive photos" aria-describedby="gallery-hint" tabindex="0">
         <article class="photo-card" role="button" tabindex="0" data-category="airframes" data-title="Frame 07" data-meta="Airframes · 1600 × 900">
           <div class="photo-frame">
             <img src="assets/photos/photo-07.jpg" alt="Military archive frame 07" loading="lazy" decoding="async" width="1600" height="900">
@@ -890,6 +909,9 @@
           </div>
           <div class="photo-caption"><h3>Frame 41</h3><p>Airshow · 1600 × 900</p></div>
         </article>
+          </div>
+          <div class="gallery-rail" aria-hidden="true"><span></span></div>
+          <p class="gallery-hint" id="gallery-hint">Drag, swipe or use <span>← →</span> to travel the line</p>
         </div>
       </div>
 
@@ -908,6 +930,8 @@
     </section>
 
   <script src="assets/js/app.js"></script>
+
+  <script src="assets/js/archive-gallery.js"></script>
 
   <script src="assets/js/archive-keys.js"></script>
 </body>
