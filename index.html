@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <title>EKfolio - Portfolio 2027</title>
   <script>try{if(localStorage.getItem("ek-military")==="1")document.documentElement.classList.add("military-mode")}catch(e){}</script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='27' fill='%23ff2d2d'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23ff2d2d'%3E%3Crect x='7' y='14' width='9' height='36'/%3E%3Crect x='7' y='14' width='24' height='9'/%3E%3Crect x='7' y='27.5' width='21' height='9'/%3E%3Crect x='7' y='41' width='24' height='9'/%3E%3Crect x='35.5' y='14' width='9' height='36'/%3E%3C/g%3E%3Cpath d='M40 36L54 18M40 28L54 46' fill='none' stroke='%23ff2d2d' stroke-width='9'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <script id="model-viewer-script" type="module" src="assets/vendor/model-viewer-3.5.0.min.js"></script>
   <style>
@@ -183,6 +183,7 @@
     .fact dd { margin: 0; color: var(--text); font-size: 13px; text-align: right; }
 
     /* Work */
+    #dWork { padding-top: 56px; }
     .work-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
     .work-head .section-heading { margin-bottom: -.3em; }
     .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
@@ -526,6 +527,7 @@
       .hero-actions { margin-top: 25px; }
       .scroll-cue { bottom: 24px; }
       .section { padding: 92px 0; }
+      #dWork { padding-top: 40px; }
       .section-heading { font-size: clamp(40px,11vw,58px); }
       .section-intro,.about-copy p:not(.eyebrow) { font-size: 15px; }
       .about-grid { gap: 28px; }
