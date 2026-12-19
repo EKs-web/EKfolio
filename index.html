@@ -563,6 +563,26 @@
       .js .journey-beat { width: min(64vw,680px); min-height: min(48vh,420px); }
       .js .journey-note { margin-top: 18px; }
     }
+    /* Photo showcase space (Commercial Airliners / Cars / Animals) */
+    body.showcase-open #main { display: none; }
+    .showcase-archive { display: none; min-height: 100svh; padding: calc(var(--nav-height) + 42px) 0 110px; position: relative; z-index: 5; }
+    body.showcase-open .showcase-archive { display: block; animation: archive-enter 480ms cubic-bezier(.16,1,.3,1) both; }
+    .showcase-tabs { margin-bottom: 26px; }
+    .showcase-tab { display: inline-flex; align-items: center; gap: 8px; }
+    .showcase-tab .tab-count, .archive-filter span[data-count] { font-size: 10px; letter-spacing: .08em; color: var(--red); opacity: .9; }
+    .showcase-tab:not(.is-active) .tab-count { color: var(--text-dim); opacity: .75; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-items: start; margin: 0; padding: 0; }
+    .showcase-grid > * { min-width: 0; }
+    .showcase-grid .photo-card { width: 100%; }
+    .showcase-empty { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 220px; margin: 0; padding: 40px 24px; border: 1px dashed var(--border-strong); border-radius: 16px; background: rgba(255,255,255,.02); color: var(--text-dim); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+    .contact-note { margin: 0 0 20px; color: var(--text-dim); font-size: 12px; line-height: 1.6; letter-spacing: .06em; }
+    .contact-note a { color: var(--text); border-bottom: 1px solid var(--red); padding-bottom: 2px; transition: color 200ms var(--ease-hover); }
+    .contact-note a:hover { color: var(--red); }
+    @media (max-width: 640px) {
+      .showcase-grid { grid-template-columns: 1fr; gap: 14px; }
+      .showcase-tabs { margin-bottom: 20px; }
+      .showcase-empty { min-height: 180px; }
+    }
   </style>
 </head>
 <body>
@@ -697,6 +717,7 @@
               </span>
             </button>
             <button class="archive-shortcut" id="open-archive-btn" type="button">Military archive →</button>
+            <button class="archive-shortcut" id="open-showcase-btn" type="button">Photo archive →</button>
           </div>
           <div class="jet-controls">
             <p class="jet-sound-note" id="jet-sound-note">Sound on - best with headphones.</p>
@@ -732,6 +753,7 @@
     <section class="contact-section" id="dContact" aria-labelledby="contact-title">
       <div class="container contact-wrap">
         <p class="eyebrow reveal">Have an idea?</p>
+        <p class="contact-note reveal">Notoriously slow at getting to my emails in a hurry? <a href="https://www.tiktok.com/@ek.aviation6" target="_blank" rel="noopener noreferrer">DM me on TikTok ↗</a></p>
         <h2 class="section-heading reveal reveal-heading" id="contact-title">Let’s build <span class="serif-accent">something.</span></h2>
         <a class="email-link reveal" href="mailto:EKfolio1@gmail.com">EKfolio1@gmail.com</a>
         <ul class="socials reveal" aria-label="Social links">
@@ -936,10 +958,42 @@
       </div>
     </section>
 
+    <section class="showcase-archive" id="dShowcase" aria-hidden="true" aria-labelledby="showcase-title">
+      <div class="container">
+        <div class="archive-topbar">
+          <button class="archive-back" id="showcase-back" type="button">← Back to site</button>
+          <p class="archive-meta"><span id="showcase-total">0</span> frames · <span id="showcase-space-count">3</span> spaces</p>
+        </div>
+        <p class="eyebrow">Archive · beyond the military</p>
+        <h2 class="section-heading" id="showcase-title">Photo <span class="accent">archive.</span></h2>
+        <p class="section-intro">Airliners, cars and animals — the frames that never made it into the service record.</p>
+        <div class="archive-filters showcase-tabs" id="showcase-tabs" role="tablist" aria-label="Photo archive spaces"></div>
+        <div class="showcase-grid" id="showcase-grid" role="tabpanel" aria-label="Showcase photos"></div>
+        <p class="gallery-hint" id="showcase-hint"><span aria-hidden="true">✳</span> Select a frame to view it full size</p>
+      </div>
+
+      <div class="archive-lightbox" id="showcase-lightbox" hidden role="dialog" aria-modal="true" aria-label="Showcase photo viewer">
+        <div class="lightbox-inner">
+          <div class="lightbox-media" id="showcase-lightbox-media"></div>
+          <div class="lightbox-bar">
+            <div>
+              <h3 id="showcase-lightbox-title">Frame</h3>
+              <p id="showcase-lightbox-meta"></p>
+            </div>
+            <button class="lightbox-close" id="showcase-lightbox-close" type="button" aria-label="Close photo">×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   <script src="assets/js/app.js"></script>
 
   <script src="assets/js/archive-gallery.js"></script>
 
   <script src="assets/js/archive-keys.js"></script>
+
+  <script src="assets/js/showcase-manifest.js"></script>
+
+  <script src="assets/js/showcase.js"></script>
 </body>
 </html>
