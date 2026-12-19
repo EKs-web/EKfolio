@@ -89,7 +89,7 @@
     .skip-link:focus { transform: translateY(0); }
     .eyebrow { margin: 0; color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: .16em; line-height: 1.5; text-transform: uppercase; }
     .section { position: relative; scroll-margin-top: calc(var(--nav-height) + 14px); padding: 150px 0; perspective: 1200px; }
-    .section-heading { max-width: 760px; margin: 14px 0 20px; font-size: clamp(42px,7vw,76px); line-height: .98; letter-spacing: -.055em; font-weight: 750; }
+    .section-heading { max-width: 760px; margin: 14px 0 calc(20px - .3em); padding-bottom: .3em; font-size: clamp(42px,7vw,76px); line-height: .98; letter-spacing: -.055em; font-weight: 750; }
     .section-intro { max-width: 62ch; margin: 0; color: var(--text-dim); font-size: 17px; line-height: 1.7; }
     .accent { color: var(--red); }
     .serif-accent { color: var(--red); font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -.03em; }
@@ -130,25 +130,24 @@
 
     /* Hero */
     #top { position: relative; display: grid; min-height: 100svh; align-items: center; overflow: hidden; isolation: isolate; padding: calc(var(--nav-height) + 60px) 0 86px; }
-    .hero-glows { position: absolute; z-index: -1; inset: -12%; overflow: hidden; pointer-events: none; perspective: 1200px; }
-    .orb { position: absolute; width: min(58vw,760px); aspect-ratio: 1; border-radius: 50%; filter: blur(100px); opacity: .13; background: radial-gradient(circle, var(--red) 0%, var(--red-deep) 36%, transparent 72%); }
-    .orb-one { top: -20%; right: -8%; }
-    .orb-two { bottom: -48%; left: 4%; width: min(48vw,620px); opacity: .1; }
-    .orb-three { top: 28%; left: 48%; width: min(32vw,430px); opacity: .06; }
-    .hero-grid { position: absolute; z-index: -1; inset: 0; opacity: .16; background-image: linear-gradient(to right,var(--border) 1px,transparent 1px),linear-gradient(to bottom,var(--border) 1px,transparent 1px); background-size: 92px 92px; mask-image: linear-gradient(to bottom,transparent,black 28%,transparent 92%); pointer-events: none; }
-    .hero-content { position: relative; max-width: 1000px; margin: 0 auto; text-align: center; }
+    .hero-content { position: relative; max-width: min(1240px,94vw); margin: 0 auto; text-align: center; }
     .hero-content .eyebrow { margin-top: 26px; }
-    .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
-    .hero-title span { display: inline-block; padding: .08em .1em .12em; margin-inline: -.1em; color: transparent; background: linear-gradient(100deg,var(--red) 10%,var(--red-light) 56%,var(--red-deep) 100%); -webkit-background-clip: text; background-clip: text; }
+    .hero-title { max-width: none; margin: 0 auto; font-size: clamp(64px,23.4vw,336px); line-height: .84; letter-spacing: -.055em; font-weight: 800; }
+    .hero-title span { display: inline-block; padding: .06em .08em .1em; margin-inline: -.08em; color: var(--red); }
     .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
     /* Hero frames: three archive plates cross-fading behind the type under a heavy scrim.
        They are decoration only, so the whole layer is hidden from assistive tech. */
-    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: .88; pointer-events: none; -webkit-mask-image: radial-gradient(92% 84% at 50% 46%,rgba(0,0,0,.42) 4%,rgba(0,0,0,.52) 28%,#000 54%,rgba(0,0,0,.72) 78%,rgba(0,0,0,0) 99%); mask-image: radial-gradient(92% 84% at 50% 46%,rgba(0,0,0,.42) 4%,rgba(0,0,0,.52) 28%,#000 54%,rgba(0,0,0,.72) 78%,rgba(0,0,0,0) 99%); }
-    .hero-frames::after { position: absolute; inset: 0; background: rgba(6,7,9,.5); content: ""; }
+    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: 1; pointer-events: none; -webkit-mask-image: radial-gradient(120% 100% at 50% 46%,#000 0%,#000 62%,rgba(0,0,0,.7) 84%,rgba(0,0,0,0) 100%); mask-image: radial-gradient(120% 100% at 50% 46%,#000 0%,#000 62%,rgba(0,0,0,.7) 84%,rgba(0,0,0,0) 100%); }
+    .hero-frames::after { position: absolute; inset: 0; background: radial-gradient(70% 46% at 50% 50%,rgba(0,0,0,.82) 0%,rgba(0,0,0,.8) 46%,rgba(0,0,0,.66) 72%,rgba(6,7,9,.3) 90%,rgba(6,7,9,.05) 100%); content: ""; }
     .hero-frame { position: absolute; inset: 0; margin: 0; opacity: 0; }
-    .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.06) brightness(.66); }
+    /* The plates feather into the page at the bottom instead of ending on a cut line:
+       a progressive blur (strongest at the very bottom edge, gone at the top of the
+       band) under a fade to the page colour. Above the band the mask and scrim are
+       untouched, so the wordmark's contrast is exactly what it was. */
+    .hero-veil { position: absolute; right: 0; bottom: 0; left: 0; height: 24%; pointer-events: none; background: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.26) 42%,rgba(0,0,0,.68) 74%,var(--bg) 100%); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); -webkit-mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); }
+    .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.32) contrast(1.05) brightness(1); }
     @media (prefers-reduced-motion: no-preference) {
       /* One plate on screen at a time, eight seconds apart, with a slow drift so the
          frame never looks like a static photograph. */
@@ -165,12 +164,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .hero-frame:first-child { opacity: 1; } }
     @media (prefers-reduced-motion: no-preference) {
-      .orb-one { animation: drift-one 28s ease-in-out infinite alternate; }
-      .orb-two { animation: drift-two 24s ease-in-out infinite alternate; }
-      .orb-three { animation: drift-one 32s ease-in-out infinite alternate-reverse; }
       .scroll-line { animation: scroll-pulse 1.8s ease-in-out infinite; }
-      @keyframes drift-one { from { translate: -2% -1%; scale: .96; } to { translate: 3% 3%; scale: 1.05; } }
-      @keyframes drift-two { from { translate: 3% 0; scale: 1.04; } to { translate: -3% -4%; scale: .96; } }
       @keyframes scroll-pulse { 0%,100% { scale: 1 1; opacity: .65; } 50% { scale: 1 1.35; opacity: 1; } }
     }
 
@@ -190,7 +184,7 @@
 
     /* Work */
     .work-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
-    .work-head .section-heading { margin-bottom: 0; }
+    .work-head .section-heading { margin-bottom: -.3em; }
     .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
     .project-card { --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; position: relative; display: flex; min-height: 328px; flex-direction: column; overflow: hidden; padding: 27px; border: 1px solid var(--border); border-radius: 22px; background: radial-gradient(320px circle at var(--mx) var(--my),var(--red-glow-hover),transparent 68%),linear-gradient(145deg,var(--bg-card),var(--bg-elevated)); transform-style: preserve-3d; transition: border-color 220ms var(--ease-hover),box-shadow 220ms var(--ease-hover); }
     .project-card:hover { border-color: var(--border-strong); box-shadow: 0 18px 55px var(--red-glow-strong); }
@@ -444,7 +438,7 @@
     /* Contact and footer */
     .contact-section { padding: 160px 0 48px; }
     .contact-wrap { display: grid; justify-items: center; text-align: center; }
-    .contact-section .section-heading { max-width: 900px; margin: 18px 0 30px; font-size: clamp(54px,9vw,108px); }
+    .contact-section .section-heading { max-width: 900px; margin: 18px 0 calc(30px - .3em); font-size: clamp(54px,9vw,108px); }
     .email-link { position: relative; z-index: 0; display: inline-block; isolation: isolate; overflow: hidden; padding: 4px 8px 8px; color: var(--text); font-size: clamp(20px,3.2vw,36px); letter-spacing: -.045em; border-bottom: 1px solid var(--red); }
     .email-link::after { position: absolute; z-index: -1; inset: 0; background: var(--red); content: ""; transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--ease-hover); }
     .email-link:hover { color: var(--bg); }
@@ -478,7 +472,7 @@
       *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .js .reveal { opacity: 1; transform: none; }
       .js .reveal-heading { clip-path: none; -webkit-mask-image: none; mask-image: none; }
-      .orb,.scroll-line,.project-card,.journey-track { translate: none !important; }
+      .scroll-line,.project-card,.journey-track { translate: none !important; }
       .button-primary:hover,.arrow,.project-arrow,.project-card:hover,.mobile-menu[open] .menu-icon span,.email-link::after { transform: none !important; }
       .js .journey-scroll { height: auto !important; padding: 0 0 150px; }
       .js .journey-pin { position: static; display: block; height: auto; overflow: visible; }
@@ -513,7 +507,7 @@
     body.menu-open { overflow: hidden; }
       .mobile-panel a:not(.button) { padding: 12px 0; color: var(--text); font-size: clamp(42px,12vw,70px); font-weight: 750; letter-spacing: -.065em; }
       .mobile-panel .button { align-self: flex-start; margin-top: 28px; }
-      .hero-title { font-size: clamp(48px,13vw,72px); }
+      .hero-title { font-size: clamp(48px,21vw,112px); }
       .hero-content .eyebrow { margin-top: 20px; }
       .hero-actions { margin-top: 25px; }
       .scroll-cue { bottom: 24px; }
@@ -531,9 +525,6 @@
       .contact-section { padding: 90px 0 28px; }
       .contact-section .section-heading { font-size: clamp(50px,13vw,70px); }
       .footer { margin-top: 76px; align-items: flex-start; flex-direction: column; gap: 10px; }
-      .orb { filter: blur(78px); opacity: .08; }
-      .hero-grid { background-size: 68px 68px; }
-      .hero-frames { width: 100%; opacity: .82; -webkit-mask-image: linear-gradient(to bottom,rgba(0,0,0,.86) 0%,#000 20%,rgba(0,0,0,.6) 44%,rgba(0,0,0,.72) 62%,#000 82%,rgba(0,0,0,.3) 95%,rgba(0,0,0,0) 100%); mask-image: linear-gradient(to bottom,rgba(0,0,0,.86) 0%,#000 20%,rgba(0,0,0,.6) 44%,rgba(0,0,0,.72) 62%,#000 82%,rgba(0,0,0,.3) 95%,rgba(0,0,0,0) 100%); }
       .mobile-panel a { opacity: 1; }
     }
     @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
@@ -551,10 +542,6 @@
       .js .journey-track { display: flex; width: max-content; gap: 18px; will-change: transform; }
       .js .journey-beat { width: min(64vw,680px); min-height: min(48vh,420px); }
       .js .journey-note { margin-top: 18px; }
-    }
-    @media (max-width: 767px), (prefers-reduced-motion: reduce) {
-      .hero-glows { perspective: none; }
-      .orb { translate: none !important; }
     }
   </style>
 </head>
@@ -600,12 +587,7 @@
         <figure class="hero-frame"><img src="assets/photos/photo-23.jpg" alt="" width="1600" height="900" decoding="async"></figure>
         <figure class="hero-frame"><img src="assets/photos/photo-25.jpg" alt="" width="1600" height="1066" loading="lazy" decoding="async"></figure>
         <figure class="hero-frame"><img src="assets/photos/photo-07.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></figure>
-      </div>
-      <div class="hero-glows" aria-hidden="true">
-        <span class="orb orb-one" data-depth="0.2"></span>
-        <span class="orb orb-two" data-depth="0.5"></span>
-        <span class="orb orb-three" data-depth="1"></span>
-        <div class="hero-grid" data-depth="0.2"></div>
+        <span class="hero-veil"></span>
       </div>
       <div class="container hero-content">
         <h1 class="hero-title reveal reveal-heading" id="hero-title">EK<span>folio</span></h1>
