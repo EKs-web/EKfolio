@@ -437,6 +437,7 @@
       };
       let audioContext = null;
       let activeAudio = [];
+      let audioSuspend = null;
       let muted = false;
       try { muted = sessionStorage.getItem("ek-jet-muted") === "1"; } catch (e) { muted = false; }
       const syncMute = function () {
@@ -722,6 +723,9 @@
       const clearAudio = function () {
         activeAudio.forEach(function (node) { try { node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
         activeAudio = [];
+        if (audioContext && audioContext.state === "running") {
+          audioSuspend = audioContext.suspend().catch(function () {});
+        }
       };
       const makeNoiseBuffer = function (ctx, seconds) {
         const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
@@ -735,17 +739,25 @@
       const playFlybyAudio = function () {
         if (muted) return;
         try {
+          clearAudio();
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
-          audioContext.resume().catch(function () {});
           const ctx = audioContext;
+          if (audioSuspend) {
+            const pending = audioSuspend;
+            audioSuspend = null;
+            pending.then(function () { ctx.resume().catch(function () {}); });
+          } else {
+            ctx.resume().catch(function () {});
+          }
           const now = ctx.currentTime + 0.02;
           const pass = JET_FLIGHT_MS / 1000;
           const hit = now + JET_HIT_MS / 1000;
           const noise = makeNoiseBuffer(ctx, pass + 0.8);
+          const track = function (node) { if (node) activeAudio.push(node); return node; };
 
-          const master = ctx.createDynamicsCompressor();
+          const master = track(ctx.createDynamicsCompressor());
           master.threshold.value = -14;
           master.knee.value = 6;
           master.ratio.value = 12;
@@ -754,9 +766,9 @@
           master.connect(ctx.destination);
 
           const noiseVoice = function (when, length, type, freq, q) {
-            const src = ctx.createBufferSource();
+            const src = track(ctx.createBufferSource());
             src.buffer = noise;
-            const filter = ctx.createBiquadFilter();
+            const filter = track(ctx.createBiquadFilter());
             filter.type = type;
             filter.frequency.value = freq;
             if (q) filter.Q.value = q;
@@ -768,17 +780,17 @@
 
           /* Ignition: dry crack as the burner lights, then a low light-up thump. */
           const crack = noiseVoice(now, 0.22, "highpass", 1700, 0.7);
-          const crackGain = ctx.createGain();
+          const crackGain = track(ctx.createGain());
           crackGain.gain.setValueAtTime(0.0001, now);
           crackGain.gain.exponentialRampToValueAtTime(0.5, now + 0.006);
           crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
           crack.filter.connect(crackGain);
           crackGain.connect(master);
 
-          const ignite = ctx.createOscillator(); ignite.type = "sine";
+          const ignite = track(ctx.createOscillator()); ignite.type = "sine";
           ignite.frequency.setValueAtTime(168, now);
           ignite.frequency.exponentialRampToValueAtTime(44, now + 0.26);
-          const igniteGain = ctx.createGain();
+          const igniteGain = track(ctx.createGain());
           igniteGain.gain.setValueAtTime(0.0001, now);
           igniteGain.gain.exponentialRampToValueAtTime(0.38, now + 0.012);
           igniteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
@@ -791,12 +803,12 @@
           roar.filter.frequency.setValueAtTime(200, now);
           roar.filter.frequency.exponentialRampToValueAtTime(2700, hit);
           roar.filter.frequency.exponentialRampToValueAtTime(300, now + pass + 0.4);
-          const roarGain = ctx.createGain();
+          const roarGain = track(ctx.createGain());
           roarGain.gain.setValueAtTime(0.0001, now);
           roarGain.gain.exponentialRampToValueAtTime(0.2, now + 0.1);
           roarGain.gain.exponentialRampToValueAtTime(0.34, hit);
           roarGain.gain.exponentialRampToValueAtTime(0.0001, now + pass + 0.45);
-          const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+          const panner = track(ctx.createStereoPanner ? ctx.createStereoPanner() : null);
           let roarOut = roar.filter;
           if (panner) {
             panner.pan.setValueAtTime(-0.95, now);
@@ -810,7 +822,7 @@
 
           /* Sonic boom: sharp snap, low body, sub sweep down, short decaying tail. */
           const snap = noiseVoice(hit, 0.12, "highpass", 2800, 0.8);
-          const snapGain = ctx.createGain();
+          const snapGain = track(ctx.createGain());
           snapGain.gain.setValueAtTime(0.0001, hit);
           snapGain.gain.exponentialRampToValueAtTime(0.34, hit + 0.004);
           snapGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.09);
@@ -818,25 +830,23 @@
           snapGain.connect(master);
 
           const body = noiseVoice(hit, 0.5, "lowpass", 620, 1.1);
-          const bodyGain = ctx.createGain();
+          const bodyGain = track(ctx.createGain());
           bodyGain.gain.setValueAtTime(0.0001, hit);
           bodyGain.gain.exponentialRampToValueAtTime(0.62, hit + 0.007);
           bodyGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.36);
           body.filter.connect(bodyGain);
           bodyGain.connect(master);
 
-          const sub = ctx.createOscillator(); sub.type = "sine";
+          const sub = track(ctx.createOscillator()); sub.type = "sine";
           sub.frequency.setValueAtTime(118, hit);
           sub.frequency.exponentialRampToValueAtTime(26, hit + 0.46);
-          const subGain = ctx.createGain();
+          const subGain = track(ctx.createGain());
           subGain.gain.setValueAtTime(0.0001, hit);
           subGain.gain.exponentialRampToValueAtTime(0.46, hit + 0.012);
           subGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.6);
           sub.connect(subGain);
           subGain.connect(master);
           sub.start(hit); sub.stop(hit + 0.62);
-
-          activeAudio = [master, crack.src, crack.filter, crackGain, ignite, igniteGain, roar.src, roar.filter, roarGain, panner, snap.src, snap.filter, snapGain, body.src, body.filter, bodyGain, sub, subGain].filter(Boolean);
         } catch (e) { clearAudio(); }
       };
       const cleanupFlight = function () {
@@ -959,7 +969,12 @@
 
         flightResizeHandler = function () { sizeOverlay(); };
         window.addEventListener("resize", flightResizeHandler, { passive: true });
-        flyby.addEventListener("animationstart", function () { playFlybyAudio(); }, { once: true });
+        const onFlybyStart = function (event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationstart", onFlybyStart);
+          playFlybyAudio();
+        };
+        flyby.addEventListener("animationstart", onFlybyStart);
         /* Arm the archive wipe at 62% of the pass: the dark field starts closing while the
            jet is still on screen, and is fully over the page as the tail leaves. */
         wipeTimer = setTimeout(function () {
