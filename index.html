@@ -130,10 +130,10 @@
 
     /* Hero */
     #top { position: relative; display: grid; min-height: 100svh; align-items: center; overflow: hidden; isolation: isolate; padding: calc(var(--nav-height) + 60px) 0 86px; }
-    .hero-content { position: relative; max-width: min(1240px,94vw); margin: 0 auto; text-align: center; }
+    .hero-content { position: relative; max-width: 1000px; margin: 0 auto; text-align: center; }
     .hero-content .eyebrow { margin-top: 26px; }
-    .hero-title { max-width: none; margin: 0 auto; font-size: clamp(64px,23.4vw,336px); line-height: .84; letter-spacing: -.055em; font-weight: 800; }
-    .hero-title span { display: inline-block; padding: .06em .08em .1em; margin-inline: -.08em; color: var(--red); }
+    .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
+    .hero-title span { display: inline-block; padding: .08em .1em .12em; margin-inline: -.1em; color: var(--red); }
     .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
@@ -340,8 +340,22 @@
     .jet-card { display: grid; justify-items: center; gap: 22px; margin-top: 38px; padding: clamp(28px,6vw,64px); border: 1px solid var(--border-strong); border-radius: 26px; background: radial-gradient(ellipse at 50% 0%,var(--red-glow-soft),transparent 62%),linear-gradient(145deg,var(--bg-glass),var(--bg-elevated)); box-shadow: inset 0 1px 0 var(--border),0 20px 80px var(--red-glow-soft); text-align: center; }
     .jet-card-mark { color: var(--text-dim); font-size: 11px; letter-spacing: .2em; }
     .jet-card-mark span { color: var(--red); }
-    .scramble-button { min-height: 56px; padding-inline: 24px; }
-    .scramble-button svg { width: 23px; height: 23px; }
+    /* Launch switch: a guarded aviation toggle set in a machined well. Every depth cue
+       is shading - a beveled plate, a recessed well, a knob with its own side wall -
+       so it needs no images and stays crisp at any size. */
+    .launch-switch { display: inline-flex; min-height: 48px; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; perspective: 640px; -webkit-tap-highlight-color: transparent; }
+    .launch-switch .switch-plate { position: relative; display: block; width: 78px; height: 46px; flex: none; border-radius: 13px; background: linear-gradient(180deg,#2b2e35 0%,#15171b 48%,#0a0b0e 100%); box-shadow: 0 18px 30px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 3px rgba(0,0,0,.9); transform: rotateX(14deg); transform-style: preserve-3d; transition: transform 260ms var(--ease-hover), box-shadow 260ms var(--ease-hover); }
+    .launch-switch .switch-well { position: absolute; inset: 8px 10px 9px; border-radius: 8px; background: linear-gradient(180deg,#04050a 0%,#0b0d11 58%,#14161b 100%); box-shadow: inset 0 4px 7px rgba(0,0,0,.98), inset 0 -1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.07); transform-style: preserve-3d; }
+    .launch-switch .switch-knob { position: absolute; left: 50%; bottom: 4px; width: 34px; height: 20px; margin-left: -17px; border-radius: 6px; background: linear-gradient(180deg,#ff8073 0%,var(--red) 42%,var(--red-deep) 100%); box-shadow: 0 4px 7px -3px rgba(0,0,0,.9), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 2px rgba(0,0,0,.45); transform: translate3d(0,0,2px); transition: transform 240ms cubic-bezier(.2,.9,.3,1.3), box-shadow 240ms var(--ease-hover); }
+    .launch-switch .switch-knob::after { position: absolute; right: 3px; bottom: -5px; left: 3px; height: 6px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg,var(--red-deep),#3a0a0c); content: ""; transform: translateZ(-1px); transition: height 240ms var(--ease-hover); }
+    .launch-switch:active .switch-plate, .launch-switch[aria-pressed="true"] .switch-plate { transform: rotateX(14deg) translateY(1px); }
+    .launch-switch:active .switch-knob, .launch-switch[aria-pressed="true"] .switch-knob { transform: translate3d(0,6px,0) scaleY(.88); box-shadow: 0 1px 3px -1px rgba(0,0,0,.95), inset 0 1px 1px rgba(255,255,255,.3), inset 0 -2px 2px rgba(0,0,0,.5); }
+    .launch-switch:active .switch-knob::after, .launch-switch[aria-pressed="true"] .switch-knob::after { height: 2px; }
+    .launch-switch:disabled { cursor: default; opacity: .66; }
+    .launch-switch:focus-visible { outline: none; }
+    .launch-switch:focus-visible .switch-plate { box-shadow: 0 18px 30px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.09), 0 0 0 3px var(--bg), 0 0 0 5px var(--red), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 3px rgba(0,0,0,.9); }
+    .launch-switch .switch-copy { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+    .launch-switch .switch-copy svg { width: 20px; height: 20px; color: var(--red); }
     .jet-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
     .archive-shortcut { min-height: 44px; padding: 0 18px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); background: rgba(255,255,255,.04); font: 600 12px/1 var(--sans); letter-spacing: .04em; cursor: pointer; transition: border-color 180ms var(--ease-hover), background 180ms var(--ease-hover); }
     .archive-shortcut:hover { border-color: var(--red); background: var(--red-deep); }
@@ -507,7 +521,7 @@
     body.menu-open { overflow: hidden; }
       .mobile-panel a:not(.button) { padding: 12px 0; color: var(--text); font-size: clamp(42px,12vw,70px); font-weight: 750; letter-spacing: -.065em; }
       .mobile-panel .button { align-self: flex-start; margin-top: 28px; }
-      .hero-title { font-size: clamp(48px,21vw,112px); }
+      .hero-title { font-size: clamp(48px,13vw,72px); }
       .hero-content .eyebrow { margin-top: 20px; }
       .hero-actions { margin-top: 25px; }
       .scroll-cue { bottom: 24px; }
@@ -667,9 +681,14 @@
         <div class="jet-card reveal">
           <div class="jet-card-mark" aria-hidden="true">06 <span>·</span> F-16</div>
           <div class="jet-actions">
-            <button class="button button-primary scramble-button" id="launch-jet" type="button" aria-pressed="false">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27 27 21 35 7l4-2-2 16 7 3v4l-8 1-8 13-3-1 1-12-12 3-4 6-3-1 2-7-3-1Z" fill="currentColor"/></svg>
-              <span>Launch sequence</span>
+            <button class="launch-switch" id="launch-jet" type="button" aria-pressed="false">
+              <span class="switch-plate" aria-hidden="true">
+                <span class="switch-well"><span class="switch-knob"></span></span>
+              </span>
+              <span class="switch-copy">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27 27 21 35 7l4-2-2 16 7 3v4l-8 1-8 13-3-1 1-12-12 3-4 6-3-1 2-7-3-1Z" fill="currentColor"/></svg>
+                <span>Launch sequence</span>
+              </span>
             </button>
             <button class="archive-shortcut" id="open-archive-btn" type="button">Military archive →</button>
           </div>
