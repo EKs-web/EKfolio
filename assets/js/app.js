@@ -347,6 +347,11 @@
       const garageMuteButton = document.getElementById("garage-mute-toggle");
       const garageStatus = document.getElementById("garage-status");
       const garageAnnouncer = document.getElementById("garage-announcer");
+      /* Project: Wild sequence — Animals archive pass (synthesized shutter + birdsong, no 3D asset). */
+      const wildLaunchButton = document.getElementById("launch-wild");
+      const wildMuteButton = document.getElementById("wild-mute-toggle");
+      const wildStatus = document.getElementById("wild-status");
+      const wildAnnouncer = document.getElementById("wild-announcer");
       let isFlying = false;
       let jetOverlay = null;
       let flightResizeHandler = null;
@@ -448,6 +453,7 @@
       const syncMute = function () {
         if (muteButton) { muteButton.setAttribute("aria-pressed", muted ? "true" : "false"); muteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
         if (garageMuteButton) { garageMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); garageMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
+        if (wildMuteButton) { wildMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); wildMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
       };
       syncMute();
       /* One-way: once military mode has been entered it is never written back off. */
@@ -892,6 +898,7 @@
       };
       if (muteButton) muteButton.addEventListener("click", toggleMute);
       if (garageMuteButton) garageMuteButton.addEventListener("click", toggleMute);
+      if (wildMuteButton) wildMuteButton.addEventListener("click", toggleMute);
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";
@@ -1328,6 +1335,188 @@
         if (carModelState === "ready" || carModelState === "failed") { beginCarFlight(carModelState); return; }
         if (garageStatus) garageStatus.textContent = "Warming the engine · loading the McLaren…";
         whenCarModelReady(function (state) { if (carIsFlying) beginCarFlight(state); });
+      });
+
+      /* Project: Wild — Animals field pass. No 3D asset: a flock crosses the frame with a
+         synthesized camera shutter and two answering birds, then a wipe opens the Animals tab. */
+      const WILD_FLIGHT_MS = 1150;
+      let wildOverlay = null;
+      let wildWipeEl = null;
+      let wildWipeTimer = null;
+      let wildFlightWatchdog = null;
+      let wildIsFlying = false;
+      const cleanupWildFlight = function () {
+        if (wildFlightWatchdog) { clearTimeout(wildFlightWatchdog); wildFlightWatchdog = null; }
+        if (wildWipeTimer) { clearTimeout(wildWipeTimer); wildWipeTimer = null; }
+        if (wildWipeEl) { wildWipeEl.remove(); wildWipeEl = null; }
+        if (wildOverlay) { wildOverlay.remove(); wildOverlay = null; }
+        wildIsFlying = false;
+        if (wildLaunchButton) {
+          wildLaunchButton.disabled = false;
+          wildLaunchButton.setAttribute("aria-pressed", "false");
+        }
+        clearAudio();
+      };
+      const finishWildFlight = function () {
+        if (!wildIsFlying) return;
+        const wipe = wildWipeEl;
+        wildWipeEl = null;
+        cleanupWildFlight();
+        if (wildStatus) wildStatus.textContent = "Sequence complete · entering the wildlife archive";
+        if (wildAnnouncer) wildAnnouncer.textContent = "Shutter sequence complete. Opening the wildlife archive.";
+        const openWild = function () {
+          if (window.FolioShowcase && typeof window.FolioShowcase.open === "function") window.FolioShowcase.open("animals");
+        };
+        if (!wipe) { openWild(); return; }
+        openWild();
+        clearWipe(wipe, 560);
+      };
+      /* Shutter clicks (mirror up, curtain close, re-cock) through a band-passed noise burst
+         plus a low body thump, and two short rising bird whistles answering left to right. */
+      const playWildAudio = function () {
+        if (muted) return;
+        try {
+          clearAudio();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext = audioContext || new AudioContextClass();
+          const ctx = audioContext;
+          if (audioSuspend) {
+            const pending = audioSuspend;
+            audioSuspend = null;
+            pending.then(function () { ctx.resume().catch(function () {}); });
+          } else {
+            ctx.resume().catch(function () {});
+          }
+          const now = ctx.currentTime + 0.02;
+          const track = function (node) { if (node) activeAudio.push(node); return node; };
+          const master = track(ctx.createGain());
+          master.gain.value = 0.8;
+          master.connect(ctx.destination);
+          const noiseBuffer = makeNoiseBuffer(ctx, 1.6);
+          const panInto = function (node, pan) {
+            if (ctx.createStereoPanner) {
+              const panner = track(ctx.createStereoPanner());
+              panner.pan.value = pan || 0;
+              node.connect(panner);
+              panner.connect(master);
+            } else node.connect(master);
+          };
+          const click = function (when, freq, gain, pan) {
+            const src = track(ctx.createBufferSource());
+            src.buffer = noiseBuffer;
+            const filter = track(ctx.createBiquadFilter());
+            filter.type = "bandpass";
+            filter.Q.value = 1.4;
+            filter.frequency.setValueAtTime(freq * 0.55, when);
+            filter.frequency.exponentialRampToValueAtTime(freq, when + 0.006);
+            const g = track(ctx.createGain());
+            g.gain.setValueAtTime(0.0001, when);
+            g.gain.exponentialRampToValueAtTime(gain, when + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + 0.045);
+            src.connect(filter); filter.connect(g);
+            panInto(g, pan);
+            src.start(when); src.stop(when + 0.06);
+          };
+          const thump = function (when, gain) {
+            const osc = track(ctx.createOscillator());
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(190, when);
+            osc.frequency.exponentialRampToValueAtTime(70, when + 0.05);
+            const g = track(ctx.createGain());
+            g.gain.setValueAtTime(0.0001, when);
+            g.gain.exponentialRampToValueAtTime(gain, when + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + 0.07);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(when); osc.stop(when + 0.09);
+          };
+          click(now + 0.02, 3200, 0.7, -0.15); thump(now + 0.02, 0.45);
+          click(now + 0.09, 2400, 0.5, 0.15);
+          click(now + 0.5, 3000, 0.55, 0.05);
+          const chirp = function (when, f0, f1, dur, gain, pan) {
+            const osc = track(ctx.createOscillator());
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f0, when);
+            osc.frequency.exponentialRampToValueAtTime(f1, when + dur * 0.72);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 1.06, when + dur);
+            const g = track(ctx.createGain());
+            g.gain.setValueAtTime(0.0001, when);
+            g.gain.exponentialRampToValueAtTime(gain, when + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+            osc.connect(g);
+            panInto(g, pan);
+            osc.start(when); osc.stop(when + dur + 0.03);
+          };
+          const birdA = now + 0.24;
+          chirp(birdA, 2500, 3900, 0.085, 0.16, -0.55);
+          chirp(birdA + 0.12, 2700, 4200, 0.07, 0.14, -0.45);
+          chirp(birdA + 0.25, 2350, 3600, 0.11, 0.15, -0.35);
+          const birdB = now + 0.62;
+          chirp(birdB, 2050, 3100, 0.09, 0.09, 0.6);
+          chirp(birdB + 0.13, 2200, 3350, 0.08, 0.08, 0.5);
+        } catch (e) {}
+      };
+      const WILD_FLOCK_SVG = '<svg viewBox="0 0 520 220" aria-hidden="true">'
+        + '<g transform="translate(52 46) scale(1.4)"><path class="wild-bird" style="--flap:320ms;--delay:0ms" d="M0 22 Q15 0 30 20 Q45 0 60 22"/></g>'
+        + '<g transform="translate(214 118) scale(.95)"><path class="wild-bird" style="--flap:380ms;--delay:90ms" d="M0 22 Q15 0 30 20 Q45 0 60 22"/></g>'
+        + '<g transform="translate(346 40) scale(.8)"><path class="wild-bird" style="--flap:290ms;--delay:140ms" d="M0 22 Q15 0 30 20 Q45 0 60 22"/></g>'
+        + '<g transform="translate(414 148) scale(.62)"><path class="wild-bird" style="--flap:350ms;--delay:40ms" d="M0 22 Q15 0 30 20 Q45 0 60 22"/></g>'
+        + '</svg>';
+      const WILD_APERTURE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true">'
+        + '<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".55"/>'
+        + '<polygon points="50,24 72.5,37 72.5,63 50,76 27.5,63 27.5,37" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(60 50 50)"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(120 50 50)"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(180 50 50)"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(240 50 50)"/>'
+        + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(300 50 50)"/>'
+        + '</svg>';
+      const beginWildFlight = function () {
+        wildOverlay = document.createElement("div");
+        wildOverlay.className = "jet-overlay wild-overlay";
+        wildOverlay.setAttribute("aria-hidden", "true");
+        const vignette = document.createElement("div"); vignette.className = "jet-vignette";
+        const aperture = document.createElement("div"); aperture.className = "wild-aperture"; aperture.innerHTML = WILD_APERTURE_SVG;
+        const flyby = document.createElement("div"); flyby.className = "wild-flyby"; flyby.innerHTML = WILD_FLOCK_SVG;
+        const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
+        wildOverlay.appendChild(vignette);
+        wildOverlay.appendChild(aperture);
+        wildOverlay.appendChild(flyby);
+        wildOverlay.appendChild(flash);
+        document.body.appendChild(wildOverlay);
+        playWildAudio();
+        flyby.addEventListener("animationend", function onEnd(event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationend", onEnd);
+          finishWildFlight();
+        });
+        wildWipeTimer = setTimeout(function () {
+          wildWipeTimer = null;
+          if (!wildIsFlying) return;
+          wildWipeEl = createWipe(300);
+        }, Math.round(WILD_FLIGHT_MS * 0.62));
+        wildFlightWatchdog = setTimeout(function () {
+          if (wildIsFlying) finishWildFlight();
+        }, WILD_FLIGHT_MS + 1400);
+      };
+      if (wildLaunchButton) wildLaunchButton.addEventListener("click", function () {
+        if (wildIsFlying) return;
+        wildIsFlying = true;
+        setMilitary(true);
+        wildLaunchButton.disabled = true;
+        wildLaunchButton.setAttribute("aria-pressed", "true");
+        if (wildStatus) wildStatus.textContent = "Shutter open…";
+        if (reducedMotion.matches) {
+          const flash = document.createElement("div");
+          flash.className = "jet-flash";
+          flash.setAttribute("aria-hidden", "true");
+          document.body.appendChild(flash);
+          window.setTimeout(function () { flash.remove(); finishWildFlight(); }, 420);
+          return;
+        }
+        beginWildFlight();
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.

@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   EKfolio redesign.
-  All hash targets: #main, #top, #dAbout, #dWork, #dJets, #dScramble, #dGarage, #dContact.
+  All hash targets: #main, #top, #dAbout, #dWork, #dJets, #dScramble, #dGarage, #dWild, #dContact.
   Navigation links: #dAbout, #dWork, #dJets, #dContact. Section IDs: main, top, dAbout,
-  dWork, dJets, dScramble (alias), dGarage, dJourney, dContact.
+  dWork, dJets, dScramble (alias), dGarage, dWild, dJourney, dContact.
   Changes: kept #dAbout; the standalone F-16 model viewer section is gone and its project
   cards point at #dJets; the supplied textured F-16 GLB now appears only in the fixed,
   non-blocking jet flyby, with persistent military mode, camo, mute,
@@ -389,6 +389,34 @@
       body.car-shaking #main, body.car-shaking .site-header { animation: jet-screen-shake var(--car-dur, 1150ms) linear both; }
     }
     @media (prefers-reduced-motion: reduce) { .car-flyby, .car-overlay .jet-speedlines, .car-overlay .jet-vignette, body.car-shaking #main, body.car-shaking .site-header { animation: none !important; } .car-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
+    /* Project: Wild — a flock crosses the frame while a camera aperture snaps shut and
+       reopens, then the shutter flash and wipe hand over to the Animals tab. */
+    .wild-overlay { --jet-dur: 1150ms; }
+    .wild-flyby { position: absolute; left: 50%; top: 50%; width: 96vw; max-width: 1100px; opacity: 0; transform: translate(-50%,-50%); will-change: transform, opacity; }
+    .wild-flyby svg { display: block; width: 100%; height: auto; overflow: visible; color: rgba(255,255,255,.9); filter: drop-shadow(0 0 16px rgba(255,45,45,.45)); }
+    .wild-bird { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 62%; }
+    .wild-aperture { position: absolute; left: 50%; top: 50%; width: min(70vmin, 560px); aspect-ratio: 1; color: rgba(255,255,255,.82); opacity: 0; transform: translate(-50%,-50%); will-change: transform, opacity; }
+    .wild-aperture svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 22px rgba(255,45,45,.55)); }
+    @media (prefers-reduced-motion: no-preference) {
+      .wild-flyby { animation: wild-flight var(--jet-dur, 1150ms) cubic-bezier(.3,.06,.56,.96) both; }
+      .wild-bird { animation: wild-flap var(--flap, 340ms) ease-in-out var(--delay, 0ms) infinite alternate; }
+      .wild-aperture { animation: wild-aperture var(--jet-dur, 1150ms) ease-in-out both; }
+    }
+    @keyframes wild-flight {
+      0% { opacity: 0; transform: translate(-150%, -38%) rotate(-4deg); }
+      14% { opacity: 1; }
+      50% { transform: translate(-50%, -52%) rotate(0deg); }
+      86% { opacity: 1; }
+      100% { opacity: 0; transform: translate(58%, -68%) rotate(-2deg); }
+    }
+    @keyframes wild-flap { from { transform: scaleY(1); } to { transform: scaleY(.42); } }
+    @keyframes wild-aperture {
+      0%, 20% { opacity: 0; transform: translate(-50%,-50%) scale(1.45) rotate(-30deg); }
+      44% { opacity: .95; }
+      62% { opacity: .85; transform: translate(-50%,-50%) scale(.6) rotate(16deg); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(1.02) rotate(56deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .wild-flyby, .wild-aperture, .wild-overlay .jet-vignette, body.wild-shaking #main, body.wild-shaking .site-header { animation: none !important; } .wild-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
 
     /* Military Photos Archive view (transitioned to after F-16 flyby) */
     body.archive-open #main { display: none; }
@@ -871,6 +899,38 @@
           </div>
           <p class="jet-status" id="garage-status">Garage is open — 6 cars parked.</p>
           <p class="sr-only" id="garage-announcer" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section jet-section" id="dWild" aria-labelledby="wild-title">
+      <div class="container">
+        <p class="eyebrow reveal">Field notes</p>
+        <h2 class="section-heading reveal reveal-heading" id="wild-title">Project: <span class="accent">Wild.</span></h2>
+        <p class="section-intro reveal">The living half of the archive. Fur, feathers and fins, caught one frame at a time in the photo archive.</p>
+        <div class="jet-card reveal">
+          <div class="jet-card-mark" aria-hidden="true">08 <span>·</span> Animals</div>
+          <div class="jet-actions">
+            <button class="launch-switch" id="launch-wild" type="button" aria-pressed="false">
+              <span class="switch-plate" aria-hidden="true">
+                <span class="switch-well"><span class="switch-knob"></span></span>
+              </span>
+              <span class="switch-copy">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="10" ry="8" fill="currentColor"/><circle cx="11.6" cy="23.4" r="4.2" fill="currentColor"/><circle cx="18.4" cy="15.6" r="4.5" fill="currentColor"/><circle cx="29.6" cy="15.6" r="4.5" fill="currentColor"/><circle cx="36.4" cy="23.4" r="4.2" fill="currentColor"/></svg>
+                <span>Shutter sequence</span>
+              </span>
+            </button>
+            <button class="archive-shortcut" id="open-wild-btn" type="button">Wildlife archive →</button>
+          </div>
+          <div class="jet-controls">
+            <p class="jet-sound-note">Shutter and birdsong - best with headphones.</p>
+            <button class="mute-toggle" id="wild-mute-toggle" type="button" aria-label="Mute sound" aria-pressed="false">
+              <svg class="speaker-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-2a7 7 0 0 1 0 10m2-13a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="speaker-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="jet-status" id="wild-status">Wild is quiet — 0 animals spotted.</p>
+          <p class="sr-only" id="wild-announcer" aria-live="polite"></p>
         </div>
       </div>
     </section>
