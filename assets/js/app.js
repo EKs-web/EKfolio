@@ -451,7 +451,9 @@
       };
       let audioContext = null;
       let activeAudio = [];
-      let audioSuspend = null;
+      let audioSuspendTimer = null;
+      let terminalAudioEl = null;
+      let terminalAudioFade = null;
       let muted = false;
       try { muted = sessionStorage.getItem("ek-jet-muted") === "1"; } catch (e) { muted = false; }
       const syncMute = function () {
@@ -740,11 +742,49 @@
       });
       if (window.location.hash === "#dMilitary") openMilitaryArchive(false);
 
+      const stopTerminalAudio = function () {
+        if (terminalAudioFade) { clearInterval(terminalAudioFade); terminalAudioFade = null; }
+        if (!terminalAudioEl) return;
+        try {
+          terminalAudioEl.pause();
+          terminalAudioEl.currentTime = 0;
+        } catch (e) {}
+      };
+      const fadeOutTerminalAudio = function (ms) {
+        if (!terminalAudioEl || terminalAudioEl.paused) return;
+        if (terminalAudioFade) { clearInterval(terminalAudioFade); terminalAudioFade = null; }
+        const el = terminalAudioEl;
+        const startVolume = el.volume;
+        const steps = Math.max(1, Math.round(ms / 30));
+        let step = 0;
+        terminalAudioFade = setInterval(function () {
+          step += 1;
+          const progress = Math.min(1, step / steps);
+          try { el.volume = Math.max(0, startVolume * (1 - progress)); } catch (e) {}
+          if (progress >= 1) {
+            clearInterval(terminalAudioFade);
+            terminalAudioFade = null;
+            try { el.pause(); el.currentTime = 0; el.volume = startVolume; } catch (e) {}
+          }
+        }, 30);
+      };
       const clearAudio = function () {
         activeAudio.forEach(function (node) { try { node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
         activeAudio = [];
+        if (!terminalAudioFade) stopTerminalAudio();
+        if (audioSuspendTimer) { clearTimeout(audioSuspendTimer); audioSuspendTimer = null; }
         if (audioContext && audioContext.state === "running") {
-          audioSuspend = audioContext.suspend().catch(function () {});
+          audioSuspendTimer = setTimeout(function () {
+            audioSuspendTimer = null;
+            if (!activeAudio.length && audioContext && audioContext.state === "running") audioContext.suspend().catch(function () {});
+          }, 700);
+        }
+      };
+      const resumeAudio = function (ctx) {
+        if (audioSuspendTimer) { clearTimeout(audioSuspendTimer); audioSuspendTimer = null; }
+        if (ctx.state === "suspended") {
+          const resumed = ctx.resume();
+          if (resumed && resumed.catch) resumed.catch(function () {});
         }
       };
       const makeNoiseBuffer = function (ctx, seconds) {
@@ -764,13 +804,7 @@
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
           const ctx = audioContext;
-          if (audioSuspend) {
-            const pending = audioSuspend;
-            audioSuspend = null;
-            pending.then(function () { ctx.resume().catch(function () {}); });
-          } else {
-            ctx.resume().catch(function () {});
-          }
+          resumeAudio(ctx);
           const now = ctx.currentTime + 0.02;
           const pass = JET_FLIGHT_MS / 1000;
           const hit = now + JET_HIT_MS / 1000;
@@ -905,6 +939,7 @@
       if (garageMuteButton) garageMuteButton.addEventListener("click", toggleMute);
       if (wildMuteButton) wildMuteButton.addEventListener("click", toggleMute);
       if (terminalMuteButton) terminalMuteButton.addEventListener("click", toggleMute);
+      window.addEventListener("pagehide", function () { stopTerminalAudio(); });
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";
@@ -1124,7 +1159,7 @@
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
           const ctx = audioContext;
-          if (ctx.state === "suspended") { const resumed = ctx.resume(); if (resumed && resumed.catch) resumed.catch(function () {}); }
+          resumeAudio(ctx);
           const now = ctx.currentTime + 0.01;
           const pass = CAR_FLIGHT_MS / 1000;
           const hit = now + pass * 0.5;
@@ -1211,7 +1246,7 @@
           noiseGain.gain.exponentialRampToValueAtTime(0.22, hit);
           noiseGain.gain.exponentialRampToValueAtTime(0.0001, end);
           noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(out);
-          noise.start(now);
+          noise.start(now); noise.stop(end + 0.05);
           /* Overrun crackle: three short pops as the throttle lifts. */
           const pop = function (at, length, level, freq) {
             const src = track(ctx.createBufferSource());
@@ -1409,13 +1444,7 @@
           if (!AudioContextClass) return;
           audioContext = audioContext || new AudioContextClass();
           const ctx = audioContext;
-          if (audioSuspend) {
-            const pending = audioSuspend;
-            audioSuspend = null;
-            pending.then(function () { ctx.resume().catch(function () {}); });
-          } else {
-            ctx.resume().catch(function () {});
-          }
+          resumeAudio(ctx);
           const now = ctx.currentTime + 0.02;
           const track = function (node) { if (node) activeAudio.push(node); return node; };
           const master = track(ctx.createGain());
@@ -1563,7 +1592,7 @@
 
       /* Project: Terminal — commercial airliners departure pass. The United 777 GLB is
          warmed in a model-viewer, reparented into a fixed overlay and flown across on a
-         synthesized turbofan drone and a two-note cabin chime, then the flash and wipe
+         take-off recording on the Departure switch, then the flash and wipe
          hand over to the airliner archive. */
       const TERMINAL_ASSET_URL = "assets/b777.glb";
       const TERMINAL_FLIGHT_MS = 1150;
@@ -1588,7 +1617,7 @@
         model.setAttribute("src", TERMINAL_ASSET_URL);
         model.setAttribute("alt", "");
         model.setAttribute("aria-hidden", "true");
-        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "300deg 66deg 200%" : "300deg 66deg 124%");
+        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "270deg 84deg 200%" : "270deg 84deg 124%");
         model.setAttribute("field-of-view", "36deg");
         model.setAttribute("interaction-prompt", "none");
         model.setAttribute("disable-zoom", "");
@@ -1662,6 +1691,7 @@
           terminalLaunchButton.disabled = false;
           terminalLaunchButton.setAttribute("aria-pressed", "false");
         }
+        if (terminalAudioEl && !terminalAudioEl.paused) fadeOutTerminalAudio(280);
         clearAudio();
       };
       const finishTerminalFlight = function () {
@@ -1680,86 +1710,24 @@
       };
       /* Turbofan spool: a detuned saw pair through a lowpass with air-rush noise,
          then the two-note cabin chime (ding-dong) as the aircraft leaves the gate. */
+      const TERMINAL_AUDIO_URL = "assets/audio/terminal-takeoff.mp3";
       const playTerminalAudio = function () {
         if (muted) return;
         try {
           clearAudio();
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          audioContext = audioContext || new AudioContextClass();
-          const ctx = audioContext;
-          if (audioSuspend) {
-            const pending = audioSuspend;
-            audioSuspend = null;
-            pending.then(function () { ctx.resume().catch(function () {}); });
+          if (!terminalAudioEl) {
+            terminalAudioEl = new Audio(TERMINAL_AUDIO_URL);
+            terminalAudioEl.preload = "auto";
+            terminalAudioEl.loop = false;
+            terminalAudioEl.setAttribute("playsinline", "");
+            terminalAudioEl.setAttribute("aria-hidden", "true");
           }
-          if (ctx.state === "suspended") audioSuspend = ctx.resume().catch(function () {});
-          const now = ctx.currentTime;
-          const track = function (node) { if (node) activeAudio.push(node); return node; };
-          const master = track(ctx.createGain());
-          master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.85, now + 0.16);
-          master.gain.setValueAtTime(0.85, now + 0.8);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-          master.connect(ctx.destination);
-
-          const filter = track(ctx.createBiquadFilter());
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(320, now);
-          filter.frequency.exponentialRampToValueAtTime(1100, now + 0.55);
-          filter.frequency.exponentialRampToValueAtTime(420, now + 1.3);
-          filter.Q.value = 0.9;
-          filter.connect(master);
-          [72, 73.4, 145].forEach(function (hz, index) {
-            const osc = track(ctx.createOscillator());
-            osc.type = index === 2 ? "triangle" : "sawtooth";
-            osc.frequency.setValueAtTime(hz, now);
-            osc.frequency.exponentialRampToValueAtTime(hz * 1.32, now + 0.6);
-            osc.frequency.exponentialRampToValueAtTime(hz * 1.08, now + 1.3);
-            const g = track(ctx.createGain());
-            g.gain.value = index === 2 ? 0.28 : 0.4;
-            osc.connect(g); g.connect(filter);
-            osc.start(now); osc.stop(now + 1.4);
-          });
-
-          const noise = track(ctx.createBufferSource());
-          noise.buffer = makeNoiseBuffer(ctx, 1.5);
-          noise.loop = true;
-          const noiseFilter = track(ctx.createBiquadFilter());
-          noiseFilter.type = "bandpass";
-          noiseFilter.frequency.setValueAtTime(900, now);
-          noiseFilter.frequency.exponentialRampToValueAtTime(2600, now + 0.55);
-          noiseFilter.frequency.exponentialRampToValueAtTime(1000, now + 1.3);
-          noiseFilter.Q.value = 0.7;
-          const noiseGain = track(ctx.createGain());
-          noiseGain.gain.setValueAtTime(0.0001, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.22, now + 0.2);
-          noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
-          noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(master);
-          noise.start(now); noise.stop(now + 1.4);
-
-          const chime = function (when, hz, gain) {
-            const osc = track(ctx.createOscillator());
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(hz, when);
-            const g = track(ctx.createGain());
-            g.gain.setValueAtTime(0.0001, when);
-            g.gain.exponentialRampToValueAtTime(gain, when + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, when + 0.55);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(when); osc.stop(when + 0.6);
-            const overtone = track(ctx.createOscillator());
-            overtone.type = "sine";
-            overtone.frequency.setValueAtTime(hz * 2.01, when);
-            const og = track(ctx.createGain());
-            og.gain.setValueAtTime(0.0001, when);
-            og.gain.exponentialRampToValueAtTime(gain * 0.22, when + 0.015);
-            og.gain.exponentialRampToValueAtTime(0.0001, when + 0.32);
-            overtone.connect(og); og.connect(ctx.destination);
-            overtone.start(when); overtone.stop(when + 0.36);
-          };
-          chime(now + 0.34, 783.99, 0.16);
-          chime(now + 0.62, 659.25, 0.15);
+          if (terminalAudioFade) { clearInterval(terminalAudioFade); terminalAudioFade = null; }
+          terminalAudioEl.pause();
+          terminalAudioEl.currentTime = 0;
+          terminalAudioEl.volume = 0.9;
+          const started = terminalAudioEl.play();
+          if (started && started.catch) started.catch(function () {});
         } catch (e) {}
       };
       const beginTerminalFlight = function () {
@@ -1780,12 +1748,6 @@
         document.body.classList.add("terminal-shaking");
         if (terminalStatus) terminalStatus.textContent = "Departure sequence · pushback from gate 07";
         if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence engaged. Opening the airliner archive.";
-        const onStart = function (event) {
-          if (event.target !== flyby) return;
-          flyby.removeEventListener("animationstart", onStart);
-          playTerminalAudio();
-        };
-        flyby.addEventListener("animationstart", onStart);
         flyby.addEventListener("animationend", function onEnd(event) {
           if (event.target !== flyby) return;
           flyby.removeEventListener("animationend", onEnd);
@@ -1804,6 +1766,7 @@
         terminalIsFlying = true;
         terminalLaunchButton.disabled = true;
         terminalLaunchButton.setAttribute("aria-pressed", "true");
+        if (!reducedMotion.matches) playTerminalAudio();
         if (reducedMotion.matches) {
           if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence engaged. Opening the airliner archive.";
           armTerminalFlightWatchdog();
