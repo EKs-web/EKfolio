@@ -8,6 +8,7 @@
   const tabsHost = document.getElementById("showcase-tabs");
   const grid = document.getElementById("showcase-grid");
   const openButton = document.getElementById("open-showcase-btn");
+  const carsButton = document.getElementById("open-cars-btn");
   const backButton = document.getElementById("showcase-back");
   const lightbox = document.getElementById("showcase-lightbox");
   const lightboxInner = lightbox ? lightbox.querySelector(".lightbox-inner") : null;
@@ -25,6 +26,8 @@
   let activeSpace = manifest[0];
   let lightboxRatio = 0;
   let lightboxTrigger = null;
+  let returnAnchorId = "dJets";
+  let returnTarget = openButton;
 
   const prettyLabel = function (space) {
     return String(space.label || space.id || "Photos").toLowerCase();
@@ -251,13 +254,32 @@
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     if (returnToJets === false) return;
-    const anchor = document.getElementById("dJets");
+    const anchor = document.getElementById(returnAnchorId) || document.getElementById("dJets");
     if (anchor) anchor.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
-    if (openButton) openButton.focus({ preventScroll: true });
+    if (returnTarget) returnTarget.focus({ preventScroll: true });
   };
 
-  if (openButton) openButton.addEventListener("click", function () { openShowcase(true); });
+  const selectSpace = function (spaceId) {
+    if (!spaceId) return;
+    const tab = tabs.find(function (t) { return t.dataset.space === spaceId; });
+    if (tab) selectTab(tab);
+  };
+
+  const openSpace = function (spaceId, updateHash, anchorId, trigger) {
+    selectSpace(spaceId);
+    returnAnchorId = anchorId || "dJets";
+    returnTarget = trigger || openButton;
+    openShowcase(updateHash);
+  };
+
+  if (openButton) openButton.addEventListener("click", function () { openSpace(null, true, "dJets", openButton); });
+  if (carsButton) carsButton.addEventListener("click", function () { openSpace("cars", true, "dGarage", carsButton); });
   if (backButton) backButton.addEventListener("click", function () { closeShowcase(true); });
+
+  window.FolioShowcase = {
+    open: function (spaceId) { openSpace(spaceId, true, spaceId === "cars" ? "dGarage" : "dJets", spaceId === "cars" ? carsButton : openButton); },
+    close: function () { closeShowcase(true); }
+  };
   document.querySelectorAll('.nav-link, .wordmark, .mobile-panel a, .nav-cta').forEach(function (link) {
     link.addEventListener("click", function () { closeShowcase(false); });
   });

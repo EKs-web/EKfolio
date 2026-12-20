@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   EKfolio redesign.
-  All hash targets: #main, #top, #dAbout, #dWork, #dJets, #dScramble, #dContact.
+  All hash targets: #main, #top, #dAbout, #dWork, #dJets, #dScramble, #dGarage, #dContact.
   Navigation links: #dAbout, #dWork, #dJets, #dContact. Section IDs: main, top, dAbout,
-  dWork, dJets, dScramble (alias), dJourney, dContact.
+  dWork, dJets, dScramble (alias), dGarage, dJourney, dContact.
   Changes: kept #dAbout; the standalone F-16 model viewer section is gone and its project
   cards point at #dJets; the supplied textured F-16 GLB now appears only in the fixed,
   non-blocking jet flyby, with persistent military mode, camo, mute,
@@ -823,6 +823,21 @@
             </button>
           </div>
           <p class="jet-status" id="jet-status">Tap launch to begin</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section jet-section" id="dGarage" aria-labelledby="garage-title">
+      <div class="container">
+        <p class="eyebrow reveal">Motor pool</p>
+        <h2 class="section-heading reveal reveal-heading" id="garage-title">Project: <span class="accent">Garage.</span></h2>
+        <p class="section-intro reveal">The other half of the archive. Four wheels at a time, parked in the photo archive.</p>
+        <div class="jet-card reveal">
+          <div class="jet-card-mark" aria-hidden="true">07 <span>·</span> Cars</div>
+          <div class="jet-actions">
+            <button class="archive-shortcut" id="open-cars-btn" type="button">Car archive →</button>
+          </div>
+          <p class="jet-status" id="garage-status">Garage is open — nothing parked yet.</p>
         </div>
       </div>
     </section>
