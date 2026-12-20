@@ -445,10 +445,14 @@
       syncMute();
       /* One-way: once military mode has been entered it is never written back off. */
       const safeMilitaryStorage = function (value) { try { if (value) localStorage.setItem("ek-military", "1"); } catch (e) {} };
-      const setMilitary = function (enabled) {
-        document.documentElement.classList.toggle("military-mode", enabled);
-        document.body.classList.toggle("military-mode", enabled);
-        if (enabled) { safeMilitaryStorage(true); if (jetAnnouncer) jetAnnouncer.textContent = "Military mode enabled."; }
+      /* Permanent: military mode is the site's look and can never be switched off. */
+      let militaryAnnounced = false;
+      const setMilitary = function () {
+        const was = document.body.classList.contains("military-mode");
+        document.documentElement.classList.add("military-mode");
+        document.body.classList.add("military-mode");
+        safeMilitaryStorage(true);
+        if (!was && !militaryAnnounced && jetAnnouncer) { militaryAnnounced = true; jetAnnouncer.textContent = "Military mode enabled."; }
       };
       if (document.documentElement.classList.contains("military-mode")) setMilitary(true);
 
@@ -977,7 +981,7 @@
       if (launchButton) launchButton.addEventListener("click", function () {
         if (isFlying) return;
         isFlying = true;
-        setMilitary(false);
+        setMilitary(true);
         launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
         if (reducedMotion.matches) {
           if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
