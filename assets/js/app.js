@@ -21,7 +21,7 @@
       let pointerY = 0;
 
       const setActiveLink = function (sectionId) {
-        const map = { dAbout: "dAbout", dWork: "dWork", dModel: "dWork", dJets: "dJets", dScramble: "dJets", dJourney: "dWork", dContact: "dContact" };
+        const map = { dAbout: "dAbout", dWork: "dWork", dModel: "dWork", dJets: "dJets", dTerminal: "dJets", dScramble: "dJets", dJourney: "dWork", dContact: "dContact" };
         const target = map[sectionId];
         navLinks.forEach(function (link) {
           const active = link.getAttribute("href") === "#" + target;
@@ -52,7 +52,7 @@
           if (candidates.length) setActiveLink(candidates[0].id);
           else setActiveLink(null);
         }, { rootMargin: "-18% 0px -58% 0px", threshold: 0 });
-        ["dAbout", "dWork", "dModel", "dJets", "dJourney", "dContact"].forEach(function (id) {
+        ["dAbout", "dWork", "dModel", "dJets", "dTerminal", "dJourney", "dContact"].forEach(function (id) {
           const section = document.getElementById(id);
           if (section) spy.observe(section);
         });
@@ -352,6 +352,10 @@
       const wildMuteButton = document.getElementById("wild-mute-toggle");
       const wildStatus = document.getElementById("wild-status");
       const wildAnnouncer = document.getElementById("wild-announcer");
+      const terminalLaunchButton = document.getElementById("launch-terminal");
+      const terminalMuteButton = document.getElementById("terminal-mute-toggle");
+      const terminalStatus = document.getElementById("terminal-status");
+      const terminalAnnouncer = document.getElementById("terminal-announcer");
       let isFlying = false;
       let jetOverlay = null;
       let flightResizeHandler = null;
@@ -454,6 +458,7 @@
         if (muteButton) { muteButton.setAttribute("aria-pressed", muted ? "true" : "false"); muteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
         if (garageMuteButton) { garageMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); garageMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
         if (wildMuteButton) { wildMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); wildMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
+        if (terminalMuteButton) { terminalMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); terminalMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
       };
       syncMute();
       /* One-way: once military mode has been entered it is never written back off. */
@@ -899,6 +904,7 @@
       if (muteButton) muteButton.addEventListener("click", toggleMute);
       if (garageMuteButton) garageMuteButton.addEventListener("click", toggleMute);
       if (wildMuteButton) wildMuteButton.addEventListener("click", toggleMute);
+      if (terminalMuteButton) terminalMuteButton.addEventListener("click", toggleMute);
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";
@@ -1337,17 +1343,10 @@
         whenCarModelReady(function (state) { if (carIsFlying) beginCarFlight(state); });
       });
 
-      /* Project: Wild — Animals field pass. Same shape as the Garage pass: a warmed
-         model-viewer carrying the 3D lion reparented into a fixed overlay, a synthesized
-         camera shutter and two answering birds, the aperture snapping shut, then a wipe
-         opens the Animals tab. */
-      const WILD_ASSET_URL = "assets/lion.glb";
+      /* Project: Wild — Animals field pass: a vector flock crossing a fixed overlay,
+         a synthesized camera shutter and two answering birds, the aperture snapping
+         shut, then a wipe opens the Animals tab. */
       const WILD_FLIGHT_MS = 1150;
-      const WILD_MODEL_WAIT_MS = 4000;
-      const wildSection = document.getElementById("dWild");
-      let wildModel = null;
-      let wildModelState = "idle";
-      let wildModelWaiters = [];
       let wildOverlay = null;
       let wildWipeEl = null;
       let wildWipeTimer = null;
@@ -1355,70 +1354,6 @@
       let wildResizeHandler = null;
       let wildIsFlying = false;
 
-      const settleWildModel = function (state) {
-        if (wildModelState === state) return;
-        wildModelState = state;
-        const waiters = wildModelWaiters;
-        wildModelWaiters = [];
-        waiters.forEach(function (fn) { fn(state); });
-      };
-      const buildWildModel = function () {
-        const model = document.createElement("model-viewer");
-        model.setAttribute("src", WILD_ASSET_URL);
-        model.setAttribute("alt", "");
-        model.setAttribute("aria-hidden", "true");
-        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "270deg 78deg 200%" : "270deg 78deg 150%");
-        model.setAttribute("max-camera-orbit", "auto auto 300%");
-        model.setAttribute("field-of-view", "38deg");
-        model.setAttribute("interaction-prompt", "none");
-        model.setAttribute("disable-zoom", "");
-        model.setAttribute("shadow-intensity", "0.5");
-        model.setAttribute("environment-image", "neutral");
-        model.setAttribute("exposure", "1.2");
-        model.setAttribute("loading", "eager");
-        model.addEventListener("load", function () { settleWildModel("ready"); });
-        model.addEventListener("error", function () { settleWildModel("failed"); });
-        return model;
-      };
-      const warmWildModel = function () {
-        if (wildModel || reducedMotion.matches) return;
-        wildModel = buildWildModel();
-        wildModel.classList.add("wild-preload");
-        document.body.appendChild(wildModel);
-        if (wildModelState === "idle") wildModelState = "loading";
-      };
-      /* Start the download while the visitor is still reading, not after they press the switch. */
-      const warmWildModelSoon = function () {
-        if (wildModel) return;
-        if ("requestIdleCallback" in window) window.requestIdleCallback(warmWildModel, { timeout: 2600 });
-        else window.setTimeout(warmWildModel, 900);
-      };
-      if (document.readyState === "complete") warmWildModelSoon();
-      else window.addEventListener("load", warmWildModelSoon, { once: true });
-      if (wildSection && "IntersectionObserver" in window) {
-        const wildWarmObserver = new IntersectionObserver(function (entries) {
-          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
-          wildWarmObserver.disconnect();
-          warmWildModel();
-        }, { rootMargin: "150% 0px" });
-        wildWarmObserver.observe(wildSection);
-      }
-      ["pointerenter", "focusin", "touchstart"].forEach(function (type) {
-        if (wildLaunchButton) wildLaunchButton.addEventListener(type, warmWildModel, { once: true, passive: true });
-      });
-      /* Resolves as soon as the lion is loaded or known to be broken, and never later
-         than WILD_MODEL_WAIT_MS so a stalled download cannot hold the page hostage. */
-      const whenWildModelReady = function (callback) {
-        if (wildModelState === "ready" || wildModelState === "failed") { callback(wildModelState); return; }
-        let settled = false;
-        const finish = function (state) {
-          if (settled) return;
-          settled = true;
-          callback(state);
-        };
-        wildModelWaiters.push(finish);
-        window.setTimeout(function () { finish(wildModelState === "ready" ? "ready" : "timeout"); }, WILD_MODEL_WAIT_MS);
-      };
       const armWildFlightWatchdog = function () {
         if (wildFlightWatchdog) clearTimeout(wildFlightWatchdog);
         wildFlightWatchdog = setTimeout(function () {
@@ -1440,13 +1375,6 @@
         if (wildResizeHandler) { window.removeEventListener("resize", wildResizeHandler); wildResizeHandler = null; }
         document.body.classList.remove("wild-shaking");
         if (wildOverlay) {
-          const model = wildOverlay.querySelector(".wild-flyby model-viewer");
-          if (model) {
-            model.classList.add("wild-preload");
-            model.style.width = "";
-            model.style.height = "";
-            document.body.appendChild(model);
-          }
           wildOverlay.remove();
           wildOverlay = null;
         }
@@ -1573,21 +1501,13 @@
         + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(240 50 50)"/>'
         + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(300 50 50)"/>'
         + '</svg>';
-      const beginWildFlight = function (modelState) {
+      const beginWildFlight = function () {
         wildOverlay = document.createElement("div");
         wildOverlay.className = "jet-overlay wild-overlay";
         wildOverlay.setAttribute("aria-hidden", "true");
         const vignette = document.createElement("div"); vignette.className = "jet-vignette";
-        const flyby = document.createElement("div"); flyby.className = "wild-flyby";
-        if (modelState !== "failed" && wildModel) {
-          /* The warmed element already holds the decoded mesh, so the pass only has to reparent it. */
-          wildModel.classList.remove("wild-preload");
-          flyby.appendChild(wildModel);
-        } else {
-          /* No WebGL or a broken download: the SVG flock still carries the pass. */
-          flyby.classList.add("wild-flyby-vector");
-          flyby.innerHTML = WILD_FLOCK_SVG;
-        }
+        const flyby = document.createElement("div"); flyby.className = "wild-flyby wild-flyby-vector";
+        flyby.innerHTML = WILD_FLOCK_SVG;
         const aperture = document.createElement("div"); aperture.className = "wild-aperture"; aperture.innerHTML = WILD_APERTURE_SVG;
         const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
         wildOverlay.appendChild(vignette);
@@ -1611,7 +1531,7 @@
           finishWildFlight();
         });
         armWildFlightWatchdog();
-        /* The dark wipe starts closing while the lion is still on screen. */
+        /* The dark wipe starts closing while the flock is still on screen. */
         wildWipeTimer = setTimeout(function () {
           wildWipeTimer = null;
           if (!wildIsFlying) return;
@@ -1638,10 +1558,199 @@
           window.setTimeout(go, 420);
           return;
         }
-        warmWildModel();
-        if (wildModelState === "ready" || wildModelState === "failed") { beginWildFlight(wildModelState); return; }
-        if (wildStatus) wildStatus.textContent = "Warming the lens · loading the lion…";
-        whenWildModelReady(function (state) { if (wildIsFlying) beginWildFlight(state); });
+        beginWildFlight();
+      });
+
+      /* Project: Terminal — commercial airliners departure pass. A vector airliner
+         silhouette crosses a fixed overlay on a synthesized turbofan drone and a
+         two-note cabin chime, then the flash and wipe hand over to the airliner archive. */
+      const TERMINAL_FLIGHT_MS = 1150;
+      let terminalOverlay = null;
+      let terminalWipeEl = null;
+      let terminalWipeTimer = null;
+      let terminalFlightWatchdog = null;
+      let terminalIsFlying = false;
+
+      const armTerminalFlightWatchdog = function () {
+        if (terminalFlightWatchdog) clearTimeout(terminalFlightWatchdog);
+        terminalFlightWatchdog = setTimeout(function () {
+          terminalFlightWatchdog = null;
+          if (terminalIsFlying) finishTerminalFlight();
+        }, TERMINAL_FLIGHT_MS + 1400);
+      };
+      const cleanupTerminalFlight = function () {
+        if (terminalFlightWatchdog) { clearTimeout(terminalFlightWatchdog); terminalFlightWatchdog = null; }
+        if (terminalWipeTimer) { clearTimeout(terminalWipeTimer); terminalWipeTimer = null; }
+        if (terminalWipeEl) { terminalWipeEl.remove(); terminalWipeEl = null; }
+        document.body.classList.remove("terminal-shaking");
+        if (terminalOverlay) { terminalOverlay.remove(); terminalOverlay = null; }
+        terminalIsFlying = false;
+        if (terminalLaunchButton) {
+          terminalLaunchButton.disabled = false;
+          terminalLaunchButton.setAttribute("aria-pressed", "false");
+        }
+        clearAudio();
+      };
+      const finishTerminalFlight = function () {
+        if (!terminalIsFlying) return;
+        const wipe = terminalWipeEl;
+        terminalWipeEl = null;
+        cleanupTerminalFlight();
+        if (terminalStatus) terminalStatus.textContent = "Departure complete · entering the airliner archive";
+        if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence complete. Opening the airliner archive.";
+        const openAirliners = function () {
+          if (window.FolioShowcase && typeof window.FolioShowcase.open === "function") window.FolioShowcase.open("airliners");
+        };
+        if (!wipe) { openAirliners(); return; }
+        openAirliners();
+        clearWipe(wipe, 560);
+      };
+      /* Turbofan spool: a detuned saw pair through a lowpass with air-rush noise,
+         then the two-note cabin chime (ding-dong) as the aircraft leaves the gate. */
+      const playTerminalAudio = function () {
+        if (muted) return;
+        try {
+          clearAudio();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext = audioContext || new AudioContextClass();
+          const ctx = audioContext;
+          if (audioSuspend) {
+            const pending = audioSuspend;
+            audioSuspend = null;
+            pending.then(function () { ctx.resume().catch(function () {}); });
+          }
+          if (ctx.state === "suspended") audioSuspend = ctx.resume().catch(function () {});
+          const now = ctx.currentTime;
+          const track = function (node) { if (node) activeAudio.push(node); return node; };
+          const master = track(ctx.createGain());
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.exponentialRampToValueAtTime(0.85, now + 0.16);
+          master.gain.setValueAtTime(0.85, now + 0.8);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+          master.connect(ctx.destination);
+
+          const filter = track(ctx.createBiquadFilter());
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(320, now);
+          filter.frequency.exponentialRampToValueAtTime(1100, now + 0.55);
+          filter.frequency.exponentialRampToValueAtTime(420, now + 1.3);
+          filter.Q.value = 0.9;
+          filter.connect(master);
+          [72, 73.4, 145].forEach(function (hz, index) {
+            const osc = track(ctx.createOscillator());
+            osc.type = index === 2 ? "triangle" : "sawtooth";
+            osc.frequency.setValueAtTime(hz, now);
+            osc.frequency.exponentialRampToValueAtTime(hz * 1.32, now + 0.6);
+            osc.frequency.exponentialRampToValueAtTime(hz * 1.08, now + 1.3);
+            const g = track(ctx.createGain());
+            g.gain.value = index === 2 ? 0.28 : 0.4;
+            osc.connect(g); g.connect(filter);
+            osc.start(now); osc.stop(now + 1.4);
+          });
+
+          const noise = track(ctx.createBufferSource());
+          noise.buffer = makeNoiseBuffer(ctx, 1.5);
+          noise.loop = true;
+          const noiseFilter = track(ctx.createBiquadFilter());
+          noiseFilter.type = "bandpass";
+          noiseFilter.frequency.setValueAtTime(900, now);
+          noiseFilter.frequency.exponentialRampToValueAtTime(2600, now + 0.55);
+          noiseFilter.frequency.exponentialRampToValueAtTime(1000, now + 1.3);
+          noiseFilter.Q.value = 0.7;
+          const noiseGain = track(ctx.createGain());
+          noiseGain.gain.setValueAtTime(0.0001, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.22, now + 0.2);
+          noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+          noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(master);
+          noise.start(now); noise.stop(now + 1.4);
+
+          const chime = function (when, hz, gain) {
+            const osc = track(ctx.createOscillator());
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(hz, when);
+            const g = track(ctx.createGain());
+            g.gain.setValueAtTime(0.0001, when);
+            g.gain.exponentialRampToValueAtTime(gain, when + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + 0.55);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(when); osc.stop(when + 0.6);
+            const overtone = track(ctx.createOscillator());
+            overtone.type = "sine";
+            overtone.frequency.setValueAtTime(hz * 2.01, when);
+            const og = track(ctx.createGain());
+            og.gain.setValueAtTime(0.0001, when);
+            og.gain.exponentialRampToValueAtTime(gain * 0.22, when + 0.015);
+            og.gain.exponentialRampToValueAtTime(0.0001, when + 0.32);
+            overtone.connect(og); og.connect(ctx.destination);
+            overtone.start(when); overtone.stop(when + 0.36);
+          };
+          chime(now + 0.34, 783.99, 0.16);
+          chime(now + 0.62, 659.25, 0.15);
+        } catch (e) {}
+      };
+      const TERMINAL_AIRLINER_SVG = '<svg viewBox="0 0 640 260" aria-hidden="true">'
+        + '<g class="terminal-plane">'
+        + '<path class="terminal-plane-tail" d="M92 128 L58 44 L104 46 L158 122 Z"/>'
+        + '<path class="terminal-plane-tail" d="M72 152 L14 134 L20 124 L92 136 Z"/>'
+        + '<path class="terminal-plane-wing" d="M300 156 L218 226 L246 232 L372 162 Z"/>'
+        + '<path class="terminal-plane-engine" d="M292 186 L338 178 C354 176 362 186 356 196 L346 202 L298 202 Z"/>'
+        + '<path class="terminal-plane-body" d="M28 142 C120 120 420 114 566 124 C600 126 622 134 628 144 C622 154 596 160 560 162 L128 164 C74 164 40 154 28 142 Z"/>'
+        + '<path class="terminal-plane-windows" d="M180 140 L536 136"/>'
+        + '</g></svg>';
+      const beginTerminalFlight = function () {
+        terminalOverlay = document.createElement("div");
+        terminalOverlay.className = "jet-overlay terminal-overlay";
+        terminalOverlay.setAttribute("aria-hidden", "true");
+        const vignette = document.createElement("div"); vignette.className = "jet-vignette";
+        const flyby = document.createElement("div"); flyby.className = "terminal-flyby";
+        flyby.innerHTML = TERMINAL_AIRLINER_SVG;
+        const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
+        terminalOverlay.appendChild(vignette);
+        terminalOverlay.appendChild(flyby);
+        terminalOverlay.appendChild(flash);
+        document.body.appendChild(terminalOverlay);
+        document.body.classList.add("terminal-shaking");
+        if (terminalStatus) terminalStatus.textContent = "Departure sequence · pushback from gate 07";
+        if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence engaged. Opening the airliner archive.";
+        const onStart = function (event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationstart", onStart);
+          playTerminalAudio();
+        };
+        flyby.addEventListener("animationstart", onStart);
+        flyby.addEventListener("animationend", function onEnd(event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationend", onEnd);
+          finishTerminalFlight();
+        });
+        armTerminalFlightWatchdog();
+        /* The dark wipe starts closing while the airliner is still on screen. */
+        terminalWipeTimer = setTimeout(function () {
+          terminalWipeTimer = null;
+          if (!terminalIsFlying) return;
+          terminalWipeEl = createWipe(300);
+        }, Math.round(TERMINAL_FLIGHT_MS * 0.62));
+      };
+      if (terminalLaunchButton) terminalLaunchButton.addEventListener("click", function () {
+        if (terminalIsFlying) return;
+        terminalIsFlying = true;
+        terminalLaunchButton.disabled = true;
+        terminalLaunchButton.setAttribute("aria-pressed", "true");
+        if (reducedMotion.matches) {
+          if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence engaged. Opening the airliner archive.";
+          armTerminalFlightWatchdog();
+          const flash = document.createElement("div");
+          flash.className = "jet-flash";
+          flash.setAttribute("aria-hidden", "true");
+          document.body.appendChild(flash);
+          let done = false;
+          const go = function () { if (done) return; done = true; flash.remove(); finishTerminalFlight(); };
+          flash.addEventListener("animationend", go);
+          window.setTimeout(go, 420);
+          return;
+        }
+        beginTerminalFlight();
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.

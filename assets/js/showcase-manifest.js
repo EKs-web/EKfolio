@@ -93,7 +93,28 @@ window.FOLIO_SHOWCASE = {
       badge: "Animals",
       folder: "assets/photos/animals",
       photos: [
-        { src: "assets/photos/animals/photo-01.jpg", title: "Lion 01", meta: "Animals · 1333 × 1600 · Photo: Charles J. Sharp / CC BY-SA 4.0", w: 1333, h: 1600 }
+        { src: "assets/photos/animals/photo-01.jpg", title: "Animal 01", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-02.jpg", title: "Animal 02", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-03.jpg", title: "Animal 03", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-04.jpg", title: "Animal 04", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-05.jpg", title: "Animal 05", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-06.jpg", title: "Animal 06", meta: "Animals · 900 × 1600", w: 900, h: 1600 },
+        { src: "assets/photos/animals/photo-07.jpg", title: "Animal 07", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-08.jpg", title: "Animal 08", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-09.jpg", title: "Animal 09", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-10.jpg", title: "Animal 10", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-11.jpg", title: "Animal 11", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-12.jpg", title: "Animal 12", meta: "Animals · 900 × 1600", w: 900, h: 1600 },
+        { src: "assets/photos/animals/photo-13.jpg", title: "Animal 13", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-14.jpg", title: "Animal 14", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-15.jpg", title: "Animal 15", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-16.jpg", title: "Animal 16", meta: "Animals · 1600 × 900", w: 1600, h: 900 },
+        { src: "assets/photos/animals/photo-17.jpg", title: "Animal 17", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-18.jpg", title: "Animal 18", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-19.jpg", title: "Animal 19", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-20.jpg", title: "Animal 20", meta: "Animals · 900 × 1600", w: 900, h: 1600 },
+        { src: "assets/photos/animals/photo-21.jpg", title: "Animal 21", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
+        { src: "assets/photos/animals/photo-22.jpg", title: "Animal 22", meta: "Animals · 900 × 1600", w: 900, h: 1600 }
       ]
     }
   ]

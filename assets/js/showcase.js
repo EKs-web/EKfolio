@@ -10,6 +10,7 @@
   const openButton = document.getElementById("open-showcase-btn");
   const carsButton = document.getElementById("open-cars-btn");
   const animalsButton = document.getElementById("open-wild-btn");
+  const airlinersButton = document.getElementById("open-airliners-btn");
   const backButton = document.getElementById("showcase-back");
   const lightbox = document.getElementById("showcase-lightbox");
   const lightboxInner = lightbox ? lightbox.querySelector(".lightbox-inner") : null;
@@ -276,12 +277,13 @@
   if (openButton) openButton.addEventListener("click", function () { openSpace(null, true, "dJets", openButton); });
   if (carsButton) carsButton.addEventListener("click", function () { openSpace("cars", true, "dGarage", carsButton); });
   if (animalsButton) animalsButton.addEventListener("click", function () { openSpace("animals", true, "dWild", animalsButton); });
+  if (airlinersButton) airlinersButton.addEventListener("click", function () { openSpace("airliners", true, "dTerminal", airlinersButton); });
   if (backButton) backButton.addEventListener("click", function () { closeShowcase(true); });
 
   window.FolioShowcase = {
     open: function (spaceId) {
-      const anchorId = spaceId === "cars" ? "dGarage" : spaceId === "animals" ? "dWild" : "dJets";
-      const trigger = spaceId === "cars" ? carsButton : spaceId === "animals" ? animalsButton : openButton;
+      const anchorId = spaceId === "cars" ? "dGarage" : spaceId === "animals" ? "dWild" : spaceId === "airliners" ? "dTerminal" : "dJets";
+      const trigger = spaceId === "cars" ? carsButton : spaceId === "animals" ? animalsButton : spaceId === "airliners" ? airlinersButton : openButton;
       openSpace(spaceId, true, anchorId, trigger);
     },
     close: function () { closeShowcase(true); }
