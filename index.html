@@ -373,6 +373,23 @@
     .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
     @media (prefers-reduced-motion: reduce) { .jet-flyby, .jet-speedlines, .jet-shockwave, .jet-vignette, body.jet-shaking #main, body.jet-shaking .site-header { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
 
+    /* Project: Garage — McLaren 720S flyby (mirrors the Afterburner pass) */
+    .car-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
+    .car-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 26px 40px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(255,45,45,.3)); }
+    .car-preload { position: fixed; left: 0; top: 0; width: 125vw; height: 125vh; opacity: 0; pointer-events: none; z-index: 0; }
+    body.car-shaking { --car-dur: 1150ms; }
+    @media (prefers-reduced-motion: no-preference) {
+      .car-flyby { animation: car-flight var(--car-dur, 1150ms) cubic-bezier(.3,.02,.58,1) both; }
+      @keyframes car-flight {
+        0% { transform: translate(calc(-50% - 105vw), calc(-50% + 5vh)) scale(.72) rotate(-1.6deg); filter: blur(1.6px); opacity: 0; }
+        8% { opacity: 1; }
+        52% { transform: translate(calc(-50% + 2vw), calc(-50% - 1vh)) scale(1.04) rotate(0deg); filter: blur(0); opacity: 1; }
+        100% { transform: translate(calc(-50% + 105vw), calc(-50% - 4vh)) scale(.92) rotate(1.4deg); filter: blur(1.6px); opacity: 1; }
+      }
+      body.car-shaking #main, body.car-shaking .site-header { animation: jet-screen-shake var(--car-dur, 1150ms) linear both; }
+    }
+    @media (prefers-reduced-motion: reduce) { .car-flyby, .car-overlay .jet-speedlines, .car-overlay .jet-vignette, body.car-shaking #main, body.car-shaking .site-header { animation: none !important; } .car-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
+
     /* Military Photos Archive view (transitioned to after F-16 flyby) */
     body.archive-open #main { display: none; }
     .military-archive { display: none; min-height: 100svh; padding: calc(var(--nav-height) + 42px) 0 110px; position: relative; z-index: 5; }
@@ -834,9 +851,26 @@
         <div class="jet-card reveal">
           <div class="jet-card-mark" aria-hidden="true">07 <span>·</span> Cars</div>
           <div class="jet-actions">
+            <button class="launch-switch" id="launch-car" type="button" aria-pressed="false">
+              <span class="switch-plate" aria-hidden="true">
+                <span class="switch-well"><span class="switch-knob"></span></span>
+              </span>
+              <span class="switch-copy">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 31.5 10.5 22c.9-2.4 2.8-3.8 5.3-3.8h16.4c2.5 0 4.4 1.4 5.3 3.8L41 31.5c.7 1.8-.1 3.5-2.2 3.5H39v2.2c0 1.1-.9 2-2 2h-2c-1.1 0-2-.9-2-2V35H15v2.2c0 1.1-.9 2-2 2h-2c-1.1 0-2-.9-2-2V35h-.2c-2.1 0-2.9-1.7-2.2-3.5Zm5.6-3.3h22.8l-2.5-6.2c-.3-.8-1-1.3-1.9-1.3h-14c-.9 0-1.6.5-1.9 1.3l-2.5 6.2Z" fill="currentColor"/></svg>
+                <span>Ignition sequence</span>
+              </span>
+            </button>
             <button class="archive-shortcut" id="open-cars-btn" type="button">Car archive →</button>
           </div>
-          <p class="jet-status" id="garage-status">Garage is open — nothing parked yet.</p>
+          <div class="jet-controls">
+            <p class="jet-sound-note">V8 soundtrack - best with headphones.</p>
+            <button class="mute-toggle" id="garage-mute-toggle" type="button" aria-label="Mute sound" aria-pressed="false">
+              <svg class="speaker-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-2a7 7 0 0 1 0 10m2-13a11 11 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="speaker-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="jet-status" id="garage-status">Garage is open — 6 cars parked.</p>
+          <p class="sr-only" id="garage-announcer" aria-live="polite"></p>
         </div>
       </div>
     </section>

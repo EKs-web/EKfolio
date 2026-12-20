@@ -78,7 +78,14 @@ window.FOLIO_SHOWCASE = {
       label: "Cars",
       badge: "Cars",
       folder: "assets/photos/cars",
-      photos: []
+      photos: [
+        { src: "assets/photos/cars/photo-01.jpg", title: "Car 01", meta: "Cars · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/cars/photo-02.jpg", title: "Car 02", meta: "Cars · 1600 × 1258", w: 1600, h: 1258 },
+        { src: "assets/photos/cars/photo-03.jpg", title: "Car 03", meta: "Cars · 1066 × 1600", w: 1066, h: 1600 },
+        { src: "assets/photos/cars/photo-04.jpg", title: "Car 04", meta: "Cars · 1066 × 1600", w: 1066, h: 1600 },
+        { src: "assets/photos/cars/photo-05.jpg", title: "Car 05", meta: "Cars · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/cars/photo-06.jpg", title: "Car 06", meta: "Cars · 1066 × 1600", w: 1066, h: 1600 },
+      ]
     },
     {
       id: "animals",

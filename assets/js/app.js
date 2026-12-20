@@ -341,6 +341,12 @@
       const jetStatus = document.getElementById("jet-status");
       const jetAnnouncer = document.getElementById("jet-announcer");
       const jetSection = document.getElementById("dJets");
+      /* Project: Garage sequence — same architecture as the F-16 pass, driving the McLaren 720S. */
+      const carLaunchButton = document.getElementById("launch-car");
+      const garageSection = document.getElementById("dGarage");
+      const garageMuteButton = document.getElementById("garage-mute-toggle");
+      const garageStatus = document.getElementById("garage-status");
+      const garageAnnouncer = document.getElementById("garage-announcer");
       let isFlying = false;
       let jetOverlay = null;
       let flightResizeHandler = null;
@@ -441,6 +447,7 @@
       try { muted = sessionStorage.getItem("ek-jet-muted") === "1"; } catch (e) { muted = false; }
       const syncMute = function () {
         if (muteButton) { muteButton.setAttribute("aria-pressed", muted ? "true" : "false"); muteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
+        if (garageMuteButton) { garageMuteButton.setAttribute("aria-pressed", muted ? "true" : "false"); garageMuteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
       };
       syncMute();
       /* One-way: once military mode has been entered it is never written back off. */
@@ -877,12 +884,14 @@
         showArchive();
         clearWipe(wipe, 560);
       };
-      if (muteButton) muteButton.addEventListener("click", function () {
+      const toggleMute = function () {
         muted = !muted;
         try { sessionStorage.setItem("ek-jet-muted", muted ? "1" : "0"); } catch (e) {}
         if (muted) clearAudio();
         syncMute();
-      });
+      };
+      if (muteButton) muteButton.addEventListener("click", toggleMute);
+      if (garageMuteButton) garageMuteButton.addEventListener("click", toggleMute);
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";
@@ -997,6 +1006,328 @@
            an empty frame, and starts on its own the moment the mesh is ready. */
         if (jetStatus) jetStatus.textContent = "Spooling up · loading airframe…";
         whenJetModelReady(function (state) { if (isFlying) beginFlight(state); });
+      });
+
+      /* Project: Garage — McLaren 720S ignition sequence. Same shape as the F-16 pass:
+         a warmed model-viewer reparented into a fixed overlay, a synthesized V8 rev,
+         speed lines, screen shake, and a wipe into the Cars tab of the showcase. */
+      const CAR_ASSET_URL = "assets/mclaren.glb";
+      const CAR_FLIGHT_MS = 1150;
+      const CAR_MODEL_WAIT_MS = 4000;
+      let carModel = null;
+      let carModelState = "idle";
+      let carModelWaiters = [];
+      let carOverlay = null;
+      let carWipeEl = null;
+      let carWipeTimer = null;
+      let carFlightWatchdog = null;
+      let carResizeHandler = null;
+      let carIsFlying = false;
+
+      const settleCarModel = function (state) {
+        if (carModelState === state) return;
+        carModelState = state;
+        const waiters = carModelWaiters;
+        carModelWaiters = [];
+        waiters.forEach(function (fn) { fn(state); });
+      };
+      const buildCarModel = function () {
+        const model = document.createElement("model-viewer");
+        model.setAttribute("src", CAR_ASSET_URL);
+        model.setAttribute("alt", "");
+        model.setAttribute("aria-hidden", "true");
+        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "270deg 78deg 165%" : "270deg 78deg 102%");
+        model.setAttribute("field-of-view", "38deg");
+        model.setAttribute("interaction-prompt", "none");
+        model.setAttribute("disable-zoom", "");
+        model.setAttribute("shadow-intensity", "0.4");
+        model.setAttribute("environment-image", "neutral");
+        model.setAttribute("exposure", "1.25");
+        model.setAttribute("loading", "eager");
+        model.addEventListener("load", function () { settleCarModel("ready"); });
+        model.addEventListener("error", function () { settleCarModel("failed"); });
+        return model;
+      };
+      const warmCarModel = function () {
+        if (carModel || reducedMotion.matches) return;
+        carModel = buildCarModel();
+        carModel.classList.add("car-preload");
+        document.body.appendChild(carModel);
+        if (carModelState === "idle") carModelState = "loading";
+      };
+      /* Start the download while the visitor is still reading, not after they press Ignition. */
+      const warmCarModelSoon = function () {
+        if (carModel) return;
+        if ("requestIdleCallback" in window) window.requestIdleCallback(warmCarModel, { timeout: 2600 });
+        else window.setTimeout(warmCarModel, 900);
+      };
+      if (document.readyState === "complete") warmCarModelSoon();
+      else window.addEventListener("load", warmCarModelSoon, { once: true });
+      if (garageSection && "IntersectionObserver" in window) {
+        const carWarmObserver = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+          carWarmObserver.disconnect();
+          warmCarModel();
+        }, { rootMargin: "150% 0px" });
+        carWarmObserver.observe(garageSection);
+      }
+      ["pointerenter", "focusin", "touchstart"].forEach(function (type) {
+        if (carLaunchButton) carLaunchButton.addEventListener(type, warmCarModel, { once: true, passive: true });
+      });
+      /* Resolves as soon as the car is loaded or known to be broken, and never later
+         than CAR_MODEL_WAIT_MS so a stalled download cannot hold the page hostage. */
+      const whenCarModelReady = function (callback) {
+        if (carModelState === "ready" || carModelState === "failed") { callback(carModelState); return; }
+        let settled = false;
+        const finish = function (state) {
+          if (settled) return;
+          settled = true;
+          callback(state);
+        };
+        carModelWaiters.push(finish);
+        window.setTimeout(function () { finish(carModelState === "ready" ? "ready" : "timeout"); }, CAR_MODEL_WAIT_MS);
+      };
+      const armCarFlightWatchdog = function () {
+        if (carFlightWatchdog) clearTimeout(carFlightWatchdog);
+        carFlightWatchdog = setTimeout(function () {
+          carFlightWatchdog = null;
+          if (carIsFlying) finishCarFlight();
+        }, CAR_FLIGHT_MS + 1400);
+      };
+      const sizeCarOverlay = function () {
+        if (!carOverlay) return;
+        const flying = carOverlay.querySelector(".car-flyby");
+        if (!flying) return;
+        flying.style.width = Math.round(window.innerWidth * 1.25) + "px";
+        flying.style.height = Math.round(window.innerHeight * 1.25) + "px";
+      };
+      /* V8 rev: starter crank, stacked firing orders through a soft-clip waveshaper, exhaust
+         noise and overrun crackle, all panned left to right across the pass. */
+      const playCarAudio = function () {
+        if (muted) return;
+        try {
+          clearAudio();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext = audioContext || new AudioContextClass();
+          const ctx = audioContext;
+          if (ctx.state === "suspended") { const resumed = ctx.resume(); if (resumed && resumed.catch) resumed.catch(function () {}); }
+          const now = ctx.currentTime + 0.01;
+          const pass = CAR_FLIGHT_MS / 1000;
+          const hit = now + pass * 0.5;
+          const end = now + pass + 0.35;
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.exponentialRampToValueAtTime(0.9, now + 0.07);
+          master.gain.setValueAtTime(0.9, end - 0.35);
+          master.gain.exponentialRampToValueAtTime(0.0001, end);
+          const limiter = ctx.createDynamicsCompressor();
+          limiter.threshold.value = -16; limiter.knee.value = 16; limiter.ratio.value = 8; limiter.attack.value = 0.003; limiter.release.value = 0.18;
+          master.connect(limiter);
+          limiter.connect(ctx.destination);
+          const track = function (node) { activeAudio.push(node); return node; };
+          const pan = ctx.createStereoPanner ? track(ctx.createStereoPanner()) : null;
+          let out = master;
+          if (pan) {
+            pan.pan.setValueAtTime(-0.85, now);
+            pan.pan.linearRampToValueAtTime(0.85, end);
+            pan.connect(master);
+            out = pan;
+          }
+          /* Starter motor: a short dry crank before the engine catches. */
+          const starter = track(ctx.createOscillator());
+          const starterGain = ctx.createGain();
+          starter.type = "sawtooth";
+          starter.frequency.setValueAtTime(46, now);
+          starter.frequency.linearRampToValueAtTime(128, now + 0.14);
+          starterGain.gain.setValueAtTime(0.0001, now);
+          starterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.03);
+          starterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+          const starterFilter = ctx.createBiquadFilter();
+          starterFilter.type = "bandpass"; starterFilter.frequency.value = 520; starterFilter.Q.value = 1.4;
+          starter.connect(starterFilter); starterFilter.connect(starterGain); starterGain.connect(out);
+          starter.start(now); starter.stop(now + 0.18);
+          /* Twin-turbo V8: stacked sawtooth firing orders through a soft-clip waveshaper. */
+          const shaper = ctx.createWaveShaper();
+          const curve = new Float32Array(256);
+          for (let i = 0; i < 256; i++) { const x = (i / 127.5) - 1; curve[i] = Math.tanh(x * 2.6); }
+          shaper.curve = curve;
+          shaper.oversample = "2x";
+          const engineFilter = track(ctx.createBiquadFilter());
+          engineFilter.type = "lowpass";
+          engineFilter.Q.value = 2.4;
+          engineFilter.frequency.setValueAtTime(420, now);
+          engineFilter.frequency.exponentialRampToValueAtTime(2100, hit);
+          engineFilter.frequency.exponentialRampToValueAtTime(3200, hit + 0.16);
+          engineFilter.frequency.exponentialRampToValueAtTime(900, end);
+          const engineGain = ctx.createGain();
+          engineGain.gain.setValueAtTime(0.0001, now + 0.10);
+          engineGain.gain.exponentialRampToValueAtTime(0.34, now + 0.2);
+          engineGain.gain.exponentialRampToValueAtTime(0.5, hit);
+          engineGain.gain.exponentialRampToValueAtTime(0.42, hit + 0.2);
+          engineGain.gain.exponentialRampToValueAtTime(0.0001, end);
+          [[1, 1], [0.5, 0.55], [1.5, 0.35], [2.01, 0.22]].forEach(function (pair) {
+            const osc = track(ctx.createOscillator());
+            const g = ctx.createGain();
+            osc.type = "sawtooth";
+            const base = 52 * pair[0];
+            const peak = 290 * pair[0];
+            osc.frequency.setValueAtTime(base, now);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.5, now + 0.14);
+            osc.frequency.exponentialRampToValueAtTime(peak, hit);
+            osc.frequency.exponentialRampToValueAtTime(peak * 1.12, hit + 0.16);
+            osc.frequency.exponentialRampToValueAtTime(base * 1.35, end);
+            g.gain.value = pair[1];
+            osc.connect(g); g.connect(shaper);
+            osc.start(now); osc.stop(end + 0.05);
+          });
+          shaper.connect(engineFilter);
+          engineFilter.connect(engineGain);
+          engineGain.connect(out);
+          /* Exhaust / tyre roar: band-passed noise swelling as the car passes. */
+          const noise = track(ctx.createBufferSource());
+          noise.buffer = makeNoiseBuffer(ctx, pass + 0.5);
+          const noiseFilter = track(ctx.createBiquadFilter());
+          noiseFilter.type = "bandpass";
+          noiseFilter.Q.value = 0.9;
+          noiseFilter.frequency.setValueAtTime(650, now);
+          noiseFilter.frequency.exponentialRampToValueAtTime(1700, hit);
+          noiseFilter.frequency.exponentialRampToValueAtTime(520, end);
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.0001, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.22, hit);
+          noiseGain.gain.exponentialRampToValueAtTime(0.0001, end);
+          noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(out);
+          noise.start(now);
+          /* Overrun crackle: three short pops as the throttle lifts. */
+          const pop = function (at, length, level, freq) {
+            const src = track(ctx.createBufferSource());
+            src.buffer = makeNoiseBuffer(ctx, length);
+            const f = track(ctx.createBiquadFilter());
+            f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(level, at);
+            g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+            src.connect(f); f.connect(g); g.connect(out);
+            src.start(at); src.stop(at + length);
+          };
+          pop(hit + 0.16, 0.09, 0.5, 240);
+          pop(hit + 0.28, 0.07, 0.38, 320);
+          pop(hit + 0.4, 0.06, 0.26, 420);
+        } catch (e) {}
+      };
+      const cleanupCarFlight = function () {
+        if (carFlightWatchdog) { clearTimeout(carFlightWatchdog); carFlightWatchdog = null; }
+        if (carWipeTimer) { clearTimeout(carWipeTimer); carWipeTimer = null; }
+        if (carWipeEl) { carWipeEl.remove(); carWipeEl = null; }
+        if (carResizeHandler) { window.removeEventListener("resize", carResizeHandler); carResizeHandler = null; }
+        document.body.classList.remove("car-shaking");
+        if (carOverlay) {
+          const model = carOverlay.querySelector(".car-flyby model-viewer");
+          if (model) {
+            model.classList.add("car-preload");
+            model.style.width = "";
+            model.style.height = "";
+            document.body.appendChild(model);
+          }
+          carOverlay.remove();
+          carOverlay = null;
+        }
+        carIsFlying = false;
+        if (carLaunchButton) {
+          carLaunchButton.disabled = false;
+          carLaunchButton.setAttribute("aria-pressed", "false");
+        }
+        clearAudio();
+      };
+      const finishCarFlight = function () {
+        const wipe = carWipeEl;
+        carWipeEl = null;
+        cleanupCarFlight();
+        if (garageStatus) garageStatus.textContent = "Sequence complete · entering the garage archive";
+        if (garageAnnouncer) garageAnnouncer.textContent = "Ignition sequence complete. Opening the car archive.";
+        const openCars = function () {
+          if (window.FolioShowcase && typeof window.FolioShowcase.open === "function") window.FolioShowcase.open("cars");
+        };
+        if (!wipe) { openCars(); return; }
+        openCars();
+        clearWipe(wipe, 560);
+      };
+      const beginCarFlight = function (modelState) {
+        if (garageStatus) garageStatus.textContent = "McLaren 720S rolling out…";
+        armCarFlightWatchdog();
+        carOverlay = document.createElement("div");
+        carOverlay.className = "jet-overlay car-overlay";
+        carOverlay.setAttribute("aria-hidden", "true");
+        const vignette = document.createElement("div"); vignette.className = "jet-vignette";
+        const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
+        const flyby = document.createElement("div"); flyby.className = "car-flyby";
+        /* The warmed element already holds the decoded mesh, so the pass only has to reparent it. */
+        if (modelState !== "failed" && carModel) {
+          carModel.classList.remove("car-preload");
+          flyby.appendChild(carModel);
+        }
+        const speedlines = document.createElement("div"); speedlines.className = "jet-speedlines";
+        for (let i = 0; i < 16; i++) {
+          const line = document.createElement("span");
+          line.className = "jet-speedline";
+          line.style.top = (6 + i * 5.8) + "%";
+          line.style.width = (16 + (i % 5) * 9) + "vw";
+          line.style.setProperty("--dur", (160 + (i % 4) * 46) + "ms");
+          line.style.setProperty("--delay", ((i * 37) % 220) + "ms");
+          speedlines.appendChild(line);
+        }
+        carOverlay.appendChild(vignette);
+        carOverlay.appendChild(flyby);
+        carOverlay.appendChild(speedlines);
+        carOverlay.appendChild(flash);
+        document.body.appendChild(carOverlay);
+        sizeCarOverlay();
+        document.body.classList.add("car-shaking");
+        carResizeHandler = function () { sizeCarOverlay(); };
+        window.addEventListener("resize", carResizeHandler, { passive: true });
+        const onStart = function (event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationstart", onStart);
+          playCarAudio();
+        };
+        flyby.addEventListener("animationstart", onStart);
+        flyby.addEventListener("animationend", function onEnd(event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationend", onEnd);
+          finishCarFlight();
+        });
+        /* The dark wipe starts closing while the car is still on screen. */
+        carWipeTimer = setTimeout(function () {
+          carWipeTimer = null;
+          if (!carIsFlying) return;
+          carWipeEl = createWipe(300);
+        }, Math.round(CAR_FLIGHT_MS * 0.62));
+      };
+      if (carLaunchButton) carLaunchButton.addEventListener("click", function () {
+        if (carIsFlying) return;
+        carIsFlying = true;
+        setMilitary(true);
+        carLaunchButton.disabled = true;
+        carLaunchButton.setAttribute("aria-pressed", "true");
+        if (reducedMotion.matches) {
+          if (garageStatus) garageStatus.textContent = "Ignition sequence engaged…";
+          if (garageAnnouncer) garageAnnouncer.textContent = "Ignition sequence engaged. Opening the car archive.";
+          armCarFlightWatchdog();
+          const flash = document.createElement("div");
+          flash.className = "jet-flash";
+          flash.setAttribute("aria-hidden", "true");
+          document.body.appendChild(flash);
+          let done = false;
+          const go = function () { if (done) return; done = true; flash.remove(); finishCarFlight(); };
+          flash.addEventListener("animationend", go);
+          window.setTimeout(go, 420);
+          return;
+        }
+        warmCarModel();
+        if (carModelState === "ready" || carModelState === "failed") { beginCarFlight(carModelState); return; }
+        if (garageStatus) garageStatus.textContent = "Warming the engine · loading the McLaren…";
+        whenCarModelReady(function (state) { if (carIsFlying) beginCarFlight(state); });
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.
