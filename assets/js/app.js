@@ -1561,15 +1561,84 @@
         beginWildFlight();
       });
 
-      /* Project: Terminal — commercial airliners departure pass. A vector airliner
-         silhouette crosses a fixed overlay on a synthesized turbofan drone and a
-         two-note cabin chime, then the flash and wipe hand over to the airliner archive. */
+      /* Project: Terminal — commercial airliners departure pass. The United 777 GLB is
+         warmed in a model-viewer, reparented into a fixed overlay and flown across on a
+         synthesized turbofan drone and a two-note cabin chime, then the flash and wipe
+         hand over to the airliner archive. */
+      const TERMINAL_ASSET_URL = "assets/b777.glb";
       const TERMINAL_FLIGHT_MS = 1150;
+      const TERMINAL_MODEL_WAIT_MS = 4000;
       let terminalOverlay = null;
       let terminalWipeEl = null;
       let terminalWipeTimer = null;
       let terminalFlightWatchdog = null;
       let terminalIsFlying = false;
+      let terminalModel = null;
+      let terminalModelState = "idle";
+      let terminalModelWaiters = [];
+      const settleTerminalModel = function (state) {
+        if (terminalModelState === state) return;
+        terminalModelState = state;
+        const waiters = terminalModelWaiters;
+        terminalModelWaiters = [];
+        waiters.forEach(function (fn) { fn(state); });
+      };
+      const buildTerminalModel = function () {
+        const model = document.createElement("model-viewer");
+        model.setAttribute("src", TERMINAL_ASSET_URL);
+        model.setAttribute("alt", "");
+        model.setAttribute("aria-hidden", "true");
+        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "300deg 66deg 200%" : "300deg 66deg 124%");
+        model.setAttribute("field-of-view", "36deg");
+        model.setAttribute("interaction-prompt", "none");
+        model.setAttribute("disable-zoom", "");
+        model.setAttribute("shadow-intensity", "0.4");
+        model.setAttribute("environment-image", "neutral");
+        model.setAttribute("exposure", "1.15");
+        model.setAttribute("loading", "eager");
+        model.addEventListener("load", function () { settleTerminalModel("ready"); });
+        model.addEventListener("error", function () { settleTerminalModel("failed"); });
+        return model;
+      };
+      const warmTerminalModel = function () {
+        if (terminalModel || reducedMotion.matches) return;
+        terminalModel = buildTerminalModel();
+        terminalModel.classList.add("terminal-preload");
+        document.body.appendChild(terminalModel);
+        if (terminalModelState === "idle") terminalModelState = "loading";
+      };
+      const warmTerminalModelSoon = function () {
+        if (terminalModel) return;
+        if ("requestIdleCallback" in window) window.requestIdleCallback(warmTerminalModel, { timeout: 2600 });
+        else window.setTimeout(warmTerminalModel, 900);
+      };
+      if (document.readyState === "complete") warmTerminalModelSoon();
+      else window.addEventListener("load", warmTerminalModelSoon, { once: true });
+      const terminalSection = document.getElementById("dTerminal");
+      if (terminalSection && "IntersectionObserver" in window) {
+        const terminalWarmObserver = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+          terminalWarmObserver.disconnect();
+          warmTerminalModel();
+        }, { rootMargin: "600px 0px" });
+        terminalWarmObserver.observe(terminalSection);
+      }
+      if (terminalLaunchButton) {
+        ["pointerenter", "focusin", "touchstart"].forEach(function (type) {
+          terminalLaunchButton.addEventListener(type, warmTerminalModel, { once: true, passive: true });
+        });
+      }
+      const whenTerminalModelReady = function (callback) {
+        if (terminalModelState === "ready" || terminalModelState === "failed") { callback(terminalModelState); return; }
+        let settled = false;
+        const finish = function (state) {
+          if (settled) return;
+          settled = true;
+          callback(state);
+        };
+        terminalModelWaiters.push(finish);
+        window.setTimeout(function () { finish(terminalModelState === "ready" ? "ready" : "timeout"); }, TERMINAL_MODEL_WAIT_MS);
+      };
 
       const armTerminalFlightWatchdog = function () {
         if (terminalFlightWatchdog) clearTimeout(terminalFlightWatchdog);
@@ -1583,6 +1652,10 @@
         if (terminalWipeTimer) { clearTimeout(terminalWipeTimer); terminalWipeTimer = null; }
         if (terminalWipeEl) { terminalWipeEl.remove(); terminalWipeEl = null; }
         document.body.classList.remove("terminal-shaking");
+        if (terminalModel) {
+          terminalModel.classList.add("terminal-preload");
+          document.body.appendChild(terminalModel);
+        }
         if (terminalOverlay) { terminalOverlay.remove(); terminalOverlay = null; }
         terminalIsFlying = false;
         if (terminalLaunchButton) {
@@ -1689,22 +1762,16 @@
           chime(now + 0.62, 659.25, 0.15);
         } catch (e) {}
       };
-      const TERMINAL_AIRLINER_SVG = '<svg viewBox="0 0 640 260" aria-hidden="true">'
-        + '<g class="terminal-plane">'
-        + '<path class="terminal-plane-tail" d="M92 128 L58 44 L104 46 L158 122 Z"/>'
-        + '<path class="terminal-plane-tail" d="M72 152 L14 134 L20 124 L92 136 Z"/>'
-        + '<path class="terminal-plane-wing" d="M300 156 L218 226 L246 232 L372 162 Z"/>'
-        + '<path class="terminal-plane-engine" d="M292 186 L338 178 C354 176 362 186 356 196 L346 202 L298 202 Z"/>'
-        + '<path class="terminal-plane-body" d="M28 142 C120 120 420 114 566 124 C600 126 622 134 628 144 C622 154 596 160 560 162 L128 164 C74 164 40 154 28 142 Z"/>'
-        + '<path class="terminal-plane-windows" d="M180 140 L536 136"/>'
-        + '</g></svg>';
       const beginTerminalFlight = function () {
         terminalOverlay = document.createElement("div");
         terminalOverlay.className = "jet-overlay terminal-overlay";
         terminalOverlay.setAttribute("aria-hidden", "true");
         const vignette = document.createElement("div"); vignette.className = "jet-vignette";
         const flyby = document.createElement("div"); flyby.className = "terminal-flyby";
-        flyby.innerHTML = TERMINAL_AIRLINER_SVG;
+        if (terminalModel && terminalModelState !== "failed") {
+          terminalModel.classList.remove("terminal-preload");
+          flyby.appendChild(terminalModel);
+        }
         const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
         terminalOverlay.appendChild(vignette);
         terminalOverlay.appendChild(flyby);
@@ -1750,7 +1817,10 @@
           window.setTimeout(go, 420);
           return;
         }
-        beginTerminalFlight();
+        warmTerminalModel();
+        if (terminalModelState === "ready" || terminalModelState === "failed") { beginTerminalFlight(); return; }
+        if (terminalStatus) terminalStatus.textContent = "Spooling up · loading the 777…";
+        whenTerminalModelReady(function () { if (terminalIsFlying) beginTerminalFlight(); });
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.
