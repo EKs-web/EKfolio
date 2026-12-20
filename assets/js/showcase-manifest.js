@@ -114,7 +114,19 @@ window.FOLIO_SHOWCASE = {
         { src: "assets/photos/animals/photo-19.jpg", title: "Animal 19", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
         { src: "assets/photos/animals/photo-20.jpg", title: "Animal 20", meta: "Animals · 900 × 1600", w: 900, h: 1600 },
         { src: "assets/photos/animals/photo-21.jpg", title: "Animal 21", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
-        { src: "assets/photos/animals/photo-22.jpg", title: "Animal 22", meta: "Animals · 900 × 1600", w: 900, h: 1600 }
+        { src: "assets/photos/animals/photo-22.jpg", title: "Animal 22", meta: "Animals · 900 × 1600", w: 900, h: 1600 },
+        { src: "assets/photos/animals/photo-23.jpg", title: "Animal 23", meta: "Animals · 1600 × 900", w: 1600, h: 900 },
+        { src: "assets/photos/animals/photo-24.jpg", title: "Animal 24", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-25.jpg", title: "Animal 25", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-26.jpg", title: "Animal 26", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-27.jpg", title: "Animal 27", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
+        { src: "assets/photos/animals/photo-28.jpg", title: "Animal 28", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
+        { src: "assets/photos/animals/photo-29.jpg", title: "Animal 29", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
+        { src: "assets/photos/animals/photo-30.jpg", title: "Animal 30", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-31.jpg", title: "Animal 31", meta: "Animals · 1600 × 1067", w: 1600, h: 1067 },
+        { src: "assets/photos/animals/photo-32.jpg", title: "Animal 32", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-33.jpg", title: "Animal 33", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 },
+        { src: "assets/photos/animals/photo-34.jpg", title: "Animal 34", meta: "Animals · 1600 × 1066", w: 1600, h: 1066 }
       ]
     }
   ]
