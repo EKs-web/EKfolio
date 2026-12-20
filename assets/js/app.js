@@ -1337,19 +1337,119 @@
         whenCarModelReady(function (state) { if (carIsFlying) beginCarFlight(state); });
       });
 
-      /* Project: Wild — Animals field pass. No 3D asset: a flock crosses the frame with a
-         synthesized camera shutter and two answering birds, then a wipe opens the Animals tab. */
+      /* Project: Wild — Animals field pass. Same shape as the Garage pass: a warmed
+         model-viewer carrying the 3D lion reparented into a fixed overlay, a synthesized
+         camera shutter and two answering birds, the aperture snapping shut, then a wipe
+         opens the Animals tab. */
+      const WILD_ASSET_URL = "assets/lion.glb";
       const WILD_FLIGHT_MS = 1150;
+      const WILD_MODEL_WAIT_MS = 4000;
+      const wildSection = document.getElementById("dWild");
+      let wildModel = null;
+      let wildModelState = "idle";
+      let wildModelWaiters = [];
       let wildOverlay = null;
       let wildWipeEl = null;
       let wildWipeTimer = null;
       let wildFlightWatchdog = null;
+      let wildResizeHandler = null;
       let wildIsFlying = false;
+
+      const settleWildModel = function (state) {
+        if (wildModelState === state) return;
+        wildModelState = state;
+        const waiters = wildModelWaiters;
+        wildModelWaiters = [];
+        waiters.forEach(function (fn) { fn(state); });
+      };
+      const buildWildModel = function () {
+        const model = document.createElement("model-viewer");
+        model.setAttribute("src", WILD_ASSET_URL);
+        model.setAttribute("alt", "");
+        model.setAttribute("aria-hidden", "true");
+        model.setAttribute("camera-orbit", window.matchMedia("(orientation: portrait)").matches ? "270deg 78deg 200%" : "270deg 78deg 150%");
+        model.setAttribute("max-camera-orbit", "auto auto 300%");
+        model.setAttribute("field-of-view", "38deg");
+        model.setAttribute("interaction-prompt", "none");
+        model.setAttribute("disable-zoom", "");
+        model.setAttribute("shadow-intensity", "0.5");
+        model.setAttribute("environment-image", "neutral");
+        model.setAttribute("exposure", "1.2");
+        model.setAttribute("loading", "eager");
+        model.addEventListener("load", function () { settleWildModel("ready"); });
+        model.addEventListener("error", function () { settleWildModel("failed"); });
+        return model;
+      };
+      const warmWildModel = function () {
+        if (wildModel || reducedMotion.matches) return;
+        wildModel = buildWildModel();
+        wildModel.classList.add("wild-preload");
+        document.body.appendChild(wildModel);
+        if (wildModelState === "idle") wildModelState = "loading";
+      };
+      /* Start the download while the visitor is still reading, not after they press the switch. */
+      const warmWildModelSoon = function () {
+        if (wildModel) return;
+        if ("requestIdleCallback" in window) window.requestIdleCallback(warmWildModel, { timeout: 2600 });
+        else window.setTimeout(warmWildModel, 900);
+      };
+      if (document.readyState === "complete") warmWildModelSoon();
+      else window.addEventListener("load", warmWildModelSoon, { once: true });
+      if (wildSection && "IntersectionObserver" in window) {
+        const wildWarmObserver = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+          wildWarmObserver.disconnect();
+          warmWildModel();
+        }, { rootMargin: "150% 0px" });
+        wildWarmObserver.observe(wildSection);
+      }
+      ["pointerenter", "focusin", "touchstart"].forEach(function (type) {
+        if (wildLaunchButton) wildLaunchButton.addEventListener(type, warmWildModel, { once: true, passive: true });
+      });
+      /* Resolves as soon as the lion is loaded or known to be broken, and never later
+         than WILD_MODEL_WAIT_MS so a stalled download cannot hold the page hostage. */
+      const whenWildModelReady = function (callback) {
+        if (wildModelState === "ready" || wildModelState === "failed") { callback(wildModelState); return; }
+        let settled = false;
+        const finish = function (state) {
+          if (settled) return;
+          settled = true;
+          callback(state);
+        };
+        wildModelWaiters.push(finish);
+        window.setTimeout(function () { finish(wildModelState === "ready" ? "ready" : "timeout"); }, WILD_MODEL_WAIT_MS);
+      };
+      const armWildFlightWatchdog = function () {
+        if (wildFlightWatchdog) clearTimeout(wildFlightWatchdog);
+        wildFlightWatchdog = setTimeout(function () {
+          wildFlightWatchdog = null;
+          if (wildIsFlying) finishWildFlight();
+        }, WILD_FLIGHT_MS + 1400);
+      };
+      const sizeWildOverlay = function () {
+        if (!wildOverlay) return;
+        const flying = wildOverlay.querySelector(".wild-flyby");
+        if (!flying) return;
+        flying.style.width = Math.round(window.innerWidth * 1.25) + "px";
+        flying.style.height = Math.round(window.innerHeight * 1.25) + "px";
+      };
       const cleanupWildFlight = function () {
         if (wildFlightWatchdog) { clearTimeout(wildFlightWatchdog); wildFlightWatchdog = null; }
         if (wildWipeTimer) { clearTimeout(wildWipeTimer); wildWipeTimer = null; }
         if (wildWipeEl) { wildWipeEl.remove(); wildWipeEl = null; }
-        if (wildOverlay) { wildOverlay.remove(); wildOverlay = null; }
+        if (wildResizeHandler) { window.removeEventListener("resize", wildResizeHandler); wildResizeHandler = null; }
+        document.body.classList.remove("wild-shaking");
+        if (wildOverlay) {
+          const model = wildOverlay.querySelector(".wild-flyby model-viewer");
+          if (model) {
+            model.classList.add("wild-preload");
+            model.style.width = "";
+            model.style.height = "";
+            document.body.appendChild(model);
+          }
+          wildOverlay.remove();
+          wildOverlay = null;
+        }
         wildIsFlying = false;
         if (wildLaunchButton) {
           wildLaunchButton.disabled = false;
@@ -1473,33 +1573,50 @@
         + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(240 50 50)"/>'
         + '<path d="M50 24 73 10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(300 50 50)"/>'
         + '</svg>';
-      const beginWildFlight = function () {
+      const beginWildFlight = function (modelState) {
         wildOverlay = document.createElement("div");
         wildOverlay.className = "jet-overlay wild-overlay";
         wildOverlay.setAttribute("aria-hidden", "true");
         const vignette = document.createElement("div"); vignette.className = "jet-vignette";
+        const flyby = document.createElement("div"); flyby.className = "wild-flyby";
+        if (modelState !== "failed" && wildModel) {
+          /* The warmed element already holds the decoded mesh, so the pass only has to reparent it. */
+          wildModel.classList.remove("wild-preload");
+          flyby.appendChild(wildModel);
+        } else {
+          /* No WebGL or a broken download: the SVG flock still carries the pass. */
+          flyby.classList.add("wild-flyby-vector");
+          flyby.innerHTML = WILD_FLOCK_SVG;
+        }
         const aperture = document.createElement("div"); aperture.className = "wild-aperture"; aperture.innerHTML = WILD_APERTURE_SVG;
-        const flyby = document.createElement("div"); flyby.className = "wild-flyby"; flyby.innerHTML = WILD_FLOCK_SVG;
         const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true");
         wildOverlay.appendChild(vignette);
-        wildOverlay.appendChild(aperture);
         wildOverlay.appendChild(flyby);
+        wildOverlay.appendChild(aperture);
         wildOverlay.appendChild(flash);
         document.body.appendChild(wildOverlay);
-        playWildAudio();
+        sizeWildOverlay();
+        wildResizeHandler = function () { sizeWildOverlay(); };
+        window.addEventListener("resize", wildResizeHandler, { passive: true });
+        document.body.classList.add("wild-shaking");
+        const onStart = function (event) {
+          if (event.target !== flyby) return;
+          flyby.removeEventListener("animationstart", onStart);
+          playWildAudio();
+        };
+        flyby.addEventListener("animationstart", onStart);
         flyby.addEventListener("animationend", function onEnd(event) {
           if (event.target !== flyby) return;
           flyby.removeEventListener("animationend", onEnd);
           finishWildFlight();
         });
+        armWildFlightWatchdog();
+        /* The dark wipe starts closing while the lion is still on screen. */
         wildWipeTimer = setTimeout(function () {
           wildWipeTimer = null;
           if (!wildIsFlying) return;
           wildWipeEl = createWipe(300);
         }, Math.round(WILD_FLIGHT_MS * 0.62));
-        wildFlightWatchdog = setTimeout(function () {
-          if (wildIsFlying) finishWildFlight();
-        }, WILD_FLIGHT_MS + 1400);
       };
       if (wildLaunchButton) wildLaunchButton.addEventListener("click", function () {
         if (wildIsFlying) return;
@@ -1509,14 +1626,22 @@
         wildLaunchButton.setAttribute("aria-pressed", "true");
         if (wildStatus) wildStatus.textContent = "Shutter open…";
         if (reducedMotion.matches) {
+          if (wildAnnouncer) wildAnnouncer.textContent = "Shutter sequence engaged. Opening the wildlife archive.";
+          armWildFlightWatchdog();
           const flash = document.createElement("div");
           flash.className = "jet-flash";
           flash.setAttribute("aria-hidden", "true");
           document.body.appendChild(flash);
-          window.setTimeout(function () { flash.remove(); finishWildFlight(); }, 420);
+          let done = false;
+          const go = function () { if (done) return; done = true; flash.remove(); finishWildFlight(); };
+          flash.addEventListener("animationend", go);
+          window.setTimeout(go, 420);
           return;
         }
-        beginWildFlight();
+        warmWildModel();
+        if (wildModelState === "ready" || wildModelState === "failed") { beginWildFlight(wildModelState); return; }
+        if (wildStatus) wildStatus.textContent = "Warming the lens · loading the lion…";
+        whenWildModelReady(function (state) { if (wildIsFlying) beginWildFlight(state); });
       });
 
       /* Index numerals: split into single digits so each one can arrive on its own beat.
