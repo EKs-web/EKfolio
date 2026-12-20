@@ -131,21 +131,20 @@
     /* Hero */
     #top { position: relative; display: grid; min-height: 100svh; align-items: center; overflow: hidden; isolation: isolate; padding: calc(var(--nav-height) + 60px) 0 86px; }
     .hero-content { position: relative; max-width: 1000px; margin: 0 auto; text-align: center; }
-    .hero-content .eyebrow { margin-top: 26px; }
-    .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; }
+    .hero-content .eyebrow { margin-top: 26px; text-shadow: 0 1px 2px rgba(6,7,9,.65), 0 1px 10px rgba(6,7,9,.7); }
+    .hero-title { max-width: 1000px; margin: 0 auto; font-size: clamp(58px,10.2vw,124px); line-height: .89; letter-spacing: -.075em; font-weight: 800; text-shadow: 0 1px 3px rgba(6,7,9,.5), 0 2px 18px rgba(6,7,9,.55); }
+    .hero-content .button-ghost { text-shadow: 0 1px 2px rgba(6,7,9,.6), 0 1px 10px rgba(6,7,9,.7); }
     .hero-title span { display: inline-block; padding: .08em .1em .12em; margin-inline: -.1em; color: var(--red); }
     .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
     .scroll-cue { position: absolute; bottom: 34px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: var(--text-dim); font-size: 10px; letter-spacing: .16em; }
     .scroll-line { width: 1px; height: 34px; transform-origin: top; background: linear-gradient(var(--red),transparent); }
-    /* Hero frames: three archive plates cross-fading behind the type under a heavy scrim.
+    /* Hero frames: three archive plates cross-fading full-bleed behind the type.
        They are decoration only, so the whole layer is hidden from assistive tech. */
-    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: 1; pointer-events: none; -webkit-mask-image: radial-gradient(120% 100% at 50% 46%,#000 0%,#000 62%,rgba(0,0,0,.7) 84%,rgba(0,0,0,0) 100%); mask-image: radial-gradient(120% 100% at 50% 46%,#000 0%,#000 62%,rgba(0,0,0,.7) 84%,rgba(0,0,0,0) 100%); }
-    .hero-frames::after { position: absolute; inset: 0; background: radial-gradient(70% 46% at 50% 50%,rgba(0,0,0,.82) 0%,rgba(0,0,0,.8) 46%,rgba(0,0,0,.66) 72%,rgba(6,7,9,.3) 90%,rgba(6,7,9,.05) 100%); content: ""; }
+    .hero-frames { position: absolute; z-index: -1; inset: 0; width: 100%; overflow: hidden; opacity: 1; pointer-events: none; }
     .hero-frame { position: absolute; inset: 0; margin: 0; opacity: 0; }
     /* The plates feather into the page at the bottom instead of ending on a cut line:
        a progressive blur (strongest at the very bottom edge, gone at the top of the
-       band) under a fade to the page colour. Above the band the mask and scrim are
-       untouched, so the wordmark's contrast is exactly what it was. */
+       band) under a fade to the page colour. Above the band the plates run full-bleed. */
     .hero-veil { position: absolute; right: 0; bottom: 0; left: 0; height: 24%; pointer-events: none; background: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.26) 42%,rgba(0,0,0,.68) 74%,var(--bg) 100%); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); -webkit-mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); }
     .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.32) contrast(1.05) brightness(1); }
     @media (prefers-reduced-motion: no-preference) {
