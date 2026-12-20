@@ -92,7 +92,9 @@ window.FOLIO_SHOWCASE = {
       label: "Animals",
       badge: "Animals",
       folder: "assets/photos/animals",
-      photos: []
+      photos: [
+        { src: "assets/photos/animals/photo-01.jpg", title: "Lion 01", meta: "Animals · 1333 × 1600 · Photo: Charles J. Sharp / CC BY-SA 4.0", w: 1333, h: 1600 }
+      ]
     }
   ]
 };
