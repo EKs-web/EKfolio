@@ -338,7 +338,6 @@
       const lightboxMeta = document.getElementById("lightbox-meta");
       const lightboxClose = document.getElementById("lightbox-close");
       const muteButton = document.getElementById("mute-toggle");
-      const standDownButton = document.getElementById("stand-down");
       const jetStatus = document.getElementById("jet-status");
       const jetAnnouncer = document.getElementById("jet-announcer");
       const jetSection = document.getElementById("dJets");
@@ -444,13 +443,12 @@
         if (muteButton) { muteButton.setAttribute("aria-pressed", muted ? "true" : "false"); muteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
       };
       syncMute();
-      const safeMilitaryStorage = function (value) { try { if (value) localStorage.setItem("ek-military", "1"); else localStorage.removeItem("ek-military"); } catch (e) {} };
+      /* One-way: once military mode has been entered it is never written back off. */
+      const safeMilitaryStorage = function (value) { try { if (value) localStorage.setItem("ek-military", "1"); } catch (e) {} };
       const setMilitary = function (enabled) {
         document.documentElement.classList.toggle("military-mode", enabled);
         document.body.classList.toggle("military-mode", enabled);
-        if (standDownButton) standDownButton.hidden = !enabled;
-        safeMilitaryStorage(enabled);
-        if (jetAnnouncer) jetAnnouncer.textContent = enabled ? "Military mode enabled." : "Military mode disabled.";
+        if (enabled) { safeMilitaryStorage(true); if (jetAnnouncer) jetAnnouncer.textContent = "Military mode enabled."; }
       };
       if (document.documentElement.classList.contains("military-mode")) setMilitary(true);
 
@@ -875,21 +873,12 @@
         showArchive();
         clearWipe(wipe, 560);
       };
-      const standDown = function () {
-        cleanupFlight();
-        clearAudio();
-        closeMilitaryArchive(true);
-        setMilitary(false);
-        if (jetStatus) jetStatus.textContent = "Stand down · system normal";
-        if (launchButton) launchButton.setAttribute("aria-pressed", "false");
-      };
       if (muteButton) muteButton.addEventListener("click", function () {
         muted = !muted;
         try { sessionStorage.setItem("ek-jet-muted", muted ? "1" : "0"); } catch (e) {}
         if (muted) clearAudio();
         syncMute();
       });
-      if (standDownButton) standDownButton.addEventListener("click", standDown);
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";

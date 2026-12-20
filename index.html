@@ -6,7 +6,7 @@
   dWork, dJets, dScramble (alias), dJourney, dContact.
   Changes: kept #dAbout; the standalone F-16 model viewer section is gone and its project
   cards point at #dJets; the supplied textured F-16 GLB now appears only in the fixed,
-  non-blocking jet flyby, with persistent military mode, camo, mute/stand-down,
+  non-blocking jet flyby, with persistent military mode, camo, mute,
   reduced-motion flash, asset fallback, and #dJets/#dScramble navigation; retained
   responsive, accessible UI.
 -->
@@ -332,8 +332,6 @@
       }
     }
     .camo-overlay { z-index: 2; }
-    .stand-down { position: fixed; z-index: 60; top: calc(var(--nav-height) + 14px); right: 22px; padding: 11px 16px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); background: rgba(0,0,0,.78); font: 700 11px/1 var(--sans); letter-spacing: .15em; cursor: pointer; }
-    .stand-down[hidden] { display: none; }
     .military-topline { position: fixed; z-index: 55; inset: 0 0 auto; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; pointer-events: none; }
     body.military-mode .military-topline { transform: scaleX(1); }
     .hash-alias { position: absolute; top: 0; scroll-margin-top: calc(var(--nav-height) + 14px); }
@@ -371,7 +369,7 @@
     .mute-toggle[aria-pressed="true"] .speaker-on { display: none; }
     .mute-toggle[aria-pressed="true"] .speaker-off { display: block; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-    @media (max-width: 767px) { .jet-flyby { width: 130vw; height: 130vh; min-width: 130vw; min-height: 130vh; } .stand-down { right: 12px; } }
+    @media (max-width: 767px) { .jet-flyby { width: 130vw; height: 130vh; min-width: 130vw; min-height: 130vh; } }
     .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
     @media (prefers-reduced-motion: reduce) { .jet-flyby, .jet-speedlines, .jet-shockwave, .jet-vignette, body.jet-shaking #main, body.jet-shaking .site-header { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
 
@@ -587,7 +585,6 @@
 <body>
   <div class="camo-overlay" id="camoOverlay" aria-hidden="true"></div>
   <div class="military-topline" id="military-topline" aria-hidden="true"></div>
-  <button class="stand-down" id="stand-down" type="button" hidden>STAND DOWN</button>
   <p class="sr-only" id="jet-announcer" aria-live="polite" aria-atomic="true"></p>
   <audio id="jetSound" preload="none" aria-hidden="true"></audio>
   <a class="skip-link" href="#main">Skip to content</a>
