@@ -22,6 +22,7 @@
   const totalEl = document.getElementById("showcase-total");
   const spaceCountEl = document.getElementById("showcase-space-count");
   const reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  const isIphone = document.documentElement.classList.contains("is-iphone");
 
   if (!overlay || !tabsHost || !grid || !manifest.length) return;
 
@@ -89,7 +90,7 @@
         fitLightboxFrame();
       }
     };
-    if (reducedMotion.matches) settle();
+    if ((reducedMotion.matches && !isIphone)) settle();
     else window.setTimeout(settle, 300);
     if (lightboxTrigger && document.contains(lightboxTrigger)) lightboxTrigger.focus({ preventScroll: true });
     lightboxTrigger = null;
@@ -257,7 +258,7 @@
     }
     if (returnToJets === false) return;
     const anchor = document.getElementById(returnAnchorId) || document.getElementById("dJets");
-    if (anchor) anchor.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+    if (anchor) anchor.scrollIntoView({ behavior: (reducedMotion.matches && !isIphone) ? "auto" : "smooth", block: "start" });
     if (returnTarget) returnTarget.focus({ preventScroll: true });
   };
 

@@ -295,20 +295,18 @@ html.is-iphone .loader-fact { text-wrap: balance; }
 
 /* ---------- Motion: the desktop motion rebuilt for touch and scroll ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Hero plates drift with the scroll, the same depth cue the desktop orbs give */
-  html.is-iphone .hero-frames { scale: 1.08; will-change: translate; }
+/* Hero plates drift with the scroll, the same depth cue the desktop orbs give */
+html.is-iphone .hero-frames { scale: 1.08; will-change: translate; }
 
-  /* Project cards: the photo plate is shown and follows the finger on the card */
-  html.is-iphone.js .project-reveal { display: block; transition: opacity 280ms var(--ease-hover); }
-  html.is-iphone.js .project-card.is-hovering .project-reveal { opacity: .94; }
-  html.is-iphone .project-card { touch-action: pan-y; }
+/* Project cards: the photo plate is shown and follows the finger on the card */
+html.is-iphone.js .project-reveal { display: block; transition: opacity 280ms var(--ease-hover); }
+html.is-iphone.js .project-card.is-hovering .project-reveal { opacity: .94; }
+html.is-iphone .project-card { touch-action: pan-y; }
 
-  /* Lightbox sheet is translated and faded, so keep it on its own compositor layer */
-  html.is-iphone .archive-lightbox .lightbox-inner { backface-visibility: hidden; }
-}
+/* Lightbox sheet is translated and faded, so keep it on its own compositor layer */
+html.is-iphone .archive-lightbox .lightbox-inner { backface-visibility: hidden; }
 
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 767px) {
   /* Journey: pinned horizontal travel driven by scroll, matching the desktop section */
   html.is-iphone.js .journey-scroll { height: calc(100svh + var(--journey-travel, 0px)); padding: 0; }
   html.is-iphone.js .journey-pin { position: sticky; top: 0; display: flex; height: 100svh; align-items: center; overflow: hidden; padding-top: calc(var(--nav-height) + var(--safe-top) + 6px); padding-bottom: var(--safe-bottom); }

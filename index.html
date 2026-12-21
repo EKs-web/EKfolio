@@ -109,7 +109,7 @@
     /* Magnetic pull: the control leans toward the pointer, then springs back on release. */
     .magnetic { translate: var(--mag-x,0px) var(--mag-y,0px); transition: translate 520ms var(--ease-reveal); }
     .magnetic.is-magnet { transition: translate 90ms linear; }
-    @media (prefers-reduced-motion: reduce) { .magnetic { translate: none !important; transition: none; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .magnetic { translate: none !important; transition: none; } }
 
     /* Fixed glass navigation */
     .site-header { position: fixed; z-index: 50; inset: 0 0 auto; height: var(--nav-height); border-bottom: 1px solid transparent; transition: background 250ms var(--ease-hover), border-color 250ms var(--ease-hover), backdrop-filter 250ms var(--ease-hover); }
@@ -149,25 +149,21 @@
        band) under a fade to the page colour. Above the band the plates run full-bleed. */
     .hero-veil { position: absolute; right: 0; bottom: 0; left: 0; height: 24%; pointer-events: none; background: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.26) 42%,rgba(0,0,0,.68) 74%,var(--bg) 100%); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); -webkit-mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); mask-image: linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 36%,rgba(0,0,0,.85) 70%,#000 100%); }
     .hero-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.32) contrast(1.05) brightness(1); }
-    @media (prefers-reduced-motion: no-preference) {
-      /* One plate on screen at a time, eight seconds apart, with a slow drift so the
-         frame never looks like a static photograph. */
-      .js .hero-frame { animation: hero-plate 24s linear infinite; }
-      .js .hero-frame:first-child { animation-delay: -.6s; }
-      .js .hero-frame:nth-child(2) { animation-delay: 7.4s; }
-      .js .hero-frame:nth-child(3) { animation-delay: 15.4s; }
-      .js .hero-frame img { animation: hero-plate-drift 24s linear infinite; }
-      .js .hero-frame:first-child img { animation-delay: -.6s; }
-      .js .hero-frame:nth-child(2) img { animation-delay: 7.4s; }
-      .js .hero-frame:nth-child(3) img { animation-delay: 15.4s; }
-      @keyframes hero-plate { 0% { opacity: 0; } 2% { opacity: 1; } 31% { opacity: 1; } 34% { opacity: 0; } 100% { opacity: 0; } }
-      @keyframes hero-plate-drift { 0% { transform: scale(1.02); } 34% { transform: scale(1.09) translate3d(-1.2%,-1%,0); } 100% { transform: scale(1.02); } }
-    }
-    @media (prefers-reduced-motion: reduce) { .hero-frame:first-child { opacity: 1; } }
-    @media (prefers-reduced-motion: no-preference) {
-      .scroll-line { animation: scroll-pulse 1.8s ease-in-out infinite; }
-      @keyframes scroll-pulse { 0%,100% { scale: 1 1; opacity: .65; } 50% { scale: 1 1.35; opacity: 1; } }
-    }
+    /* One plate on screen at a time, eight seconds apart, with a slow drift so the
+       frame never looks like a static photograph. */
+    .js .hero-frame { animation: hero-plate 24s linear infinite; }
+    .js .hero-frame:first-child { animation-delay: -.6s; }
+    .js .hero-frame:nth-child(2) { animation-delay: 7.4s; }
+    .js .hero-frame:nth-child(3) { animation-delay: 15.4s; }
+    .js .hero-frame img { animation: hero-plate-drift 24s linear infinite; }
+    .js .hero-frame:first-child img { animation-delay: -.6s; }
+    .js .hero-frame:nth-child(2) img { animation-delay: 7.4s; }
+    .js .hero-frame:nth-child(3) img { animation-delay: 15.4s; }
+    @keyframes hero-plate { 0% { opacity: 0; } 2% { opacity: 1; } 31% { opacity: 1; } 34% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes hero-plate-drift { 0% { transform: scale(1.02); } 34% { transform: scale(1.09) translate3d(-1.2%,-1%,0); } 100% { transform: scale(1.02); } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .hero-frame:first-child { opacity: 1; } }
+    .scroll-line { animation: scroll-pulse 1.8s ease-in-out infinite; }
+    @keyframes scroll-pulse { 0%,100% { scale: 1 1; opacity: .65; } 50% { scale: 1 1.35; opacity: 1; } }
 
     /* About */
     .about-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(280px,.8fr); align-items: center; gap: clamp(50px,9vw,130px); }
@@ -236,7 +232,7 @@
       .js .journey-beat:not(.is-active) { filter: saturate(.55) brightness(.72); transform: scale(.982); }
       .js .journey-beat.is-active .journey-number { color: var(--red-light); }
     }
-    @media (prefers-reduced-motion: reduce) { .journey-progress { display: none !important; } .js .journey-beat { filter: none !important; transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .journey-progress { display: none !important; } html:not(.is-iphone) .js .journey-beat { filter: none !important; transform: none !important; } }
 
     /* Fixed, transparent F-16 overlay; it never captures pointer or scroll input. */
     /* --jet-k scales the attached VFX to the camera distance: the model is framed on the
@@ -276,62 +272,60 @@
     .jet-wipe.is-active .jet-wipe-rim { clip-path: ellipse(138% 138% at 50% 50%); }
     .jet-wipe.is-active .jet-wipe-field { clip-path: ellipse(130% 130% at 50% 50%); }
 
-    @media (prefers-reduced-motion: no-preference) {
-      .jet-flyby { animation: jet-flight var(--jet-dur, 1050ms) linear both; }
-      /* Overhead pass: nose leading left to right, fastest through the middle, shrinking
-         away as it recedes. Closest approach sits at 52%, where the boom and shockwave land. */
-      @keyframes jet-flight {
-        0% { transform: translate(calc(-50% - 78vw), calc(-50% + 8vh)) scale(.8) rotate(-2deg); filter: blur(1.4px); }
-        35% { transform: translate(calc(-50% - 34vw), calc(-50% + 4vh)) scale(.95) rotate(-.8deg); filter: blur(.5px); }
-        52% { transform: translate(-50%, -50%) scale(1.06) rotate(0deg); filter: blur(0); }
-        70% { transform: translate(calc(-50% + 36vw), calc(-50% - 4vh)) scale(.98) rotate(.8deg); filter: blur(.4px); }
-        100% { transform: translate(calc(-50% + 80vw), calc(-50% - 10vh)) scale(.86) rotate(1.8deg); filter: blur(1.8px); }
-      }
-      @keyframes afterburner-flicker {
-        from { transform: scaleX(.92) scaleY(.88); opacity: .82; }
-        to { transform: scaleX(1.08) scaleY(1.12); opacity: 1; }
-      }
-      @keyframes jet-speedlines-fade {
-        0% { opacity: 0; }
-        25% { opacity: .85; }
-        70% { opacity: .9; }
-        100% { opacity: 0; }
-      }
-      @keyframes jet-streak {
-        from { transform: translateX(0); opacity: 0; }
-        20% { opacity: .9; }
-        to { transform: translateX(-145vw); opacity: 0; }
-      }
-      @keyframes jet-shockwave {
-        0% { transform: translate(-50%,-50%) scale(.15); opacity: 0; }
-        18% { opacity: .9; }
-        100% { transform: translate(-50%,-50%) scale(18); opacity: 0; }
-      }
-      @keyframes jet-vignette-pulse {
-        0% { opacity: 0; }
-        42% { opacity: 1; }
-        100% { opacity: 0; }
-      }
-      .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,140,60,.45), rgba(255,45,45,.28) 45%, transparent 74%); animation: jet-flash 440ms ease-out 470ms both; }
-      @keyframes jet-flash { 0% { opacity: 0; } 16% { opacity: .92; } 100% { opacity: 0; } }
+    .jet-flyby { animation: jet-flight var(--jet-dur, 1050ms) linear both; }
+    /* Overhead pass: nose leading left to right, fastest through the middle, shrinking
+       away as it recedes. Closest approach sits at 52%, where the boom and shockwave land. */
+    @keyframes jet-flight {
+      0% { transform: translate(calc(-50% - 78vw), calc(-50% + 8vh)) scale(.8) rotate(-2deg); filter: blur(1.4px); }
+      35% { transform: translate(calc(-50% - 34vw), calc(-50% + 4vh)) scale(.95) rotate(-.8deg); filter: blur(.5px); }
+      52% { transform: translate(-50%, -50%) scale(1.06) rotate(0deg); filter: blur(0); }
+      70% { transform: translate(calc(-50% + 36vw), calc(-50% - 4vh)) scale(.98) rotate(.8deg); filter: blur(.4px); }
+      100% { transform: translate(calc(-50% + 80vw), calc(-50% - 10vh)) scale(.86) rotate(1.8deg); filter: blur(1.8px); }
+    }
+    @keyframes afterburner-flicker {
+      from { transform: scaleX(.92) scaleY(.88); opacity: .82; }
+      to { transform: scaleX(1.08) scaleY(1.12); opacity: 1; }
+    }
+    @keyframes jet-speedlines-fade {
+      0% { opacity: 0; }
+      25% { opacity: .85; }
+      70% { opacity: .9; }
+      100% { opacity: 0; }
+    }
+    @keyframes jet-streak {
+      from { transform: translateX(0); opacity: 0; }
+      20% { opacity: .9; }
+      to { transform: translateX(-145vw); opacity: 0; }
+    }
+    @keyframes jet-shockwave {
+      0% { transform: translate(-50%,-50%) scale(.15); opacity: 0; }
+      18% { opacity: .9; }
+      100% { transform: translate(-50%,-50%) scale(18); opacity: 0; }
+    }
+    @keyframes jet-vignette-pulse {
+      0% { opacity: 0; }
+      42% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,140,60,.45), rgba(255,45,45,.28) 45%, transparent 74%); animation: jet-flash 440ms ease-out 470ms both; }
+    @keyframes jet-flash { 0% { opacity: 0; } 16% { opacity: .92; } 100% { opacity: 0; } }
 
-      /* Synchronized camera / screen shake during jet flyby */
-      body.jet-shaking #main,
-      body.jet-shaking .site-header { animation: jet-screen-shake var(--jet-dur, 1050ms) linear both; }
-      @keyframes jet-screen-shake {
-        0%, 12% { transform: translate3d(0,0,0) rotate(0deg); }
-        20% { transform: translate3d(-3px, 2px, 0) rotate(-.15deg); }
-        28% { transform: translate3d(4px, -3px, 0) rotate(.2deg); }
-        36% { transform: translate3d(-8px, 6px, 0) rotate(-.4deg); }
-        42% { transform: translate3d(12px, -9px, 0) rotate(.65deg); }
-        47% { transform: translate3d(-14px, 8px, 0) rotate(-.7deg); }
-        52% { transform: translate3d(11px, 7px, 0) rotate(.55deg); }
-        58% { transform: translate3d(-9px, -6px, 0) rotate(-.4deg); }
-        65% { transform: translate3d(7px, 5px, 0) rotate(.3deg); }
-        74% { transform: translate3d(-4px, -3px, 0) rotate(-.15deg); }
-        84% { transform: translate3d(2px, 1px, 0) rotate(.08deg); }
-        100% { transform: translate3d(0,0,0) rotate(0deg); }
-      }
+    /* Synchronized camera / screen shake during jet flyby */
+    body.jet-shaking #main,
+    body.jet-shaking .site-header { animation: jet-screen-shake var(--jet-dur, 1050ms) linear both; }
+    @keyframes jet-screen-shake {
+      0%, 12% { transform: translate3d(0,0,0) rotate(0deg); }
+      20% { transform: translate3d(-3px, 2px, 0) rotate(-.15deg); }
+      28% { transform: translate3d(4px, -3px, 0) rotate(.2deg); }
+      36% { transform: translate3d(-8px, 6px, 0) rotate(-.4deg); }
+      42% { transform: translate3d(12px, -9px, 0) rotate(.65deg); }
+      47% { transform: translate3d(-14px, 8px, 0) rotate(-.7deg); }
+      52% { transform: translate3d(11px, 7px, 0) rotate(.55deg); }
+      58% { transform: translate3d(-9px, -6px, 0) rotate(-.4deg); }
+      65% { transform: translate3d(7px, 5px, 0) rotate(.3deg); }
+      74% { transform: translate3d(-4px, -3px, 0) rotate(-.15deg); }
+      84% { transform: translate3d(2px, 1px, 0) rotate(.08deg); }
+      100% { transform: translate3d(0,0,0) rotate(0deg); }
     }
     .military-topline { position: fixed; z-index: 55; inset: 0 0 auto; height: 3px; background: var(--military-tape); box-shadow: 0 0 18px rgba(255,59,48,.45); transform: scaleX(0); transform-origin: left; pointer-events: none; }
     html.military-mode .military-topline, body.military-mode .military-topline { transform: scaleX(1); }
@@ -372,24 +366,22 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
     @media (max-width: 767px) { .jet-flyby { width: 130vw; height: 130vh; min-width: 130vw; min-height: 130vh; } }
     .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
-    @media (prefers-reduced-motion: reduce) { .jet-flyby, .jet-speedlines, .jet-shockwave, .jet-vignette, body.jet-shaking #main, body.jet-shaking .site-header { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .jet-flyby, html:not(.is-iphone) .jet-speedlines, html:not(.is-iphone) .jet-shockwave, html:not(.is-iphone) .jet-vignette, html:not(.is-iphone) body.jet-shaking #main, html:not(.is-iphone) body.jet-shaking .site-header { animation: none !important; } html:not(.is-iphone) .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
 
     /* Project: Garage, McLaren 720S flyby (mirrors the Afterburner pass) */
     .car-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
     .car-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 26px 40px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(255,45,45,.3)); }
     .car-preload { position: fixed; left: 0; top: 0; width: 125vw; height: 125vh; opacity: 0; pointer-events: none; z-index: 0; }
     body.car-shaking { --car-dur: 1150ms; }
-    @media (prefers-reduced-motion: no-preference) {
-      .car-flyby { animation: car-flight var(--car-dur, 1150ms) cubic-bezier(.3,.02,.58,1) both; }
-      @keyframes car-flight {
-        0% { transform: translate(calc(-50% - 105vw), calc(-50% + 5vh)) scale(.72) rotate(-1.6deg); filter: blur(1.6px); opacity: 0; }
-        8% { opacity: 1; }
-        52% { transform: translate(calc(-50% + 2vw), calc(-50% - 1vh)) scale(1.04) rotate(0deg); filter: blur(0); opacity: 1; }
-        100% { transform: translate(calc(-50% + 105vw), calc(-50% - 4vh)) scale(.92) rotate(1.4deg); filter: blur(1.6px); opacity: 1; }
-      }
-      body.car-shaking #main, body.car-shaking .site-header { animation: jet-screen-shake var(--car-dur, 1150ms) linear both; }
+    .car-flyby { animation: car-flight var(--car-dur, 1150ms) cubic-bezier(.3,.02,.58,1) both; }
+    @keyframes car-flight {
+      0% { transform: translate(calc(-50% - 105vw), calc(-50% + 5vh)) scale(.72) rotate(-1.6deg); filter: blur(1.6px); opacity: 0; }
+      8% { opacity: 1; }
+      52% { transform: translate(calc(-50% + 2vw), calc(-50% - 1vh)) scale(1.04) rotate(0deg); filter: blur(0); opacity: 1; }
+      100% { transform: translate(calc(-50% + 105vw), calc(-50% - 4vh)) scale(.92) rotate(1.4deg); filter: blur(1.6px); opacity: 1; }
     }
-    @media (prefers-reduced-motion: reduce) { .car-flyby, .car-overlay .jet-speedlines, .car-overlay .jet-vignette, body.car-shaking #main, body.car-shaking .site-header { animation: none !important; } .car-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
+    body.car-shaking #main, body.car-shaking .site-header { animation: jet-screen-shake var(--car-dur, 1150ms) linear both; }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .car-flyby, html:not(.is-iphone) .car-overlay .jet-speedlines, html:not(.is-iphone) .car-overlay .jet-vignette, html:not(.is-iphone) body.car-shaking #main, html:not(.is-iphone) body.car-shaking .site-header { animation: none !important; } html:not(.is-iphone) .car-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
     /* Project: Wild, a vector flock crosses the frame while a camera aperture snaps shut and
        reopens, then the shutter flash and wipe hand over to the Animals tab. */
     .wild-overlay { --jet-dur: 1150ms; }
@@ -400,12 +392,10 @@
     .wild-aperture { position: absolute; left: 50%; top: 50%; width: min(70vmin, 560px); aspect-ratio: 1; color: rgba(255,255,255,.82); opacity: 0; transform: translate(-50%,-50%); will-change: transform, opacity; }
     .wild-aperture svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 22px rgba(255,45,45,.55)); }
     body.wild-shaking { --wild-dur: 1150ms; }
-    @media (prefers-reduced-motion: no-preference) {
-      .wild-flyby-vector { animation: wild-flight-vector var(--jet-dur, 1150ms) cubic-bezier(.3,.06,.56,.96) both; }
-      .wild-bird { animation: wild-flap var(--flap, 340ms) ease-in-out var(--delay, 0ms) infinite alternate; }
-      .wild-aperture { animation: wild-aperture var(--jet-dur, 1150ms) ease-in-out both; }
-      body.wild-shaking #main, body.wild-shaking .site-header { animation: wild-screen-shake var(--wild-dur, 1150ms) linear both; }
-    }
+    .wild-flyby-vector { animation: wild-flight-vector var(--jet-dur, 1150ms) cubic-bezier(.3,.06,.56,.96) both; }
+    .wild-bird { animation: wild-flap var(--flap, 340ms) ease-in-out var(--delay, 0ms) infinite alternate; }
+    .wild-aperture { animation: wild-aperture var(--jet-dur, 1150ms) ease-in-out both; }
+    body.wild-shaking #main, body.wild-shaking .site-header { animation: wild-screen-shake var(--wild-dur, 1150ms) linear both; }
     @keyframes wild-flight-vector {
       0% { opacity: 0; transform: translate(-150%, -38%) rotate(-4deg); }
       14% { opacity: 1; }
@@ -428,7 +418,7 @@
       62% { opacity: .85; transform: translate(-50%,-50%) scale(.6) rotate(16deg); }
       100% { opacity: 0; transform: translate(-50%,-50%) scale(1.02) rotate(56deg); }
     }
-    @media (prefers-reduced-motion: reduce) { .wild-flyby, .wild-flyby-vector, .wild-aperture, .wild-overlay .jet-vignette, body.wild-shaking #main, body.wild-shaking .site-header { animation: none !important; } .wild-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .wild-flyby, html:not(.is-iphone) .wild-flyby-vector, html:not(.is-iphone) .wild-aperture, html:not(.is-iphone) .wild-overlay .jet-vignette, html:not(.is-iphone) body.wild-shaking #main, html:not(.is-iphone) body.wild-shaking .site-header { animation: none !important; } html:not(.is-iphone) .wild-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
 
     /* Project: Terminal, the 3D United 777 crosses the frame on a turbofan drone and a
        two-note cabin chime, then the flash and wipe hand over to the Commercial Airliners tab. */
@@ -437,10 +427,8 @@
     .terminal-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 26px 40px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(255,45,45,.3)); }
     .terminal-preload { position: fixed; left: 0; top: 0; width: 125vw; height: 125vh; opacity: 0; pointer-events: none; z-index: 0; }
     body.terminal-shaking { --terminal-dur: 1150ms; }
-    @media (prefers-reduced-motion: no-preference) {
-      .terminal-flyby { animation: terminal-flight var(--jet-dur, 1150ms) cubic-bezier(.3,.06,.56,.96) both; }
-      body.terminal-shaking #main, body.terminal-shaking .site-header { animation: terminal-screen-shake var(--terminal-dur, 1150ms) linear both; }
-    }
+    .terminal-flyby { animation: terminal-flight var(--jet-dur, 1150ms) cubic-bezier(.3,.06,.56,.96) both; }
+    body.terminal-shaking #main, body.terminal-shaking .site-header { animation: terminal-screen-shake var(--terminal-dur, 1150ms) linear both; }
     @keyframes terminal-flight {
       0% { opacity: 0; transform: translate(calc(-50% - 105vw), calc(-50% + 8vh)) rotate(-2deg) scale(.92); }
       12% { opacity: 1; }
@@ -456,7 +444,7 @@
       70% { transform: translate3d(1px,-1px,0); }
       86% { transform: translate3d(-1px,0,0); }
     }
-    @media (prefers-reduced-motion: reduce) { .terminal-flyby, .terminal-overlay .jet-vignette, body.terminal-shaking #main, body.terminal-shaking .site-header { animation: none !important; } .terminal-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .terminal-flyby, html:not(.is-iphone) .terminal-overlay .jet-vignette, html:not(.is-iphone) body.terminal-shaking #main, html:not(.is-iphone) body.terminal-shaking .site-header { animation: none !important; } html:not(.is-iphone) .terminal-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
 
     /* Military Photos Archive view (transitioned to after F-16 flyby) */
     body.archive-open #main { display: none; }
@@ -490,7 +478,7 @@
     .gallery-rail span { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(255,45,45,.22), var(--red)); transform: scaleX(var(--progress,0)); transform-origin: left center; transition: transform 140ms linear; }
     .gallery-hint { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--text-dim); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
     .gallery-hint span { color: var(--red); letter-spacing: .1em; }
-    @media (prefers-reduced-motion: reduce) { .gallery-rail span { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .gallery-rail span { transition: none; } }
     .photo-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(160deg, var(--bg-glass), var(--bg-elevated)); cursor: pointer; transition: transform 240ms var(--ease-hover), border-color 240ms var(--ease-hover), box-shadow 240ms var(--ease-hover); text-align: left; padding: 0; color: inherit; }
     .photo-card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 18px 46px rgba(0,0,0,.45), 0 0 0 1px rgba(255,45,45,.18); }
     .photo-card[hidden] { display: none; }
@@ -500,7 +488,7 @@
     .photo-card.is-entering { animation: photo-in 520ms var(--ease-reveal) both; animation-delay: calc(var(--fi,0) * 45ms); }
     @keyframes photo-out { to { opacity: 0; transform: scale(.965); } }
     @keyframes photo-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .photo-card.is-leaving,.photo-card.is-entering { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .photo-card.is-leaving,html:not(.is-iphone) .photo-card.is-entering { animation: none !important; } }
     .photo-frame { position: relative; aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: radial-gradient(circle at 50% 45%, rgba(255,45,45,.09), rgba(10,12,15,.95) 72%); display: grid; place-items: center; }
     .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 420ms var(--ease-hover),opacity 320ms var(--ease-hover); }
     /* Frames that have not arrived yet sit behind a slow shimmer rather than an empty box. */
@@ -508,7 +496,7 @@
     .photo-card.is-loading .photo-frame::after { opacity: 1; animation: photo-shimmer 1.9s linear infinite; }
     .photo-card.is-loading .photo-frame img { opacity: 0; }
     @keyframes photo-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-    @media (prefers-reduced-motion: reduce) { .photo-card.is-loading .photo-frame::after { animation: none; opacity: .5; } }
+    @media (prefers-reduced-motion: reduce) { html:not(.is-iphone) .photo-card.is-loading .photo-frame::after { animation: none; opacity: .5; } }
     .photo-card:hover .photo-frame img { transform: scale(1.04); }
     .photo-placeholder { display: grid; place-items: center; gap: 10px; text-align: center; padding: 20px; color: var(--text-dim); }
     .photo-placeholder svg { width: 34px; height: 34px; opacity: .55; color: var(--red); }
@@ -556,34 +544,32 @@
     .footer-version::before { width: 6px; height: 6px; background: var(--red); box-shadow: 0 0 8px rgba(255,59,48,.7); content: ""; }
 
     /* Reveal motion stays opt-in so content is visible if JavaScript is off. */
-    @media (prefers-reduced-motion: no-preference) {
-      .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-reveal),transform 700ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms); }
-      .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
-      /* Headings come up through a moving mask instead of a plain fade: the type reads as
-         if it is being set from the baseline, which suits the editorial voice. A mask is
-         used rather than clip-path because a clipped element has no intersection area,
-         which would keep it permanently invisible to the reveal observer. */
-      .js .reveal-heading { --headline-fill: 0%; -webkit-mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); transform: translateY(.06em); transition: opacity 380ms var(--ease-reveal),transform 980ms var(--ease-reveal),--headline-fill 980ms var(--ease-reveal); }
-      .js .reveal-heading.is-visible { --headline-fill: 124%; transform: translateY(0); }
-      /* Index numerals are split into single digits by the script and pop in one by one. */
-      .digit { display: inline-block; }
-      .js .reveal .digit { opacity: 0; transform: translateY(.55em) scale(.82); transition: opacity 380ms var(--ease-reveal),transform 560ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms + var(--d,0) * 55ms + 140ms); }
-      .js .reveal.is-visible .digit { opacity: 1; transform: translateY(0) scale(1); }
-      .email-link:hover::after { transform: scaleX(1); }
-    }
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-reveal),transform 700ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms); }
+    .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    /* Headings come up through a moving mask instead of a plain fade: the type reads as
+       if it is being set from the baseline, which suits the editorial voice. A mask is
+       used rather than clip-path because a clipped element has no intersection area,
+       which would keep it permanently invisible to the reveal observer. */
+    .js .reveal-heading { --headline-fill: 0%; -webkit-mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); mask-image: linear-gradient(to bottom,#000 calc(var(--headline-fill) - 24%),rgba(0,0,0,0) var(--headline-fill)); transform: translateY(.06em); transition: opacity 380ms var(--ease-reveal),transform 980ms var(--ease-reveal),--headline-fill 980ms var(--ease-reveal); }
+    .js .reveal-heading.is-visible { --headline-fill: 124%; transform: translateY(0); }
+    /* Index numerals are split into single digits by the script and pop in one by one. */
+    .digit { display: inline-block; }
+    .js .reveal .digit { opacity: 0; transform: translateY(.55em) scale(.82); transition: opacity 380ms var(--ease-reveal),transform 560ms var(--ease-reveal); transition-delay: calc(var(--ri,0) * 65ms + var(--d,0) * 55ms + 140ms); }
+    .js .reveal.is-visible .digit { opacity: 1; transform: translateY(0) scale(1); }
+    .email-link:hover::after { transform: scaleX(1); }
     @media (prefers-reduced-motion: reduce) {
-      :root { scroll-behavior: auto; }
-      *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-      .js .reveal { opacity: 1; transform: none; }
-      .js .reveal-heading { clip-path: none; -webkit-mask-image: none; mask-image: none; }
-      .scroll-line,.project-card,.journey-track { translate: none !important; }
-      .button-primary:hover,.arrow,.project-arrow,.project-card:hover,.mobile-menu[open] .menu-icon span,.email-link::after { transform: none !important; }
-      .js .journey-scroll { height: auto !important; padding: 0 0 150px; }
-      .js .journey-pin { position: static; display: block; height: auto; overflow: visible; }
-      .js .journey-track { display: grid; width: auto; grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .js .journey-beat { width: auto; }
-      .skip-link { top: -100px; transform: none; }
-      .skip-link:focus { top: 12px; }
+      html:not(.is-iphone) :root { scroll-behavior: auto; }
+      html:not(.is-iphone) *,html:not(.is-iphone) *::before,html:not(.is-iphone) *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      html:not(.is-iphone) .js .reveal { opacity: 1; transform: none; }
+      html:not(.is-iphone) .js .reveal-heading { clip-path: none; -webkit-mask-image: none; mask-image: none; }
+      html:not(.is-iphone) .scroll-line,html:not(.is-iphone) .project-card,html:not(.is-iphone) .journey-track { translate: none !important; }
+      html:not(.is-iphone) .button-primary:hover,html:not(.is-iphone) .arrow,html:not(.is-iphone) .project-arrow,html:not(.is-iphone) .project-card:hover,html:not(.is-iphone) .mobile-menu[open] .menu-icon span,html:not(.is-iphone) .email-link::after { transform: none !important; }
+      html:not(.is-iphone) .js .journey-scroll { height: auto !important; padding: 0 0 150px; }
+      html:not(.is-iphone) .js .journey-pin { position: static; display: block; height: auto; overflow: visible; }
+      html:not(.is-iphone) .js .journey-track { display: grid; width: auto; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      html:not(.is-iphone) .js .journey-beat { width: auto; }
+      html:not(.is-iphone) .skip-link { top: -100px; transform: none; }
+      html:not(.is-iphone) .skip-link:focus { top: 12px; }
     }
 
     /* Responsive layouts */
@@ -820,9 +806,9 @@
       .loader-meta { right: 18px; bottom: 20px; left: 18px; letter-spacing: .18em; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .loader-mark::after, .loader-letter, .loader-letter-inner, .dial-ticks, .loader-status-dot { animation: none !important; }
-      .loader-letter-inner { opacity: 1 !important; transform: none !important; }
-      .page-loader, .page-loader.is-leaving { transition: none !important; }
+      html:not(.is-iphone) .loader-mark::after, html:not(.is-iphone) .loader-letter, html:not(.is-iphone) .loader-letter-inner, html:not(.is-iphone) .dial-ticks, html:not(.is-iphone) .loader-status-dot { animation: none !important; }
+      html:not(.is-iphone) .loader-letter-inner { opacity: 1 !important; transform: none !important; }
+      html:not(.is-iphone) .page-loader, html:not(.is-iphone) .page-loader.is-leaving { transition: none !important; }
     }
 
   </style>

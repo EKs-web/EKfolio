@@ -9,9 +9,10 @@
       const gallery = grid.parentElement;
       const railFill = gallery ? gallery.querySelector(".gallery-rail span") : null;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const isIphone = document.documentElement.classList.contains("is-iphone");
       const cards = function () { return Array.from(grid.querySelectorAll(".photo-card")); };
       const maxScroll = function () { return Math.max(0, grid.scrollWidth - grid.clientWidth); };
-      const scrollBehavior = function () { return reducedMotion.matches ? "auto" : "smooth"; };
+      const scrollBehavior = function () { return (reducedMotion.matches && !isIphone) ? "auto" : "smooth"; };
       const gap = function () {
         const styles = window.getComputedStyle(grid);
         return parseFloat(styles.columnGap || styles.gap) || 18;

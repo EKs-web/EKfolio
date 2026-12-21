@@ -8,8 +8,11 @@
       /* The iPhone edition (html.is-iphone) runs the same motion as the desktop site,
          rebuilt for touch and scroll. Computers and laptops keep the original gates. */
       const isIPhone = function () { return document.documentElement.classList.contains("is-iphone"); };
-      const scrollMotionOn = function () { return !reducedMotion.matches && (!mobile.matches || isIPhone()); };
-      const tiltOn = function () { return !reducedMotion.matches && (finePointer.matches || isIPhone()); };
+      /* The iPhone edition always plays the desktop motion, even with iOS Reduce Motion on;
+         every other device keeps honouring the system setting. */
+      const motionReduced = function () { return reducedMotion.matches && !isIPhone(); };
+      const scrollMotionOn = function () { return !motionReduced() && (!mobile.matches || isIPhone()); };
+      const tiltOn = function () { return !motionReduced() && (finePointer.matches || isIPhone()); };
       const hero = document.getElementById("top");
       const heroFrames = document.querySelector(".hero-frames");
       const header = document.getElementById("site-header");
@@ -109,7 +112,7 @@
         event.preventDefault();
         history.pushState(null, "", "#" + id);
         const top = target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 12;
-        window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? "auto" : "smooth" });
+        window.scrollTo({ top: Math.max(0, top), behavior: motionReduced() ? "auto" : "smooth" });
       });
 
       /* Motion helpers: one small spring shared by the card tilt, the photo plate and the
@@ -182,7 +185,7 @@
             requestFrame();
           };
           const follow = function (event) {
-            if (reducedMotion.matches) return;
+            if (motionReduced()) return;
             if (!isIPhone() && (event.pointerType === "touch" || mobile.matches)) return;
             const box = card.getBoundingClientRect();
             const x = event.clientX - box.left;
@@ -276,7 +279,7 @@
       };
 
       const measureJourney = function () {
-        if (!journey || !journeyTrack || reducedMotion.matches || (mobile.matches && !isIPhone())) {
+        if (!journey || !journeyTrack || motionReduced() || (mobile.matches && !isIPhone())) {
           journeyDistance = 0;
           journeyTravel = 0;
           if (journey) journey.style.removeProperty("--journey-travel");
@@ -343,7 +346,7 @@
           requestFrame();
         };
         hero.addEventListener("pointermove", function (event) {
-          if (reducedMotion.matches) return;
+          if (motionReduced()) return;
           if (!isIPhone() && (mobile.matches || event.pointerType === "touch")) return;
           const box = hero.getBoundingClientRect();
           pointerX = (event.clientX - box.left) / box.width - 0.5;
@@ -443,7 +446,7 @@
         return model;
       };
       const warmJetModel = function () {
-        if (jetModel || reducedMotion.matches) return;
+        if (jetModel || motionReduced()) return;
         jetModel = buildJetModel();
         jetModel.classList.add("jet-preload");
         document.body.appendChild(jetModel);
@@ -522,7 +525,7 @@
         setMilitary(true);
         document.body.classList.add("archive-open");
         if (archiveSection) archiveSection.setAttribute("aria-hidden", "false");
-        if (!reducedMotion.matches) revealArchiveCards();
+        if (!motionReduced()) revealArchiveCards();
         window.scrollTo({ top: 0, behavior: "instant" });
         if (history.replaceState) history.replaceState(null, "", "#dMilitary");
       };
@@ -551,7 +554,7 @@
         setTimeout(function () { wipe.remove(); }, (fadeOutMs || 540) + 160);
       };
       const openMilitaryArchive = function (withWipe) {
-        if (!withWipe || reducedMotion.matches) { showArchive(); return; }
+        if (!withWipe || motionReduced()) { showArchive(); return; }
         const wipe = createWipe(300);
         setTimeout(function () { showArchive(); clearWipe(wipe, 360); }, 260);
       };
@@ -566,7 +569,7 @@
           /* Reading the rect flushes the layout that archive-open was holding back, so the
              target is measured on the real page and the scroll needs no animation frame. */
           const top = Math.max(0, jetSection.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 12);
-          if (reducedMotion.matches) {
+          if (motionReduced()) {
             window.scrollTo({ top: top, behavior: "auto" });
           } else {
             /* The scroll starts on a task rather than in the click itself: the archive has
@@ -645,7 +648,7 @@
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-selected", active ? "true" : "false");
           });
-          applyArchiveFilter(filter, !reducedMotion.matches);
+          applyArchiveFilter(filter, !motionReduced());
         });
       });
 
@@ -700,7 +703,7 @@
             fitLightboxFrame();
           }
         };
-        if (reducedMotion.matches) settle();
+        if (motionReduced()) settle();
         else window.setTimeout(settle, 300);
         if (lightboxTrigger && document.contains(lightboxTrigger)) lightboxTrigger.focus({ preventScroll: true });
         lightboxTrigger = null;
@@ -1082,7 +1085,7 @@
         isFlying = true;
         setMilitary(true);
         launchButton.disabled = true; launchButton.setAttribute("aria-pressed", "true");
-        if (reducedMotion.matches) {
+        if (motionReduced()) {
           if (jetStatus) jetStatus.textContent = "F-16 afterburner engaged…";
           armFlightWatchdog();
           const flash = document.createElement("div"); flash.className = "jet-flash"; flash.setAttribute("aria-hidden", "true"); document.body.appendChild(flash);
@@ -1139,7 +1142,7 @@
         return model;
       };
       const warmCarModel = function () {
-        if (carModel || reducedMotion.matches) return;
+        if (carModel || motionReduced()) return;
         carModel = buildCarModel();
         carModel.classList.add("car-preload");
         document.body.appendChild(carModel);
@@ -1400,7 +1403,7 @@
         setMilitary(true);
         carLaunchButton.disabled = true;
         carLaunchButton.setAttribute("aria-pressed", "true");
-        if (reducedMotion.matches) {
+        if (motionReduced()) {
           if (garageStatus) garageStatus.textContent = "Ignition sequence engaged…";
           if (garageAnnouncer) garageAnnouncer.textContent = "Ignition sequence engaged. Opening the car archive.";
           armCarFlightWatchdog();
@@ -1616,7 +1619,7 @@
         wildLaunchButton.disabled = true;
         wildLaunchButton.setAttribute("aria-pressed", "true");
         if (wildStatus) wildStatus.textContent = "Shutter open…";
-        if (reducedMotion.matches) {
+        if (motionReduced()) {
           if (wildAnnouncer) wildAnnouncer.textContent = "Shutter sequence engaged. Opening the wildlife archive.";
           armWildFlightWatchdog();
           const flash = document.createElement("div");
@@ -1672,7 +1675,7 @@
         return model;
       };
       const warmTerminalModel = function () {
-        if (terminalModel || reducedMotion.matches) return;
+        if (terminalModel || motionReduced()) return;
         terminalModel = buildTerminalModel();
         terminalModel.classList.add("terminal-preload");
         document.body.appendChild(terminalModel);
@@ -1808,8 +1811,8 @@
         terminalIsFlying = true;
         terminalLaunchButton.disabled = true;
         terminalLaunchButton.setAttribute("aria-pressed", "true");
-        if (!reducedMotion.matches) playTerminalAudio();
-        if (reducedMotion.matches) {
+        if (!motionReduced()) playTerminalAudio();
+        if (motionReduced()) {
           if (terminalAnnouncer) terminalAnnouncer.textContent = "Departure sequence engaged. Opening the airliner archive.";
           armTerminalFlightWatchdog();
           const flash = document.createElement("div");
@@ -1862,7 +1865,7 @@
       revealGroups.forEach(function (list) {
         list.forEach(function (node, index) { node.style.setProperty("--ri", String(Math.min(index, 6))); });
       });
-      if ("IntersectionObserver" in window && !reducedMotion.matches) {
+      if ("IntersectionObserver" in window && !motionReduced()) {
         const revealObserver = new IntersectionObserver(function (entries, observer) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {

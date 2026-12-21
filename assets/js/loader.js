@@ -10,6 +10,8 @@
 
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  /* The iPhone edition keeps the full desktop loader, iOS Reduce Motion or not. */
+  if (root.classList.contains("is-iphone")) reduced = false;
 
   var pctEl = loader.querySelector("[data-loader-pct]");
   var wordEl = loader.querySelector("[data-loader-word]");
