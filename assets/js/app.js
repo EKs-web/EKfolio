@@ -499,6 +499,8 @@
       let audioSuspendTimer = null;
       let terminalAudioEl = null;
       let terminalAudioFade = null;
+      let carAudioEl = null;
+      let carAudioFade = null;
       let muted = false;
       try { muted = sessionStorage.getItem("ek-jet-muted") === "1"; } catch (e) { muted = false; }
       const syncMute = function () {
@@ -813,10 +815,37 @@
           }
         }, 30);
       };
+      const stopCarAudio = function () {
+        if (carAudioFade) { clearInterval(carAudioFade); carAudioFade = null; }
+        if (!carAudioEl) return;
+        try {
+          carAudioEl.pause();
+          carAudioEl.currentTime = 0;
+        } catch (e) {}
+      };
+      const fadeOutCarAudio = function (ms) {
+        if (!carAudioEl || carAudioEl.paused) return;
+        if (carAudioFade) { clearInterval(carAudioFade); carAudioFade = null; }
+        const el = carAudioEl;
+        const startVolume = el.volume;
+        const steps = Math.max(1, Math.round(ms / 30));
+        let step = 0;
+        carAudioFade = setInterval(function () {
+          step += 1;
+          const progress = Math.min(1, step / steps);
+          try { el.volume = Math.max(0, startVolume * (1 - progress)); } catch (e) {}
+          if (progress >= 1) {
+            clearInterval(carAudioFade);
+            carAudioFade = null;
+            try { el.pause(); el.currentTime = 0; el.volume = startVolume; } catch (e) {}
+          }
+        }, 30);
+      };
       const clearAudio = function () {
         activeAudio.forEach(function (node) { try { node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
         activeAudio = [];
         if (!terminalAudioFade) stopTerminalAudio();
+        if (!carAudioFade) stopCarAudio();
         if (audioSuspendTimer) { clearTimeout(audioSuspendTimer); audioSuspendTimer = null; }
         if (audioContext && audioContext.state === "running") {
           audioSuspendTimer = setTimeout(function () {
@@ -984,7 +1013,7 @@
       if (garageMuteButton) garageMuteButton.addEventListener("click", toggleMute);
       if (wildMuteButton) wildMuteButton.addEventListener("click", toggleMute);
       if (terminalMuteButton) terminalMuteButton.addEventListener("click", toggleMute);
-      window.addEventListener("pagehide", function () { stopTerminalAudio(); });
+      window.addEventListener("pagehide", function () { stopTerminalAudio(); stopCarAudio(); });
       const buildJetFallback = function () {
         const wrap = document.createElement("div");
         wrap.className = "jet-fallback";
@@ -1194,119 +1223,25 @@
         flying.style.width = Math.round(window.innerWidth * 1.25) + "px";
         flying.style.height = Math.round(window.innerHeight * 1.25) + "px";
       };
-      /* V8 rev: starter crank, stacked firing orders through a soft-clip waveshaper, exhaust
-         noise and overrun crackle, all panned left to right across the pass. */
+      /* Drive-by whoosh recorded as a single MP3 for the car sequence. */
+      const CAR_AUDIO_URL = "assets/audio/car-driveby.mp3";
       const playCarAudio = function () {
         if (muted) return;
         try {
           clearAudio();
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          audioContext = audioContext || new AudioContextClass();
-          const ctx = audioContext;
-          resumeAudio(ctx);
-          const now = ctx.currentTime + 0.01;
-          const pass = CAR_FLIGHT_MS / 1000;
-          const hit = now + pass * 0.5;
-          const end = now + pass + 0.35;
-          const master = ctx.createGain();
-          master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.9, now + 0.07);
-          master.gain.setValueAtTime(0.9, end - 0.35);
-          master.gain.exponentialRampToValueAtTime(0.0001, end);
-          const limiter = ctx.createDynamicsCompressor();
-          limiter.threshold.value = -16; limiter.knee.value = 16; limiter.ratio.value = 8; limiter.attack.value = 0.003; limiter.release.value = 0.18;
-          master.connect(limiter);
-          limiter.connect(ctx.destination);
-          const track = function (node) { activeAudio.push(node); return node; };
-          const pan = ctx.createStereoPanner ? track(ctx.createStereoPanner()) : null;
-          let out = master;
-          if (pan) {
-            pan.pan.setValueAtTime(-0.85, now);
-            pan.pan.linearRampToValueAtTime(0.85, end);
-            pan.connect(master);
-            out = pan;
+          if (!carAudioEl) {
+            carAudioEl = new Audio(CAR_AUDIO_URL);
+            carAudioEl.preload = "auto";
+            carAudioEl.loop = false;
+            carAudioEl.setAttribute("playsinline", "");
+            carAudioEl.setAttribute("aria-hidden", "true");
           }
-          /* Starter motor: a short dry crank before the engine catches. */
-          const starter = track(ctx.createOscillator());
-          const starterGain = ctx.createGain();
-          starter.type = "sawtooth";
-          starter.frequency.setValueAtTime(46, now);
-          starter.frequency.linearRampToValueAtTime(128, now + 0.14);
-          starterGain.gain.setValueAtTime(0.0001, now);
-          starterGain.gain.exponentialRampToValueAtTime(0.16, now + 0.03);
-          starterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-          const starterFilter = ctx.createBiquadFilter();
-          starterFilter.type = "bandpass"; starterFilter.frequency.value = 520; starterFilter.Q.value = 1.4;
-          starter.connect(starterFilter); starterFilter.connect(starterGain); starterGain.connect(out);
-          starter.start(now); starter.stop(now + 0.18);
-          /* Twin-turbo V8: stacked sawtooth firing orders through a soft-clip waveshaper. */
-          const shaper = ctx.createWaveShaper();
-          const curve = new Float32Array(256);
-          for (let i = 0; i < 256; i++) { const x = (i / 127.5) - 1; curve[i] = Math.tanh(x * 2.6); }
-          shaper.curve = curve;
-          shaper.oversample = "2x";
-          const engineFilter = track(ctx.createBiquadFilter());
-          engineFilter.type = "lowpass";
-          engineFilter.Q.value = 2.4;
-          engineFilter.frequency.setValueAtTime(420, now);
-          engineFilter.frequency.exponentialRampToValueAtTime(2100, hit);
-          engineFilter.frequency.exponentialRampToValueAtTime(3200, hit + 0.16);
-          engineFilter.frequency.exponentialRampToValueAtTime(900, end);
-          const engineGain = ctx.createGain();
-          engineGain.gain.setValueAtTime(0.0001, now + 0.10);
-          engineGain.gain.exponentialRampToValueAtTime(0.34, now + 0.2);
-          engineGain.gain.exponentialRampToValueAtTime(0.5, hit);
-          engineGain.gain.exponentialRampToValueAtTime(0.42, hit + 0.2);
-          engineGain.gain.exponentialRampToValueAtTime(0.0001, end);
-          [[1, 1], [0.5, 0.55], [1.5, 0.35], [2.01, 0.22]].forEach(function (pair) {
-            const osc = track(ctx.createOscillator());
-            const g = ctx.createGain();
-            osc.type = "sawtooth";
-            const base = 52 * pair[0];
-            const peak = 290 * pair[0];
-            osc.frequency.setValueAtTime(base, now);
-            osc.frequency.exponentialRampToValueAtTime(base * 1.5, now + 0.14);
-            osc.frequency.exponentialRampToValueAtTime(peak, hit);
-            osc.frequency.exponentialRampToValueAtTime(peak * 1.12, hit + 0.16);
-            osc.frequency.exponentialRampToValueAtTime(base * 1.35, end);
-            g.gain.value = pair[1];
-            osc.connect(g); g.connect(shaper);
-            osc.start(now); osc.stop(end + 0.05);
-          });
-          shaper.connect(engineFilter);
-          engineFilter.connect(engineGain);
-          engineGain.connect(out);
-          /* Exhaust / tyre roar: band-passed noise swelling as the car passes. */
-          const noise = track(ctx.createBufferSource());
-          noise.buffer = makeNoiseBuffer(ctx, pass + 0.5);
-          const noiseFilter = track(ctx.createBiquadFilter());
-          noiseFilter.type = "bandpass";
-          noiseFilter.Q.value = 0.9;
-          noiseFilter.frequency.setValueAtTime(650, now);
-          noiseFilter.frequency.exponentialRampToValueAtTime(1700, hit);
-          noiseFilter.frequency.exponentialRampToValueAtTime(520, end);
-          const noiseGain = ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.0001, now);
-          noiseGain.gain.exponentialRampToValueAtTime(0.22, hit);
-          noiseGain.gain.exponentialRampToValueAtTime(0.0001, end);
-          noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(out);
-          noise.start(now); noise.stop(end + 0.05);
-          /* Overrun crackle: three short pops as the throttle lifts. */
-          const pop = function (at, length, level, freq) {
-            const src = track(ctx.createBufferSource());
-            src.buffer = makeNoiseBuffer(ctx, length);
-            const f = track(ctx.createBiquadFilter());
-            f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1;
-            const g = ctx.createGain();
-            g.gain.setValueAtTime(level, at);
-            g.gain.exponentialRampToValueAtTime(0.0001, at + length);
-            src.connect(f); f.connect(g); g.connect(out);
-            src.start(at); src.stop(at + length);
-          };
-          pop(hit + 0.16, 0.09, 0.5, 240);
-          pop(hit + 0.28, 0.07, 0.38, 320);
-          pop(hit + 0.4, 0.06, 0.26, 420);
+          if (carAudioFade) { clearInterval(carAudioFade); carAudioFade = null; }
+          carAudioEl.pause();
+          carAudioEl.currentTime = 0;
+          carAudioEl.volume = 0.9;
+          const started = carAudioEl.play();
+          if (started && started.catch) started.catch(function () {});
         } catch (e) {}
       };
       const cleanupCarFlight = function () {
@@ -1331,6 +1266,7 @@
           carLaunchButton.disabled = false;
           carLaunchButton.setAttribute("aria-pressed", "false");
         }
+        if (carAudioEl && !carAudioEl.paused) fadeOutCarAudio(280);
         clearAudio();
       };
       const finishCarFlight = function () {
