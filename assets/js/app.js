@@ -341,13 +341,13 @@
       const jetStatus = document.getElementById("jet-status");
       const jetAnnouncer = document.getElementById("jet-announcer");
       const jetSection = document.getElementById("dJets");
-      /* Project: Garage sequence — same architecture as the F-16 pass, driving the McLaren 720S. */
+      /* Project: Garage sequence, same architecture as the F-16 pass, driving the McLaren 720S. */
       const carLaunchButton = document.getElementById("launch-car");
       const garageSection = document.getElementById("dGarage");
       const garageMuteButton = document.getElementById("garage-mute-toggle");
       const garageStatus = document.getElementById("garage-status");
       const garageAnnouncer = document.getElementById("garage-announcer");
-      /* Project: Wild sequence — Animals archive pass (synthesized shutter + birdsong, no 3D asset). */
+      /* Project: Wild sequence, Animals archive pass (synthesized shutter + birdsong, no 3D asset). */
       const wildLaunchButton = document.getElementById("launch-wild");
       const wildMuteButton = document.getElementById("wild-mute-toggle");
       const wildStatus = document.getElementById("wild-status");
@@ -1056,7 +1056,7 @@
         whenJetModelReady(function (state) { if (isFlying) beginFlight(state); });
       });
 
-      /* Project: Garage — McLaren 720S ignition sequence. Same shape as the F-16 pass:
+      /* Project: Garage, McLaren 720S ignition sequence. Same shape as the F-16 pass:
          a warmed model-viewer reparented into a fixed overlay, a synthesized V8 rev,
          speed lines, screen shake, and a wipe into the Cars tab of the showcase. */
       const CAR_ASSET_URL = "assets/mclaren.glb";
@@ -1378,7 +1378,7 @@
         whenCarModelReady(function (state) { if (carIsFlying) beginCarFlight(state); });
       });
 
-      /* Project: Wild — Animals field pass: a vector flock crossing a fixed overlay,
+      /* Project: Wild, Animals field pass: a vector flock crossing a fixed overlay,
          a synthesized camera shutter and two answering birds, the aperture snapping
          shut, then a wipe opens the Animals tab. */
       const WILD_FLIGHT_MS = 1150;
@@ -1590,7 +1590,7 @@
         beginWildFlight();
       });
 
-      /* Project: Terminal — commercial airliners departure pass. The United 777 GLB is
+      /* Project: Terminal, commercial airliners departure pass. The United 777 GLB is
          warmed in a model-viewer, reparented into a fixed overlay and flown across on a
          take-off recording on the Departure switch, then the flash and wipe
          hand over to the airliner archive. */

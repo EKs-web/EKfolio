@@ -339,7 +339,7 @@
     .jet-card { display: grid; justify-items: center; gap: 22px; margin-top: 38px; padding: clamp(28px,6vw,64px); border: 1px solid var(--border-strong); border-radius: 26px; background: radial-gradient(ellipse at 50% 0%,var(--red-glow-soft),transparent 62%),linear-gradient(145deg,var(--bg-glass),var(--bg-elevated)); box-shadow: inset 0 1px 0 var(--border),0 20px 80px var(--red-glow-soft); text-align: center; }
     .jet-card-mark { color: var(--text-dim); font-size: 11px; letter-spacing: .2em; }
     .jet-card-mark span { color: var(--red); }
-    /* Launch switch: an American standard wall switch set in a machined well — a 130:80
+    /* Launch switch: an American standard wall switch set in a machined well: a 130:80
        faceplate with screw dots top and bottom and a wide rocker centred in the well.
        Every depth cue is shading, so it needs no images and stays crisp at any size. */
     .launch-switch { display: inline-flex; min-height: 48px; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; perspective: 720px; -webkit-tap-highlight-color: transparent; }
@@ -373,7 +373,7 @@
     .jet-flash { position: fixed; z-index: 92; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center,rgba(255,45,45,.34),transparent 72%); }
     @media (prefers-reduced-motion: reduce) { .jet-flyby, .jet-speedlines, .jet-shockwave, .jet-vignette, body.jet-shaking #main, body.jet-shaking .site-header { animation: none !important; } .jet-flash { animation: reduced-flash 220ms ease-out both !important; } @keyframes reduced-flash { from { opacity: .75; } to { opacity: 0; } } }
 
-    /* Project: Garage — McLaren 720S flyby (mirrors the Afterburner pass) */
+    /* Project: Garage, McLaren 720S flyby (mirrors the Afterburner pass) */
     .car-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
     .car-flyby model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; filter: drop-shadow(0 26px 40px rgba(0,0,0,.7)) drop-shadow(0 0 36px rgba(255,45,45,.3)); }
     .car-preload { position: fixed; left: 0; top: 0; width: 125vw; height: 125vh; opacity: 0; pointer-events: none; z-index: 0; }
@@ -389,7 +389,7 @@
       body.car-shaking #main, body.car-shaking .site-header { animation: jet-screen-shake var(--car-dur, 1150ms) linear both; }
     }
     @media (prefers-reduced-motion: reduce) { .car-flyby, .car-overlay .jet-speedlines, .car-overlay .jet-vignette, body.car-shaking #main, body.car-shaking .site-header { animation: none !important; } .car-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
-    /* Project: Wild — a vector flock crosses the frame while a camera aperture snaps shut and
+    /* Project: Wild, a vector flock crosses the frame while a camera aperture snaps shut and
        reopens, then the shutter flash and wipe hand over to the Animals tab. */
     .wild-overlay { --jet-dur: 1150ms; }
     .wild-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
@@ -429,7 +429,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .wild-flyby, .wild-flyby-vector, .wild-aperture, .wild-overlay .jet-vignette, body.wild-shaking #main, body.wild-shaking .site-header { animation: none !important; } .wild-overlay .jet-flash { animation: reduced-flash 220ms ease-out both !important; } }
 
-    /* Project: Terminal — the 3D United 777 crosses the frame on a turbofan drone and a
+    /* Project: Terminal, the 3D United 777 crosses the frame on a turbofan drone and a
        two-note cabin chime, then the flash and wipe hand over to the Commercial Airliners tab. */
     .terminal-overlay { --jet-dur: 1150ms; }
     .terminal-flyby { position: absolute; left: 50%; top: 50%; width: 125vw; height: 125vh; min-width: 125vw; min-height: 125vh; transform: translate(-50%,-50%); transform-origin: center; background: transparent; will-change: transform, filter; }
@@ -1020,7 +1020,7 @@
               <svg class="speaker-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <p class="jet-status" id="terminal-status">Terminal is quiet — 60 airliners on the board.</p>
+          <p class="jet-status" id="terminal-status">Terminal is quiet: 60 airliners on the board.</p>
           <p class="sr-only" id="terminal-announcer" aria-live="polite"></p>
         </div>
       </div>
@@ -1052,7 +1052,7 @@
               <svg class="speaker-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <p class="jet-status" id="garage-status">Garage is open — 6 cars parked.</p>
+          <p class="jet-status" id="garage-status">Garage is open: 6 cars parked.</p>
           <p class="sr-only" id="garage-announcer" aria-live="polite"></p>
         </div>
       </div>
@@ -1084,7 +1084,7 @@
               <svg class="speaker-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <p class="jet-status" id="wild-status">Wild is quiet — 34 animals spotted.</p>
+          <p class="jet-status" id="wild-status">Wild is quiet: 34 animals spotted.</p>
           <p class="sr-only" id="wild-announcer" aria-live="polite"></p>
         </div>
       </div>
@@ -1325,7 +1325,7 @@
         </div>
         <p class="eyebrow">Archive · beyond the military</p>
         <h2 class="section-heading" id="showcase-title">Photo <span class="accent">archive.</span></h2>
-        <p class="section-intro">Airliners, cars and animals — the frames that never made it into the service record.</p>
+        <p class="section-intro">Airliners, cars and animals: the frames that never made it into the service record.</p>
         <div class="archive-filters showcase-tabs" id="showcase-tabs" role="tablist" aria-label="Photo archive spaces"></div>
         <div class="showcase-grid" id="showcase-grid" role="tabpanel" aria-label="Showcase photos"></div>
         <p class="gallery-hint" id="showcase-hint"><span aria-hidden="true">✳</span> Select a frame to view it full size</p>

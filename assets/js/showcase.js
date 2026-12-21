@@ -103,13 +103,13 @@
     card.setAttribute("tabindex", "0");
     card.dataset.title = photo.title || "Frame";
     card.dataset.meta = photo.meta || "";
-    card.setAttribute("aria-label", (photo.title || "Frame") + " — view larger");
+    card.setAttribute("aria-label", (photo.title || "Frame") + ": view larger");
 
     const frame = document.createElement("div");
     frame.className = "photo-frame";
     const img = document.createElement("img");
     img.src = photo.src;
-    img.alt = photo.title ? photo.title + " — " + (space.label || "showcase") : "Showcase photo";
+    img.alt = photo.title ? photo.title + ": " + (space.label || "showcase") : "Showcase photo";
     img.loading = "lazy";
     img.decoding = "async";
     if (photo.w) img.width = photo.w;
@@ -156,7 +156,7 @@
     if (!photos.length) {
       const empty = document.createElement("p");
       empty.className = "showcase-empty";
-      empty.textContent = "No " + prettyLabel(space) + " yet — more coming.";
+      empty.textContent = "No " + prettyLabel(space) + " yet: more coming.";
       grid.appendChild(empty);
       return;
     }
