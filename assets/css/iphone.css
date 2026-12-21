@@ -190,7 +190,6 @@ html.is-iphone .loader-fact { text-wrap: balance; }
   html.is-iphone .jet-status { min-height: 1.4em; font-size: 13px; }
 
   /* Journey */
-  html.is-iphone .journey-sticky { position: static; }
   html.is-iphone .journey-track { gap: 12px; }
   html.is-iphone .journey-beat { min-height: 196px; padding: 22px 18px; border-radius: 20px; }
   html.is-iphone .journey-beat h3 { font-size: 32px; }
@@ -292,4 +291,40 @@ html.is-iphone .loader-fact { text-wrap: balance; }
   html.is-iphone .container { padding-left: var(--safe-left); padding-right: var(--safe-right); }
   html.is-iphone .footer { padding-bottom: calc(12px + var(--safe-bottom)); }
   html.is-iphone .archive-lightbox { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
+}
+
+/* ---------- Motion: the desktop motion rebuilt for touch and scroll ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero plates drift with the scroll, the same depth cue the desktop orbs give */
+  html.is-iphone .hero-frames { scale: 1.08; will-change: translate; }
+
+  /* Project cards: the photo plate is shown and follows the finger on the card */
+  html.is-iphone.js .project-reveal { display: block; transition: opacity 280ms var(--ease-hover); }
+  html.is-iphone.js .project-card.is-hovering .project-reveal { opacity: .94; }
+  html.is-iphone .project-card { touch-action: pan-y; }
+
+  /* Lightbox sheet is translated and faded, so keep it on its own compositor layer */
+  html.is-iphone .archive-lightbox .lightbox-inner { backface-visibility: hidden; }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Journey: pinned horizontal travel driven by scroll, matching the desktop section */
+  html.is-iphone.js .journey-scroll { height: calc(100svh + var(--journey-travel, 0px)); padding: 0; }
+  html.is-iphone.js .journey-pin { position: sticky; top: 0; display: flex; height: 100svh; align-items: center; overflow: hidden; padding-top: calc(var(--nav-height) + var(--safe-top) + 6px); padding-bottom: var(--safe-bottom); }
+  html.is-iphone.js .journey-inner { width: 100%; max-width: none; padding-inline: 18px; }
+  html.is-iphone.js .journey-head { margin-bottom: 18px; }
+  html.is-iphone.js .journey-progress { display: block; margin-bottom: 18px; }
+  html.is-iphone.js .journey-track {
+    display: flex;
+    width: max-content;
+    margin-inline: -18px;
+    padding-inline: 18px;
+    gap: 12px;
+    will-change: transform;
+  }
+  html.is-iphone.js .journey-beat { width: min(80vw, 340px); min-height: min(46svh, 380px); flex: none; transition: filter 620ms var(--ease-hover), border-color 620ms var(--ease-hover), opacity 620ms var(--ease-hover); }
+  html.is-iphone.js .journey-beat.is-active { border-color: var(--border-strong); filter: none; opacity: 1; }
+  html.is-iphone.js .journey-beat:not(.is-active) { filter: saturate(.6) brightness(.76); opacity: .86; }
+  html.is-iphone.js .journey-note { margin-top: 14px; }
 }

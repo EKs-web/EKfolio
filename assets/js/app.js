@@ -5,7 +5,13 @@
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const mobile = window.matchMedia("(max-width: 767px)");
       const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      /* The iPhone edition (html.is-iphone) runs the same motion as the desktop site,
+         rebuilt for touch and scroll. Computers and laptops keep the original gates. */
+      const isIPhone = function () { return document.documentElement.classList.contains("is-iphone"); };
+      const scrollMotionOn = function () { return !reducedMotion.matches && (!mobile.matches || isIPhone()); };
+      const tiltOn = function () { return !reducedMotion.matches && (finePointer.matches || isIPhone()); };
       const hero = document.getElementById("top");
+      const heroFrames = document.querySelector(".hero-frames");
       const header = document.getElementById("site-header");
       const menu = document.getElementById("mobile-menu");
       const navLinks = Array.from(document.querySelectorAll(".nav-link"));
@@ -160,11 +166,24 @@
         return busy;
       };
 
-      if (finePointer.matches && !reducedMotion.matches) {
+      if (tiltOn()) {
         cardMotion.forEach(function (item) {
           const card = item.card;
+          const release = function () {
+            item.rx.target = 0;
+            item.ry.target = 0;
+            item.lift.target = 0;
+            item.px.target = item.px.value;
+            item.py.target = item.py.value;
+            item.hovering = false;
+            card.classList.remove("is-hovering");
+            card.style.setProperty("--mx", "50%");
+            card.style.setProperty("--my", "50%");
+            requestFrame();
+          };
           const follow = function (event) {
-            if (event.pointerType === "touch" || mobile.matches) return;
+            if (reducedMotion.matches) return;
+            if (!isIPhone() && (event.pointerType === "touch" || mobile.matches)) return;
             const box = card.getBoundingClientRect();
             const x = event.clientX - box.left;
             const y = event.clientY - box.top;
@@ -182,23 +201,19 @@
             requestFrame();
           };
           card.addEventListener("pointerenter", function (event) {
-            if (event.pointerType === "touch") return;
+            if (event.pointerType === "touch" && !isIPhone()) return;
             const box = card.getBoundingClientRect();
             item.px.value = event.clientX - box.left;
             item.py.value = event.clientY - box.top;
           });
           card.addEventListener("pointermove", follow, { passive: true });
-          card.addEventListener("pointerleave", function () {
-            item.rx.target = 0;
-            item.ry.target = 0;
-            item.lift.target = 0;
-            item.px.target = item.px.value;
-            item.py.target = item.py.value;
-            item.hovering = false;
-            card.classList.remove("is-hovering");
-            card.style.setProperty("--mx", "50%");
-            card.style.setProperty("--my", "50%");
-            requestFrame();
+          card.addEventListener("pointerleave", release);
+          /* Touch: the plate follows the finger while it rests on the card and the card
+             springs back when the finger lifts or the browser takes over the scroll. */
+          ["pointerup", "pointercancel"].forEach(function (type) {
+            card.addEventListener(type, function (event) {
+              if (event.pointerType === "touch" && isIPhone()) release();
+            }, { passive: true });
           });
         });
       }
@@ -206,23 +221,29 @@
       /* Magnetic controls: the button leans a few pixels toward the pointer, then springs
          back when it leaves. Translation only, so nothing reflows. */
       const magnets = [];
-      if (finePointer.matches && !reducedMotion.matches) {
+      if (tiltOn()) {
         document.querySelectorAll(".hero-actions .button, .nav-cta, #launch-jet, .social-pill").forEach(function (el) {
           const state = { el: el, x: makeSpring(0.18, 0.72), y: makeSpring(0.18, 0.72) };
+          const release = function () {
+            state.x.target = 0;
+            state.y.target = 0;
+            el.classList.remove("is-magnet");
+            requestFrame();
+          };
           el.classList.add("magnetic");
           el.addEventListener("pointermove", function (event) {
-            if (event.pointerType === "touch") return;
+            if (event.pointerType === "touch" && !isIPhone()) return;
             const box = el.getBoundingClientRect();
             state.x.target = Math.max(-9, Math.min(9, (event.clientX - (box.left + box.width / 2)) * 0.32));
             state.y.target = Math.max(-7, Math.min(7, (event.clientY - (box.top + box.height / 2)) * 0.32));
             el.classList.add("is-magnet");
             requestFrame();
           }, { passive: true });
-          el.addEventListener("pointerleave", function () {
-            state.x.target = 0;
-            state.y.target = 0;
-            el.classList.remove("is-magnet");
-            requestFrame();
+          el.addEventListener("pointerleave", release);
+          ["pointerup", "pointercancel"].forEach(function (type) {
+            el.addEventListener(type, function (event) {
+              if (event.pointerType === "touch" && isIPhone()) release();
+            }, { passive: true });
           });
           magnets.push(state);
         });
@@ -255,7 +276,7 @@
       };
 
       const measureJourney = function () {
-        if (!journey || !journeyTrack || mobile.matches || reducedMotion.matches) {
+        if (!journey || !journeyTrack || reducedMotion.matches || (mobile.matches && !isIPhone())) {
           journeyDistance = 0;
           journeyTravel = 0;
           if (journey) journey.style.removeProperty("--journey-travel");
@@ -266,14 +287,17 @@
         journeyTravel = journeyDistance;
         journeyStart = journey.getBoundingClientRect().top + window.scrollY;
         journey.style.setProperty("--journey-travel", journeyTravel + "px");
-        journey.style.height = (window.innerHeight + journeyTravel) + "px";
+        /* iPhone lets the stylesheet size the pinned section from 100svh so the URL bar
+           collapsing does not shift the pin mid-scroll. */
+        if (isIPhone()) journey.style.removeProperty("height");
+        else journey.style.height = (window.innerHeight + journeyTravel) + "px";
       };
 
       const updateFrame = function () {
         frame = 0;
         const scrollY = window.scrollY;
         if (header) header.classList.toggle("is-scrolled", scrollY > 80);
-        if (!mobile.matches && !reducedMotion.matches) {
+        if (scrollMotionOn()) {
           orbs.forEach(function (orb) {
             const depth = Number(orb.getAttribute("data-depth")) || 0;
             const offset = Math.min(160, scrollY * depth);
@@ -282,6 +306,16 @@
             orb.style.setProperty("--parallax-y", offset + "px");
             orb.style.translate = mouseX + "px " + (offset + mouseY) + "px";
           });
+          /* iPhone: the hero plates drift down as the page scrolls away, and lean with a
+             finger resting on the hero, the same depth cue the desktop orbs give. */
+          if (heroFrames && hero && isIPhone()) {
+            const heroHeight = hero.offsetHeight || window.innerHeight;
+            const heroProgress = Math.max(0, Math.min(1, scrollY / Math.max(1, heroHeight)));
+            const drift = (heroProgress * heroHeight * 0.14).toFixed(1);
+            const lean = (pointerX * 16).toFixed(1);
+            const dip = (pointerY * 16).toFixed(1);
+            heroFrames.style.translate = lean + "px " + (Number(drift) + Number(dip)).toFixed(1) + "px";
+          }
           if (journeyDistance > 0 && journey) {
             const progress = Math.max(0, Math.min(1, (scrollY - journeyStart) / Math.max(1, journeyTravel)));
             journeyTrack.style.transform = "translate3d(" + (-progress * journeyDistance) + "px,0,0)";
@@ -292,6 +326,7 @@
           pointerX = 0;
           pointerY = 0;
           orbs.forEach(function (orb) { orb.style.removeProperty("translate"); });
+          if (heroFrames) heroFrames.style.removeProperty("translate");
           if (journeyTrack) journeyTrack.style.removeProperty("transform");
         }
         if (stepCards()) requestFrame();
@@ -301,18 +336,25 @@
       const requestFrame = function () {
         if (!frame) frame = window.requestAnimationFrame(updateFrame);
       };
-      if (hero && finePointer.matches) {
+      if (hero && (finePointer.matches || isIPhone())) {
+        const releaseHeroPointer = function () {
+          pointerX = 0;
+          pointerY = 0;
+          requestFrame();
+        };
         hero.addEventListener("pointermove", function (event) {
-          if (mobile.matches || reducedMotion.matches || event.pointerType === "touch") return;
+          if (reducedMotion.matches) return;
+          if (!isIPhone() && (mobile.matches || event.pointerType === "touch")) return;
           const box = hero.getBoundingClientRect();
           pointerX = (event.clientX - box.left) / box.width - 0.5;
           pointerY = (event.clientY - box.top) / box.height - 0.5;
           requestFrame();
         }, { passive: true });
-        hero.addEventListener("pointerleave", function () {
-          pointerX = 0;
-          pointerY = 0;
-          requestFrame();
+        hero.addEventListener("pointerleave", releaseHeroPointer);
+        ["pointerup", "pointercancel"].forEach(function (type) {
+          hero.addEventListener(type, function (event) {
+            if (event.pointerType === "touch" && isIPhone()) releaseHeroPointer();
+          }, { passive: true });
         });
       }
       window.addEventListener("scroll", requestFrame, { passive: true });
