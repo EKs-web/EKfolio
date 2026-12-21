@@ -35,10 +35,10 @@
     arc.style.strokeDashoffset = CIRC.toFixed(2);
   }
 
-  var MIN_SHOW = reduced ? 320 : 1050;
-  var TWEEN = reduced ? 0 : 380;
-  var SOFT_CAP = 4200;
-  var HARD_CAP = 6500;
+  var MIN_SHOW = reduced ? 700 : 2800;
+  var TWEEN = reduced ? 0 : 600;
+  var SOFT_CAP = 7000;
+  var HARD_CAP = 9500;
 
   var start = (window.performance && performance.now) ? performance.now() : Date.now();
   var now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
@@ -152,7 +152,7 @@
       render(progress);
       if (ft >= 1) { dismiss(); return; }
     } else {
-      var target = loaded ? 0.9 : 0.88 * (1 - Math.exp(-elapsed / 1300));
+      var target = loaded ? 0.9 : 0.88 * (1 - Math.exp(-elapsed / 1700));
       progress += (target - progress) * 0.09;
       render(progress);
     }
