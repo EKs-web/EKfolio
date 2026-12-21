@@ -764,9 +764,93 @@
         border-top-color: rgba(255,59,48,.45);
       }
     }
+    /* Full-page loader (per full page load only) */
+    html.is-loading, html.is-loading body { overflow: hidden; overscroll-behavior: none; }
+    .page-loader { position: fixed; z-index: 300; inset: 0; display: grid; place-items: center; overflow: hidden; color: var(--text); background-color: var(--military-bg); background-image: radial-gradient(ellipse at 50% 44%,rgba(255,59,48,.10) 0%,rgba(5,5,6,0) 58%),linear-gradient(180deg,rgba(5,5,6,.42),rgba(5,5,6,.78)),var(--camo-pattern); background-size: auto,auto,480px 360px; background-position: center,center,20% 30%; visibility: visible; opacity: 1; transition: opacity 560ms var(--ease-reveal),visibility 0s linear 560ms; }
+    .page-loader::before { position: absolute; inset: 0; background-image: var(--military-scan); content: ""; opacity: .9; pointer-events: none; }
+    .page-loader::after { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%,transparent 38%,rgba(0,0,0,.74) 100%); content: ""; pointer-events: none; }
+    .page-loader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+    .page-loader.is-leaving .loader-center { opacity: 0; transform: translateY(-14px) scale(.985); }
+    .page-loader.is-leaving .loader-corner, .page-loader.is-leaving .loader-meta { opacity: 0; }
+    .loader-tape { position: absolute; z-index: 3; top: 0; right: 0; left: 0; height: 3px; background: var(--military-tape); box-shadow: 0 0 18px rgba(255,59,48,.45); }
+    .loader-corner { position: absolute; z-index: 3; width: 22px; height: 22px; border: 0 solid rgba(255,59,48,.62); pointer-events: none; transition: opacity 400ms var(--ease-reveal); }
+    .loader-corner-tl { top: 22px; left: 22px; border-top-width: 2px; border-left-width: 2px; }
+    .loader-corner-tr { top: 22px; right: 22px; border-top-width: 2px; border-right-width: 2px; }
+    .loader-corner-bl { bottom: 22px; left: 22px; border-bottom-width: 2px; border-left-width: 2px; }
+    .loader-corner-br { bottom: 22px; right: 22px; border-bottom-width: 2px; border-right-width: 2px; }
+    .loader-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(26px,4.6vh,42px); padding: 24px; transition: opacity 420ms var(--ease-reveal),transform 560ms var(--ease-reveal); }
+    .loader-mark { position: relative; display: flex; align-items: flex-end; font-family: var(--sans); font-size: clamp(92px,26vw,168px); font-weight: 800; line-height: .82; letter-spacing: -.07em; }
+    .loader-mark::after { position: absolute; top: 2%; bottom: 2%; left: -34%; width: 24%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent); content: ""; transform: skewX(-18deg); animation: loaderSweep 3.6s cubic-bezier(.4,0,.2,1) infinite; animation-delay: 1.15s; pointer-events: none; }
+    .loader-letter { display: inline-block; overflow: hidden; padding: .06em .02em .1em; margin: -.06em -.02em -.1em; animation: loaderDrift 3.8s ease-in-out infinite; animation-delay: calc(1.1s + var(--i,0) * .16s); }
+    .loader-letter-inner { display: inline-block; color: var(--text); text-shadow: 0 2px 24px rgba(0,0,0,.55); animation: loaderLetterIn 900ms var(--ease-reveal) both; animation-delay: calc(120ms + var(--i,0) * 110ms); }
+    .loader-letter-e .loader-letter-inner { --dir: -1; }
+    .loader-letter-k .loader-letter-inner { --dir: 1; color: var(--military-red); text-shadow: 0 0 28px rgba(255,59,48,.4); }
+    .loader-dial { position: relative; width: clamp(112px,22vw,138px); aspect-ratio: 1; }
+    .loader-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .dial-ticks { fill: none; stroke: rgba(245,245,247,.16); stroke-width: 5; stroke-dasharray: 1 7.377; transform-box: fill-box; transform-origin: center; animation: loaderSpin 16s linear infinite; }
+    .dial-track { fill: none; stroke: rgba(255,59,48,.16); stroke-width: 2.5; }
+    .dial-arc { fill: none; stroke: var(--military-red); stroke-width: 2.5; stroke-linecap: round; transform: rotate(-90deg); transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 6px rgba(255,59,48,.55)); }
+    .loader-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: clamp(20px,4.2vw,26px); font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .loader-pct-sign { margin-left: 1px; color: var(--military-red); font-size: .52em; font-weight: 600; transform: translateY(-.35em); }
+    .loader-status { display: flex; align-items: center; gap: 10px; white-space: nowrap; margin: 0; color: rgba(245,245,247,.62); font-size: 10px; font-weight: 600; letter-spacing: .26em; line-height: 1; text-transform: uppercase; }
+    .loader-status-dot { width: 6px; height: 6px; background: var(--military-red); box-shadow: 0 0 10px rgba(255,59,48,.85); animation: loaderBlink 1.1s steps(1,end) infinite; }
+    .loader-meta { position: absolute; z-index: 3; right: 34px; bottom: 26px; left: 34px; display: flex; justify-content: space-between; color: rgba(245,245,247,.4); font-size: 10px; font-weight: 600; letter-spacing: .22em; line-height: 1; text-transform: uppercase; transition: opacity 400ms var(--ease-reveal); }
+    @keyframes loaderLetterIn { 0% { opacity: 0; transform: translate3d(calc(var(--dir,0) * .16em),125%,0); } 55% { opacity: 1; } 100% { opacity: 1; transform: translate3d(0,0,0); } }
+    @keyframes loaderDrift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-.035em); } }
+    @keyframes loaderSweep { 0% { left: -34%; } 55%,100% { left: 116%; } }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+    @keyframes loaderBlink { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+    .loader-fact { display: flex; align-items: baseline; justify-content: center; gap: 10px; max-width: 460px; min-height: 3.2em; margin: -10px 0 0; padding: 0 8px; color: rgba(245,245,247,.64); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11px; line-height: 1.55; letter-spacing: .045em; text-align: center; }
+    .loader-fact-tag { flex: none; color: var(--military-red); font-size: 9px; font-weight: 600; letter-spacing: .2em; }
+    .loader-fact-text { display: inline-block; transition: opacity 240ms var(--ease-reveal), transform 240ms var(--ease-reveal); }
+    .loader-fact-text.is-swapping { opacity: 0; transform: translateY(4px); }
+    .page-loader.is-leaving .loader-fact { opacity: 0; }
+    @media (max-width: 767px) {
+      .loader-mark { font-size: clamp(88px,30vw,140px); }
+      .loader-fact { max-width: 320px; min-height: 4.75em; margin-top: -8px; font-size: 10.5px; }
+      .loader-corner { width: 16px; height: 16px; }
+      .loader-corner-tl, .loader-corner-tr { top: 16px; }
+      .loader-corner-bl, .loader-corner-br { bottom: 16px; }
+      .loader-corner-tl, .loader-corner-bl { left: 16px; }
+      .loader-corner-tr, .loader-corner-br { right: 16px; }
+      .loader-meta { right: 18px; bottom: 20px; left: 18px; letter-spacing: .18em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loader-mark::after, .loader-letter, .loader-letter-inner, .dial-ticks, .loader-status-dot { animation: none !important; }
+      .loader-letter-inner { opacity: 1 !important; transform: none !important; }
+      .page-loader, .page-loader.is-leaving { transition: none !important; }
+    }
+
   </style>
 </head>
 <body>
+
+  <div class="page-loader" id="page-loader" role="status" aria-label="Loading EKfolio">
+    <span class="loader-tape" aria-hidden="true"></span>
+    <span class="loader-corner loader-corner-tl" aria-hidden="true"></span>
+    <span class="loader-corner loader-corner-tr" aria-hidden="true"></span>
+    <span class="loader-corner loader-corner-bl" aria-hidden="true"></span>
+    <span class="loader-corner loader-corner-br" aria-hidden="true"></span>
+    <div class="loader-center" aria-hidden="true">
+      <div class="loader-mark">
+        <span class="loader-letter loader-letter-e" style="--i:0"><span class="loader-letter-inner">E</span></span>
+        <span class="loader-letter loader-letter-k" style="--i:1"><span class="loader-letter-inner">K</span></span>
+      </div>
+      <div class="loader-dial">
+        <svg viewBox="0 0 140 140" focusable="false" aria-hidden="true">
+          <circle class="dial-ticks" cx="70" cy="70" r="64"></circle>
+          <circle class="dial-track" cx="70" cy="70" r="54"></circle>
+          <circle class="dial-arc" cx="70" cy="70" r="54"></circle>
+        </svg>
+        <p class="loader-pct"><span data-loader-pct>0</span><span class="loader-pct-sign">%</span></p>
+      </div>
+      <p class="loader-status"><span class="loader-status-dot"></span><span class="loader-status-text">LOADING <span data-loader-word>ASSETS</span></span></p>
+      <p class="loader-fact"><span class="loader-fact-tag">FACT</span><span class="loader-fact-text" data-loader-fact-text>The Wright brothers' first powered flight on 17 December 1903 lasted 12 seconds and covered 120 feet.</span></p>
+    </div>
+    <div class="loader-meta" aria-hidden="true"><span>EK / PORTFOLIO</span><span>2027</span></div>
+  </div>
+  <noscript><style>.page-loader { display: none !important; } html.is-loading, html.is-loading body { overflow: auto !important; }</style></noscript>
+  <script src="assets/js/loader.js"></script>
   <div class="camo-overlay" id="camoOverlay" aria-hidden="true"></div>
   <div class="military-topline" id="military-topline" aria-hidden="true"></div>
   <p class="sr-only" id="jet-announcer" aria-live="polite" aria-atomic="true"></p>
