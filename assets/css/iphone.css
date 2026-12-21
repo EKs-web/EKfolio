@@ -1,0 +1,295 @@
+/* Folio: iPhone edition.
+   Loaded on every device; every rule is scoped to html.is-iphone, which
+   assets/js/device-detect.js sets only for iPhone visitors. Computers and laptops keep
+   the desktop stylesheet exactly as it was. */
+
+html.is-iphone {
+  --iphone-tap: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --app-h: 100svh;
+  --nav-height: 54px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-height) + var(--safe-top) + 12px);
+}
+
+html.is-iphone body {
+  min-height: var(--app-h, 100svh);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Every tappable thing gets a real touch target and a pressed state. */
+html.is-iphone a,
+html.is-iphone button,
+html.is-iphone summary,
+html.is-iphone .photo-card { -webkit-tap-highlight-color: transparent; }
+
+html.is-iphone .button,
+html.is-iphone .archive-back,
+html.is-iphone .archive-shortcut,
+html.is-iphone .archive-filter,
+html.is-iphone .social-pill,
+html.is-iphone .mute-toggle,
+html.is-iphone .lightbox-close { touch-action: manipulation; }
+
+html.is-iphone .archive-back:active,
+html.is-iphone .archive-shortcut:active,
+html.is-iphone .archive-filter:active,
+html.is-iphone .social-pill:active,
+html.is-iphone .mute-toggle:active,
+html.is-iphone .lightbox-close:active,
+html.is-iphone .button:active { transform: scale(.955); }
+
+/* ---------- Header and the full screen mobile menu ---------- */
+
+html.is-iphone .site-header {
+  height: calc(var(--nav-height) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+html.is-iphone .mobile-menu summary { width: var(--iphone-tap); height: var(--iphone-tap); }
+
+html.is-iphone .mobile-panel {
+  inset: calc(var(--nav-height) + var(--safe-top)) 0 0;
+  padding: 5vh 8vw calc(6vh + var(--safe-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.is-iphone .mobile-panel a:not(.button) {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  padding: 8px 0;
+  font-size: clamp(38px, 12vw, 62px);
+}
+
+html.is-iphone .mobile-panel a:not(.button):active { color: var(--red); }
+html.is-iphone .mobile-panel .button { min-height: 52px; margin-top: 22px; }
+
+/* ---------- EK loading screen ---------- */
+
+html.is-iphone .page-loader {
+  padding: var(--safe-top) var(--safe-left) var(--safe-bottom) var(--safe-right);
+}
+
+html.is-iphone .loader-center {
+  width: 100%;
+  padding-inline: 22px;
+  box-sizing: border-box;
+}
+
+html.is-iphone .loader-fact { text-wrap: balance; }
+
+/* ---------- Everything below is the portrait phone layout ---------- */
+
+@media (max-width: 767px) {
+
+  html.is-iphone .container { width: calc(100% - 36px); }
+
+  /* Hero */
+  html.is-iphone .hero {
+    min-height: 100svh;
+    min-height: var(--app-h, 100svh);
+    padding-top: calc(var(--nav-height) + var(--safe-top));
+    padding-bottom: var(--safe-bottom);
+  }
+
+  html.is-iphone .hero-content { padding-inline: 20px; }
+  html.is-iphone .hero-title { font-size: clamp(56px, 17vw, 84px); letter-spacing: -.07em; }
+  html.is-iphone .hero-content .eyebrow { font-size: 10px; letter-spacing: .18em; }
+  html.is-iphone .hero-actions { gap: 10px; margin-top: 26px; }
+  html.is-iphone .hero-actions .button { min-height: 48px; padding-inline: 20px; }
+  html.is-iphone .scroll-cue { bottom: calc(18px + var(--safe-bottom)); }
+
+  /* Sections */
+  html.is-iphone .section {
+    padding: 78px 0;
+    scroll-margin-top: calc(var(--nav-height) + var(--safe-top) + 10px);
+  }
+
+  html.is-iphone .section-heading { font-size: clamp(38px, 12vw, 52px); margin-bottom: 16px; }
+  html.is-iphone .section-intro { font-size: 15px; line-height: 1.62; }
+
+  /* About */
+  html.is-iphone .about-grid { gap: 26px; }
+  html.is-iphone .about-content { padding-inline: 20px; }
+  html.is-iphone .about-copy p:not(.eyebrow) { font-size: 15px; line-height: 1.62; }
+  html.is-iphone .facts-card { padding: 20px 18px; border-radius: 20px; }
+  html.is-iphone .fact { gap: 12px; padding: 12px 0; }
+
+  /* Work: project cards */
+  html.is-iphone .work-head { margin-bottom: 22px; }
+  html.is-iphone .project-grid { gap: 12px; }
+  html.is-iphone .project-card {
+    min-height: 196px;
+    padding: 20px 18px;
+    border-radius: 20px;
+    box-shadow: 0 18px 36px -24px rgba(0,0,0,.9);
+  }
+  html.is-iphone .project-card h3 { font-size: 29px; }
+  html.is-iphone .project-card:active { transform: scale(.985); }
+  html.is-iphone .project-reveal { opacity: .9; }
+  html.is-iphone .project-card p { font-size: 13px; }
+
+  /* Project sections: the launch switch and its buttons */
+  html.is-iphone .jet-card {
+    gap: 16px;
+    margin-top: 24px;
+    padding: 24px 16px;
+    border-radius: 22px;
+    box-shadow: 0 24px 46px -30px rgba(0,0,0,.95);
+  }
+
+  html.is-iphone .jet-card-mark { font-size: 10px; letter-spacing: .2em; }
+  html.is-iphone .jet-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 12px;
+  }
+
+  html.is-iphone .launch-switch {
+    display: flex;
+    width: 100%;
+    min-height: 76px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 10px 14px 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(255,255,255,.035), rgba(0,0,0,.28));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  html.is-iphone .launch-switch .switch-plate { width: 112px; height: 64px; }
+  html.is-iphone .launch-switch .switch-copy { font-size: 15px; }
+  html.is-iphone .launch-switch:active .switch-plate { filter: brightness(1.12); }
+  html.is-iphone .launch-switch:active .switch-copy { color: var(--red); }
+
+  html.is-iphone .jet-actions .archive-shortcut {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 16px;
+    border-radius: 16px;
+  }
+
+  html.is-iphone .jet-controls { justify-content: center; gap: 12px; text-align: center; }
+  html.is-iphone .jet-sound-note { font-size: 12px; }
+  html.is-iphone .mute-toggle { width: var(--iphone-tap); height: var(--iphone-tap); }
+  html.is-iphone .jet-status { min-height: 1.4em; font-size: 13px; }
+
+  /* Journey */
+  html.is-iphone .journey-sticky { position: static; }
+  html.is-iphone .journey-track { gap: 12px; }
+  html.is-iphone .journey-beat { min-height: 196px; padding: 22px 18px; border-radius: 20px; }
+  html.is-iphone .journey-beat h3 { font-size: 32px; }
+  html.is-iphone .journey-beat p { font-size: 14px; line-height: 1.55; }
+
+  /* Contact and footer */
+  html.is-iphone .contact-title,
+  html.is-iphone .contact-email { font-size: clamp(38px, 11.5vw, 54px); }
+  html.is-iphone .contact-wrap { padding-inline: 20px; }
+  html.is-iphone .socials { gap: 8px; }
+  html.is-iphone .social-pill { min-height: var(--iphone-tap); padding-inline: 16px; }
+  html.is-iphone .footer { gap: 12px; padding-bottom: calc(14px + var(--safe-bottom)); }
+  html.is-iphone .footer-version { margin-top: 0; font-size: 9px; letter-spacing: .18em; }
+
+  /* Military archive */
+  html.is-iphone .military-archive { padding: calc(var(--nav-height) + var(--safe-top) + 24px) 0 calc(64px + var(--safe-bottom)); }
+  html.is-iphone .archive-topbar { gap: 10px; margin-bottom: 22px; }
+  html.is-iphone .archive-back {
+    display: inline-flex;
+    min-height: var(--iphone-tap);
+    align-items: center;
+    padding: 0 16px;
+    border-radius: 999px;
+  }
+  html.is-iphone .archive-meta { font-size: 11px; letter-spacing: .1em; }
+  html.is-iphone .archive-filters {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 20px -18px 24px;
+    padding: 2px 18px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html.is-iphone .archive-filters::-webkit-scrollbar { display: none; }
+  html.is-iphone .archive-filter {
+    flex: 0 0 auto;
+    min-height: var(--iphone-tap);
+    padding: 0 15px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    scroll-snap-align: start;
+  }
+  html.is-iphone .archive-filter span[data-count] { font-size: 9px; margin-left: 6px; }
+
+  /* Photo showcase: tabs, two column photo grid */
+  html.is-iphone .showcase-archive {
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + var(--safe-top) + 24px) 0 calc(64px + var(--safe-bottom));
+  }
+  html.is-iphone .showcase-tabs { margin-bottom: 14px; }
+  html.is-iphone .showcase-tab { gap: 6px; }
+  html.is-iphone .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  html.is-iphone .showcase-grid .photo-card {
+    border-radius: 14px;
+    box-shadow: 0 12px 26px -20px rgba(0,0,0,.9);
+  }
+  html.is-iphone .showcase-grid .photo-card:active { transform: scale(.975); }
+  html.is-iphone .showcase-grid .photo-frame { aspect-ratio: 4 / 3; }
+  html.is-iphone .showcase-grid .photo-caption { padding: 9px 11px 11px; }
+  html.is-iphone .showcase-grid .photo-caption h3 { font-size: 13px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-iphone .showcase-grid .photo-caption p { margin: 3px 0 0; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.is-iphone .gallery-hint { margin: 12px 0 0; font-size: 10px; letter-spacing: .1em; }
+
+  /* Military archive filmstrip on touch */
+  html.is-iphone .archive-grid { padding-bottom: 24px; overscroll-behavior-x: contain; }
+  html.is-iphone .archive-gallery .photo-card { flex-basis: min(76vw, 300px); }
+  html.is-iphone .archive-grid::-webkit-scrollbar { display: none; }
+
+  /* Photo lightbox: safe area aware sheet, close button on the thumb side */
+  html.is-iphone .archive-lightbox {
+    padding: calc(var(--safe-top) + 10px) 10px calc(var(--safe-bottom) + 10px);
+    overscroll-behavior: contain;
+  }
+  /* position fixed keeps the photo centred in the viewport even when the showcase
+     page underneath is scrolled down a long photo grid. */
+  html.is-iphone .archive-lightbox .lightbox-inner { position: fixed; left: 50vw; top: 50vh; margin: 0; translate: -50% -50%; max-width: calc(100vw - 20px); max-height: calc(var(--app-h, 100svh) - 20px); border-radius: 20px; }
+  html.is-iphone .archive-lightbox .lightbox-media { max-width: 100%; }
+  html.is-iphone .archive-lightbox .lightbox-media img { max-width: 100%; max-height: calc(var(--app-h, 100svh) - 170px); object-fit: contain; }
+  html.is-iphone .archive-lightbox .lightbox-bar { gap: 12px; padding: 12px 14px; }
+  html.is-iphone .archive-lightbox .lightbox-bar h3 { font-size: 15px; }
+  html.is-iphone .archive-lightbox .lightbox-bar p { font-size: 11px; }
+  html.is-iphone .archive-lightbox .lightbox-close { width: var(--iphone-tap); height: var(--iphone-tap); flex: none; font-size: 20px; }
+
+  /* The flyby stages frame the model on the full screen on the phone */
+  html.is-iphone .jet-overlay { --jet-k: .5; }
+}
+
+/* ---------- Landscape iPhone: safe areas stay, layout stays roomy ---------- */
+
+@media (orientation: landscape) {
+  html.is-iphone .container { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+  html.is-iphone .footer { padding-bottom: calc(12px + var(--safe-bottom)); }
+  html.is-iphone .archive-lightbox { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
+}
