@@ -35,10 +35,10 @@
     arc.style.strokeDashoffset = CIRC.toFixed(2);
   }
 
-  var MIN_SHOW = reduced ? 700 : 5000;
-  var TWEEN = reduced ? 0 : 650;
-  var SOFT_CAP = 9500;
-  var HARD_CAP = 12000;
+  var MIN_SHOW = reduced ? 700 : 3500;
+  var TWEEN = reduced ? 0 : 550;
+  var SOFT_CAP = 7000;
+  var HARD_CAP = 9500;
 
   var start = (window.performance && performance.now) ? performance.now() : Date.now();
   var now = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
@@ -102,7 +102,7 @@
         factEl.textContent = nextFact;
         factEl.classList.remove("is-swapping");
       }, 240);
-    }, 1900);
+    }, 1400);
   }
 
   function removeLoader() {
@@ -152,7 +152,7 @@
       render(progress);
       if (ft >= 1) { dismiss(); return; }
     } else {
-      var target = loaded ? 0.9 : 0.88 * (1 - Math.exp(-elapsed / 2900));
+      var target = loaded ? 0.9 : 0.88 * (1 - Math.exp(-elapsed / 2000));
       progress += (target - progress) * 0.09;
       render(progress);
     }
