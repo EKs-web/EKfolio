@@ -203,6 +203,7 @@ html.is-iphone .loader-fact { text-wrap: balance; }
   html.is-iphone .social-pill { min-height: var(--iphone-tap); padding-inline: 16px; }
   html.is-iphone .footer { gap: 12px; padding-bottom: calc(14px + var(--safe-bottom)); }
   html.is-iphone .footer-version { margin-top: 0; font-size: 9px; letter-spacing: .18em; }
+  html.is-iphone .footer-release { padding: 1px 6px; font-size: 8px; letter-spacing: .14em; }
 
   /* Military archive */
   html.is-iphone .military-archive { padding: calc(var(--nav-height) + var(--safe-top) + 24px) 0 calc(64px + var(--safe-bottom)); }
